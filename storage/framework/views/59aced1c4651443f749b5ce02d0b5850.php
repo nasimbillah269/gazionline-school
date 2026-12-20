@@ -1,12 +1,10 @@
-
-
 <?php
     use App\Support\Storefront;
     $site = Storefront::site();
     $isContact = $page->template === 'Contact Us';
     $banner = $page->imageFile ? asset($page->image()) : null;
     $footerPages = \App\Models\Post::where('type', 0)->where('status', 'active')
-        ->whereIn('slug', ['about-us', 'contact-us', 'privacy-policy', 'terms-and-conditions', 'refund-and-return-policy'])
+        ->whereIn('slug', ['about-us', 'privacy-policy', 'terms-and-conditions', 'refund-and-return-policy'])
         ->get(['id', 'name', 'slug']);
     $wa = preg_replace('/^0/', '880', preg_replace('/\D/', '', $site['phone']));
 ?>
