@@ -164,7 +164,6 @@ class AdminController extends Controller
           ]);
   
           if(Hash::check($r->old_password, $user->password)){
-            $user->password_show=$r->password;
             $user->password=Hash::make($r->password);
             $user->update();
             Session()->flash('success','Your Are Successfully Done');
@@ -2363,25 +2362,19 @@ public function brandsAction(Request $r,$action,$id=null){
       if($action=='change-password' && $r->isMethod('post')){
         
         $validator = Validator::make($r->all(), [
-            'old_password' => 'required|string|min:8',
-            'password' => 'required|string|min:8|confirmed|different:old_password',
+                        'password' => 'required|string|min:8|confirmed',
         ]);
       
         if($validator->fails()){
             return redirect()->route('admin.usersAdminAction',['edit',$user->id])->withErrors($validator)->withInput();
         }
 
-        if(Hash::check($r->old_password, $user->password)){
-          $user->password_show=$r->password;
-          $user->password=Hash::make($r->password);
-          $user->update();
+        // An admin sets the new password; the old one is not needed
+        $user->password=Hash::make($r->password);
+        $user->update();
 
-          Session()->flash('success','Your Are Successfully Done');
-          return redirect()->route('admin.usersAdminAction',['edit',$user->id]);
-        }else{
-          Session()->flash('error','Current Password Are Not Match');
-          return redirect()->route('admin.usersAdminAction',['edit',$user->id]);
-        }
+        Session()->flash('success','Your Are Successfully Done');
+        return redirect()->route('admin.usersAdminAction',['edit',$user->id]);
       }
       //Update User Password End
 
@@ -2507,7 +2500,6 @@ public function brandsAction(Request $r,$action,$id=null){
         $user =new User();
         $user->name =$r->name;
         $user->email =$r->email;
-        $user->password_show=$password;
         $user->password=Hash::make($password);
         $user->save();
       }
@@ -2579,25 +2571,19 @@ public function brandsAction(Request $r,$action,$id=null){
       if($action=='change-password' && $r->isMethod('post')){
    
         $validator = Validator::make($r->all(), [
-            'old_password' => 'required|string|min:8',
-            'password' => 'required|string|min:8|confirmed|different:old_password',
+                        'password' => 'required|string|min:8|confirmed',
         ]);
        
         if($validator->fails()){
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        if(Hash::check($r->old_password, $user->password)){
-          $user->password_show=$r->password;
-          $user->password=Hash::make($r->password);
-          $user->update();
-         
-          Session()->flash('success','Your Are Successfully Done');
-          return redirect()->back();
-        }else{
-        Session()->flash('error','Current Password Are Not Match');
+        // An admin sets the new password; the old one is not needed
+        $user->password=Hash::make($r->password);
+        $user->update();
+
+        Session()->flash('success','Your Are Successfully Done');
         return redirect()->back();
-        }
 
       }
       //Update User Password Change End
@@ -2915,7 +2901,7 @@ public function brandsAction(Request $r,$action,$id=null){
           $month =carbon::now()->format('M');
           $folder = $month.'_'.$year;
 
-          $img =time().'.'.uniqid().'.'.$file->getClientOriginalExtension();
+          $img =time().'.'.uniqid().'.'.safe_upload_extension($file);
           $path ="medies/".$folder;
           $fullPath ="public/medies/".$folder.'/'.$img;
 
@@ -2943,7 +2929,7 @@ public function brandsAction(Request $r,$action,$id=null){
           $month =carbon::now()->format('M');
           $folder = $month.'_'.$year;
 
-          $img =time().'.'.uniqid().'.'.$file->getClientOriginalExtension();
+          $img =time().'.'.uniqid().'.'.safe_upload_extension($file);
           $path ="medies/".$folder;
           $fullPath ="public/medies/".$folder.'/'.$img;
 
@@ -2971,7 +2957,7 @@ public function brandsAction(Request $r,$action,$id=null){
             $month =carbon::now()->format('M');
             $folder = $month.'_'.$year;
 
-            $img =time().'.'.uniqid().'.'.$file->getClientOriginalExtension();
+            $img =time().'.'.uniqid().'.'.safe_upload_extension($file);
             $path ="medies/".$folder;
             $fullPath ="public/medies/".$folder.'/'.$img;
             
@@ -2997,7 +2983,7 @@ public function brandsAction(Request $r,$action,$id=null){
             $month =carbon::now()->format('M');
             $folder = $month.'_'.$year;
 
-            $img =time().'.'.uniqid().'.'.$file->getClientOriginalExtension();
+            $img =time().'.'.uniqid().'.'.safe_upload_extension($file);
             $path ="medies/".$folder;
             $fullPath ="public/medies/".$folder.'/'.$img;
             

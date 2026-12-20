@@ -228,18 +228,6 @@
                             @csrf
                             <div class="row">
                                 <div class="col-xl-12 col-lg-12 col-md-12 form-group">
-                                    <label for="old_password">Old password </label>
-                                    <div class="input-group">
-                                        <input type="password" class="form-control password" placeholder="Old Password" name="old_password" value="{{$user->password_show?:old('old_password')}}" required="" />
-                                        <div class="input-group-append">
-                                            <span class="input-group-text showPassword"><i class="fa fa-eye-slash"></i></span>
-                                        </div>
-                                    </div>
-                                    @if ($errors->has('old_password'))
-                                    <p style="color: red; margin: 0;">{{ $errors->first('old_password') }}</p>
-                                    @endif
-                                </div>
-                                <div class="col-xl-12 col-lg-12 col-md-12 form-group">
                                     <label for="password">New Password </label>
                                     <input type="password" class="form-control password {{$errors->has('password')?'error':''}}" name="password" placeholder="New password" required="" />
                                     @if ($errors->has('password'))

@@ -233,7 +233,7 @@
                                             @endif
                                         </td>
                                           <td>
-                                              {!!$transection->billing_note!!}
+                                              {{ $transection->billing_note }}
                                           </td>
                                       </tr>
                                      @endforeach

@@ -118,7 +118,7 @@
                                             </td>
                                             
                                             <td style="padding: 5px;">
-                                                {!!$transfer->billing_note!!}
+                                                {{ $transfer->billing_note }}
                                             </td>
                                             <td class="center">
 
@@ -164,7 +164,7 @@
                                                             
                                                             <div class="form-group">
                                                                     <label>Description</label>
-                                                                    <textarea class="form-control" name="description" placeholder="Write Description">{!!$method->billing_note!!}</textarea>
+                                                                    <textarea class="form-control" name="description" placeholder="Write Description">{{ $method->billing_note }}</textarea>
                                                             </div>
                                                        </div>
                                                            <div class="modal-footer">

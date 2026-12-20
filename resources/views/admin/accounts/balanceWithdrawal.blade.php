@@ -111,7 +111,7 @@
                                           <td><span>{{$deposit->created_at->format('d-m-Y h:i A')}}</span></td>
                                           <td><span>{{priceFormat($deposit->amount)}}</span></td>
                                           <td><span>{{$deposit->method?$deposit->method->name:''}}</span></td>
-                                          <td>{!!$deposit->billing_note!!}</td>
+                                          <td>{{ $deposit->billing_note }}</td>
                                           <td>
                                             <button class="btn btn-sm btn-info" type="button" data-toggle="modal" data-target="#updateWithdrawal{{$deposit->id}}">
                                                    Edit
@@ -153,7 +153,7 @@
                                                                 
                                                                 <div class="form-group">
                                                                         <label>Description</label>
-                                                                        <textarea class="form-control" name="description" placeholder="Write Description">{!!$deposit->billing_note!!}</textarea>
+                                                                        <textarea class="form-control" name="description" placeholder="Write Description">{{ $deposit->billing_note }}</textarea>
                                                                 </div>
                                                 
                                                            </div>

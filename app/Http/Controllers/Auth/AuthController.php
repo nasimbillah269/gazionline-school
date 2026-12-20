@@ -59,26 +59,22 @@ class AuthController extends Controller
 
             $user =User::where('admin',true)->where('customer',true)->where($field,$login)->first();
 
-            if($user){
-                if(Hash::check($r->password, $user->password)){
-                    Auth::login($user, $remember_me);
+            // One message for a wrong login or password, so it does not reveal which accounts exist
+            if($user && Hash::check($r->password, $user->password)){
+                Auth::login($user, $remember_me);
+                $r->session()->regenerate();
 
-                    $redirect =Session::get('url.intended');
-                    //Session::forget('url.intended');
-                    if($redirect){
-                        return Redirect::to($redirect);
-                    }
-
-                    return Redirect()->route('admin.dashboard');
-                    
-                }else{
-                    Session::flash('error','Your Acounts Password Are Incorrect');
-                    return back();
+                // Only go back to a page on this site
+                $redirect =Session::pull('url.intended');
+                if($redirect && str_starts_with($redirect, url('/').'/')){
+                    return Redirect::to($redirect);
                 }
-            }else{
-                Session::flash('error','Your No Accounts Have With Us');
-                return back();
+
+                return Redirect()->route('admin.dashboard');
             }
+
+            Session::flash('error','Login or password is incorrect.');
+            return back()->withInput($r->only('email'));
 
             //Login Post Action End
 
@@ -424,7 +420,6 @@ class AuthController extends Controller
             }
      
             $user->password       = Hash::make($reg['password']);
-            $user->password_show  = $reg['password'];
             $user->country        = 1;
             $user->save();
      
@@ -577,7 +572,6 @@ class AuthController extends Controller
                 $user->remember_token=null;
                 $user->verify_code=null;
                 $user->password=Hash::make($r->password);
-                $user->password_show=$r->password;
                 $user->save();
 
                 Auth::login($user);
@@ -620,7 +614,6 @@ class AuthController extends Controller
                 $user->remember_token=null;
                 $user->verify_code=null;
                 $user->password=Hash::make($r->password);
-                $user->password_show=$r->password;
                 $user->save();
 
                 Auth::loginUsingId($user->id);
@@ -642,9 +635,10 @@ class AuthController extends Controller
         }
     }
 
-    public function logout(){
+    public function logout(Request $r){
     	Auth::logout();
-        session()->flush();
+        $r->session()->invalidate();
+        $r->session()->regenerateToken();
     	return Redirect()->route('index');
     }
 
@@ -704,7 +698,6 @@ class AuthController extends Controller
                        'name'  => $providerUser->getName(),
                        'email_verified_at' => Carbon::now(),
                        'password'=> Hash::make($rand),
-                       'password_show'=> $rand,
                    ]);
   
                     $user->profile_photo_path = $providerUser->getAvatar();

@@ -227,7 +227,23 @@ function newArrivalProducts(){
 }
 
 
+/**
+ * Extension of an uploaded file, lower case, only from a safe list.
+ * Anything else (php, phtml, html, js, exe…) is refused, so an upload can never run on the server.
+ */
+function safe_upload_extension($file): string
+{
+    $ext = strtolower((string) $file->getClientOriginalExtension());
+    $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'ico', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip', 'mp3', 'mp4'];
+    if (!in_array($ext, $allowed, true) || !$file->isValid()) {
+        abort(422, 'This file type is not allowed.');
+    }
+    return $ext;
+}
+
 function uploadFile($file,$src,$srcType,$fileUse,$author=null,$fileStatus=true){
+  $safeExt = safe_upload_extension($file);
+
 
 
   if($fileStatus){
@@ -263,7 +279,7 @@ function uploadFile($file,$src,$srcType,$fileUse,$author=null,$fileStatus=true){
     $month =carbon::now()->format('M');
     $folder = $month.'-'.$year;
 
-    $img =time().'.'.uniqid().'.'.$file->getClientOriginalExtension();
+    $img =time().'.'.uniqid().'.'.$safeExt;
     $path ="medies/".$folder;
     $fullpath ="public/medies/".$folder.'/'.$img;
     $media->src_type=$srcType;

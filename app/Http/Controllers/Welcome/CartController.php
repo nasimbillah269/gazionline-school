@@ -495,7 +495,6 @@ class CartController extends Controller
                     $user->address_line1 = $r->address;
                     $user->postal_code   = $r->postal_code;
                     $user->password      = Hash::make($randomPassword);
-                    $user->password_show = $randomPassword;
                     $user->save();
                 }
             }

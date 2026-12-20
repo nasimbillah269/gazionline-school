@@ -366,7 +366,7 @@
             @if(trim(strip_tags((string) $course->description)) !== '')
                 <section class="course-block" id="details">
                     <h2 class="course-block__title" data-i18n="detailsTitle">কোর্স সম্পর্কে বিস্তারিত</h2>
-                    <div class="course-block__text">{!! $course->description !!}</div>
+                    <div class="course-block__text">{!! clean_html($course->description) !!}</div>
                 </section>
             @endif
 

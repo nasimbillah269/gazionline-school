@@ -245,6 +245,7 @@ class SiteController extends Controller
 
         if (!Auth::check()) {
             Auth::login($customer);
+            $r->session()->regenerate();
         }
 
         return response()->json([

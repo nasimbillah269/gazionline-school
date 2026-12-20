@@ -39,24 +39,16 @@ class WelcomeController extends Controller
             ]);
     }
     
-    public function imageView(Request $r){
-        if($r->imageUrl && is_numeric($r->weight) && is_numeric($r->height)){
-          $image = Image::make($r->imageUrl)->fit($r->weight,$r->height)->response();
-        }else{
-          $image = Image::make('public/medies/noimage.jpg')->fit(200,200)->response(); 
-        }
-        return $image;
-    }
-    
     public function imageView2(Request $r,$template=null,$image=null){
         $weight=null;
         $height=null;
         
-        if(is_numeric($r->w)){
-          $weight=$r->w;  
+        // Whole pixels up to 2000, so a request cannot ask for a huge image
+        if(ctype_digit((string) $r->w) && $r->w > 0 && $r->w <= 2000){
+          $weight=(int) $r->w;
         }
-        if(is_numeric($r->h)){
-          $height=$r->h;  
+        if(ctype_digit((string) $r->h) && $r->h > 0 && $r->h <= 2000){
+          $height=(int) $r->h;
         }
         
         $filePath='public/medies/noimage.jpg';
@@ -69,7 +61,9 @@ class WelcomeController extends Controller
         }
         
         
-        $mImage =Image::make($filePath);
+        $fullPath = base_path($filePath);
+        abort_unless(is_file($fullPath), 404);
+        $mImage =Image::make($fullPath);
         
         if($template=='s-profile'){
             

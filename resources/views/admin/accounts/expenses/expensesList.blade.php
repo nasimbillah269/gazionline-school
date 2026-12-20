@@ -128,7 +128,7 @@
                                                 <span>{{$expense->expenseType?$expense->expenseType->name:'Others'}}</span>
                                             </td>
                                             <td style="padding: 5px; text-align: center;">
-                                                {!!$expense->billing_note!!}
+                                                {{ $expense->billing_note }}
                                             </td>
                                             <td class="center">
                                                 @isset(json_decode(Auth::user()->permission->permission, true)['expenses']['add'])
@@ -178,7 +178,7 @@
                                                                 </div>
                                                                 <div class="form-group">
                                                                     <label>Description</label>
-                                                                    <textarea class="form-control" name="description" placeholder="Write Description">{!!$expense->billing_note!!}</textarea>
+                                                                    <textarea class="form-control" name="description" placeholder="Write Description">{{ $expense->billing_note }}</textarea>
                                                                 </div>
                                                            </div>
                                                            <div class="modal-footer">

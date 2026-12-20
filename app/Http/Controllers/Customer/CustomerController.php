@@ -88,7 +88,6 @@ class CustomerController extends Controller
             ]);
 
             if(Hash::check($r->current_password, $user->password)){
-                $user->password_show=$r->password;
                 $user->password=Hash::make($r->password);
                 $user->save();
                 Session()->flash('success','Your Are Successfully Done');

@@ -1,2 +1,0 @@
-<?php echo $__env->make('errors.layout', ['code' => '419', 'title' => 'Page expired', 'message' => 'Your session has expired. Please refresh the page and try again.', 'icon' => 'bi-hourglass-split'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-<?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/errors/419.blade.php ENDPATH**/ ?>

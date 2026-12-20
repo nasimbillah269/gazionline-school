@@ -35,7 +35,6 @@ Route::post('/cart/sync', [SiteController::class, 'cartSync'])->middleware('thro
 Route::post('/course/{slug}/review', [SiteController::class, 'review'])->middleware('throttle:5,1')->name('course.review');
 
 // Image helpers used by the admin panel
-Route::get('/image-view', [WelcomeController::class, 'imageView'])->name('imageView');
 Route::get('/image/{template?}/{image?}', [WelcomeController::class, 'imageView2'])->name('imageView2');
 
 /*
@@ -67,7 +66,8 @@ Route::middleware('auth')->group(function () {
 Route::redirect('/my-courses', '/customer/courses');
 
 // Admin authentication (students do not log in)
-Route::any('/admin-login', [AuthController::class, 'admin'])->name('admin');
+Route::get('/admin-login', [AuthController::class, 'admin'])->name('admin');
+Route::post('/admin-login', [AuthController::class, 'admin'])->middleware('throttle:6,1')->name('admin.login.post');
 Route::redirect('/login', '/admin-login')->name('login');
 Route::post('/log-out', [AuthController::class, 'logout'])->name('logout');
 
