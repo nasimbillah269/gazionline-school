@@ -28,6 +28,13 @@
     <link rel="stylesheet" href="{{ asset('frontend/css/app.css') }}?v=22">
     {{-- Gazi Online School: header, footer and home page --}}
     <link rel="stylesheet" href="{{ asset('frontend/gos/css/style.css') }}?v=20">
+
+    <style>
+       .gos-home .class-section__see-all {
+
+            display: none;
+        }
+    </style>
     @stack('css')
 </head>
 <body class="@yield('body_class')">

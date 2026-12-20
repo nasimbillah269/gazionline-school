@@ -20,20 +20,25 @@
 <?php $__env->startSection('html_lang', 'bn'); ?>
 
 <?php $__env->startSection('content'); ?>
-<?php if (isset($component)) { $__componentOriginal71c6471fa76ce19017edc287b6f4508c = $component; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.gos.page-hero','data' => ['crumbs' => [['label' => $page->name]],'title' => $page->name,'text' => $page->short_description ? strip_tags($page->short_description) : ($isContact ? 'কোর্স বা পেমেন্ট নিয়ে কোনো প্রশ্ন আছে? আমাদের টিম সাহায্য করতে প্রস্তুত।' : null)]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? (array) $attributes->getIterator() : [])); ?>
+<?php if (isset($component)) { $__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.gos.page-hero','data' => ['crumbs' => [['label' => $page->name]],'title' => $page->name,'text' => $page->short_description ? strip_tags($page->short_description) : ($isContact ? 'কোর্স বা পেমেন্ট নিয়ে কোনো প্রশ্ন আছে? আমাদের টিম সাহায্য করতে প্রস্তুত।' : null)]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('gos.page-hero'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag && $constructor = (new ReflectionClass(Illuminate\View\AnonymousComponent::class))->getConstructor()): ?>
-<?php $attributes = $attributes->except(collect($constructor->getParameters())->map->getName()->all()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes(['crumbs' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute([['label' => $page->name]]),'title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($page->name),'text' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($page->short_description ? strip_tags($page->short_description) : ($isContact ? 'কোর্স বা পেমেন্ট নিয়ে কোনো প্রশ্ন আছে? আমাদের টিম সাহায্য করতে প্রস্তুত।' : null))]); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal71c6471fa76ce19017edc287b6f4508c)): ?>
-<?php $component = $__componentOriginal71c6471fa76ce19017edc287b6f4508c; ?>
-<?php unset($__componentOriginal71c6471fa76ce19017edc287b6f4508c); ?>
+<?php if (isset($__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7)): ?>
+<?php $attributes = $__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7; ?>
+<?php unset($__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7)): ?>
+<?php $component = $__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7; ?>
+<?php unset($__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7); ?>
 <?php endif; ?>
 
 <section class="page-body">
@@ -103,4 +108,4 @@
 </section>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('frontend.layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/frontend/page.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('frontend.layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/frontend/page.blade.php ENDPATH**/ ?>

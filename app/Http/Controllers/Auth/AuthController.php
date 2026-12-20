@@ -314,7 +314,7 @@ class AuthController extends Controller
                 ]);
             }
      
-            $secondsPassed = now()->diffInSeconds($reg['otp_last_sent_at']);
+            $secondsPassed = (int) abs(now()->diffInSeconds($reg['otp_last_sent_at']));
      
             if ($secondsPassed < 60) {
                 $remaining = 60 - $secondsPassed;

@@ -4,20 +4,25 @@
 <?php $__env->startPush('css'); ?><meta name="robots" content="noindex, nofollow"><?php $__env->stopPush(); ?>
 
 <?php $__env->startSection('content'); ?>
-<?php if (isset($component)) { $__componentOriginal71c6471fa76ce19017edc287b6f4508c = $component; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.gos.page-hero','data' => ['crumbs' => [['label' => 'রেজিস্ট্রেশন', 'en' => 'Registration']],'title' => 'শিক্ষার্থী রেজিস্ট্রেশন','titleEn' => 'Student registration','text' => 'একটি অ্যাকাউন্ট খুলে পছন্দের কোর্সে ভর্তি হও। ভর্তির পর তোমার ড্যাশবোর্ড থেকে সব ক্লাস দেখতে পারবে।','textEn' => 'Create an account and enrol in the courses you want. After enrolling, watch every class from your dashboard.']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? (array) $attributes->getIterator() : [])); ?>
+<?php if (isset($component)) { $__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.gos.page-hero','data' => ['crumbs' => [['label' => 'রেজিস্ট্রেশন', 'en' => 'Registration']],'title' => 'শিক্ষার্থী রেজিস্ট্রেশন','titleEn' => 'Student registration','text' => 'একটি অ্যাকাউন্ট খুলে পছন্দের কোর্সে ভর্তি হও। ভর্তির পর তোমার ড্যাশবোর্ড থেকে সব ক্লাস দেখতে পারবে।','textEn' => 'Create an account and enrol in the courses you want. After enrolling, watch every class from your dashboard.']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('gos.page-hero'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag && $constructor = (new ReflectionClass(Illuminate\View\AnonymousComponent::class))->getConstructor()): ?>
-<?php $attributes = $attributes->except(collect($constructor->getParameters())->map->getName()->all()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes(['crumbs' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute([['label' => 'রেজিস্ট্রেশন', 'en' => 'Registration']]),'title' => 'শিক্ষার্থী রেজিস্ট্রেশন','title-en' => 'Student registration','text' => 'একটি অ্যাকাউন্ট খুলে পছন্দের কোর্সে ভর্তি হও। ভর্তির পর তোমার ড্যাশবোর্ড থেকে সব ক্লাস দেখতে পারবে।','text-en' => 'Create an account and enrol in the courses you want. After enrolling, watch every class from your dashboard.']); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal71c6471fa76ce19017edc287b6f4508c)): ?>
-<?php $component = $__componentOriginal71c6471fa76ce19017edc287b6f4508c; ?>
-<?php unset($__componentOriginal71c6471fa76ce19017edc287b6f4508c); ?>
+<?php if (isset($__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7)): ?>
+<?php $attributes = $__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7; ?>
+<?php unset($__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7)): ?>
+<?php $component = $__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7; ?>
+<?php unset($__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7); ?>
 <?php endif; ?>
 
 <section class="auth">
@@ -142,4 +147,4 @@ unset($__errorArgs, $__bag); ?>
 </section>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('frontend.layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/frontend/account/register.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('frontend.layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/frontend/account/register.blade.php ENDPATH**/ ?>

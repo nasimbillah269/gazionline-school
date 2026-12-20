@@ -24,7 +24,8 @@
 <?php $__env->startSection('meta_description', ($page->seo_description ?? null) ?: $intro); ?>
 
 <?php $__env->startSection('content'); ?>
-<?php if (isset($component)) { $__componentOriginal71c6471fa76ce19017edc287b6f4508c = $component; } ?>
+<?php if (isset($component)) { $__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.gos.page-hero','data' => ['crumbs' => array_values(array_filter([
         ($category || $type === 'free' || $page) ? ['label' => 'কোর্সসমূহ', 'en' => 'Courses', 'url' => route('courses.index')] : null,
         ['label' => $title],
@@ -32,12 +33,12 @@
         ['fa-circle-play', \App\Support\GosText::banglaDigits($courses->total()) . 'টি কোর্স'],
         ['fa-language', 'বাংলায় ক্লাস'],
         ['fa-wallet', 'বিকাশ, নগদ বা ব্যাংকে পেমেন্ট'],
-    ]]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? (array) $attributes->getIterator() : [])); ?>
+    ]]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('gos.page-hero'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag && $constructor = (new ReflectionClass(Illuminate\View\AnonymousComponent::class))->getConstructor()): ?>
-<?php $attributes = $attributes->except(collect($constructor->getParameters())->map->getName()->all()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes(['crumbs' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(array_values(array_filter([
         ($category || $type === 'free' || $page) ? ['label' => 'কোর্সসমূহ', 'en' => 'Courses', 'url' => route('courses.index')] : null,
@@ -57,9 +58,13 @@
     </form>
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal71c6471fa76ce19017edc287b6f4508c)): ?>
-<?php $component = $__componentOriginal71c6471fa76ce19017edc287b6f4508c; ?>
-<?php unset($__componentOriginal71c6471fa76ce19017edc287b6f4508c); ?>
+<?php if (isset($__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7)): ?>
+<?php $attributes = $__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7; ?>
+<?php unset($__attributesOriginal3a79d5f227c53b888e2a63bc6fcbc3a7); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7)): ?>
+<?php $component = $__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7; ?>
+<?php unset($__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7); ?>
 <?php endif; ?>
 
 <section class="listing">
@@ -153,7 +158,7 @@
                 <?php if($courses->count()): ?>
                     <div class="course-grid course-grid--3" data-listing-grid>
                         <?php $__currentLoopData = $courses; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $course): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <?php echo $__env->make('frontend.partials.course-card', ['course' => $course], \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+                            <?php echo $__env->make('frontend.partials.course-card', ['course' => $course], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     </div>
                     <?php echo e($courses->onEachSide(1)->links('pagination::bootstrap-5')); ?>
@@ -214,4 +219,4 @@
 </script>
 <?php $__env->stopPush(); ?>
 
-<?php echo $__env->make('frontend.layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/frontend/courses.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('frontend.layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/frontend/courses.blade.php ENDPATH**/ ?>

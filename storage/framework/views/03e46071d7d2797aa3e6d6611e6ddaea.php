@@ -28,17 +28,24 @@
     <link rel="stylesheet" href="<?php echo e(asset('frontend/css/app.css')); ?>?v=22">
     
     <link rel="stylesheet" href="<?php echo e(asset('frontend/gos/css/style.css')); ?>?v=20">
+
+    <style>
+       .gos-home .class-section__see-all {
+
+            display: none;
+        }
+    </style>
     <?php echo $__env->yieldPushContent('css'); ?>
 </head>
 <body class="<?php echo $__env->yieldContent('body_class'); ?>">
 
-    <?php echo $__env->make('frontend.partials.header', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+    <?php echo $__env->make('frontend.partials.header', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     <main id="main">
         <?php echo $__env->yieldContent('content'); ?>
     </main>
 
-    <?php echo $__env->make('frontend.partials.footer', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+    <?php echo $__env->make('frontend.partials.footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     
     <div class="modal fade video-modal" id="videoModal" tabindex="-1" aria-hidden="true">

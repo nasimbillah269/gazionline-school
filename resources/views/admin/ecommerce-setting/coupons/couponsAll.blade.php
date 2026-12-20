@@ -90,7 +90,7 @@
                                 {{carbon\carbon::parse($coupon->end_date)->format('d-m-Y')}} 
                                 
                                 @if(Carbon\Carbon::now() < carbon\carbon::parse($coupon->end_date))
-                                ( {{carbon\carbon::now()->diffInDays(carbon\carbon::parse($coupon->end_date))+1}} Days)
+                                ( {{(int) carbon\carbon::now()->startOfDay()->diffInDays(carbon\carbon::parse($coupon->end_date)->startOfDay(), false)+1}} Days)
                                 @else
                                 <span class="text-danger">(Expired)</span>
                                 @endif
@@ -99,7 +99,7 @@
                             @elseif($coupon->start_date==null && $coupon->end_date)
                                 <span>{{carbon\carbon::parse($coupon->end_date)->format('d-m-Y')}}
                                 @if(Carbon\Carbon::now() < carbon\carbon::parse($coupon->end_date))
-                                ( {{carbon\carbon::now()->diffInDays(carbon\carbon::parse($coupon->end_date))+1}} Days)
+                                ( {{(int) carbon\carbon::now()->startOfDay()->diffInDays(carbon\carbon::parse($coupon->end_date)->startOfDay(), false)+1}} Days)
                                 @else
                                 <span class="text-danger">(Expired)</span>
                                 @endif
