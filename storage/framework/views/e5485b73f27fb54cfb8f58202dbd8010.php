@@ -35,7 +35,7 @@
                 <?php if($site['social']): ?>
                     <div class="site-topbar__social">
                         <?php $__currentLoopData = $site['social']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $net => $link): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <a href="<?php echo e($link); ?>" target="_blank" rel="noopener" aria-label="<?php echo e(ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net]); ?>" aria-hidden="true"></i></a>
+                            <a href="<?php echo e($link); ?>" class="site-topbar__social--<?php echo e($net); ?>" target="_blank" rel="noopener" aria-label="<?php echo e(ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net]); ?>" aria-hidden="true"></i></a>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     </div>
                 <?php endif; ?>

@@ -35,7 +35,7 @@
                 @if($site['social'])
                     <div class="site-topbar__social">
                         @foreach($site['social'] as $net => $link)
-                            <a href="{{ $link }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($net) }}"><i class="fa-brands {{ $socialIcons[$net] }}" aria-hidden="true"></i></a>
+                            <a href="{{ $link }}" class="site-topbar__social--{{ $net }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($net) }}"><i class="fa-brands {{ $socialIcons[$net] }}" aria-hidden="true"></i></a>
                         @endforeach
                     </div>
                 @endif

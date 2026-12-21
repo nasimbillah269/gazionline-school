@@ -2858,7 +2858,9 @@ public function brandsAction(Request $r,$action,$id=null){
             'meta_author' => 'nullable|max:100',
             'meta_title' => 'nullable|max:200',
             'meta_description' => 'nullable|max:200',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'locked_note' => 'nullable|max:500',
+            'locked_note_en' => 'nullable|max:500',
+            'logo' =>'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'footer_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'favicon' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -2880,7 +2882,9 @@ public function brandsAction(Request $r,$action,$id=null){
         $general->custom_css=$r->custom_css;
         $general->custom_js=$r->custom_js;
         $general->copyright_text=$r->footer_text;
-        
+        $general->locked_note=$r->locked_note;
+        $general->locked_note_en=$r->locked_note_en;
+
 
         ///////Image UploadStart////////////
 

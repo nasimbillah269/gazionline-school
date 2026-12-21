@@ -24,7 +24,7 @@
             </div>
             <div class="col-lg-5 align-self-end">
                 <figure class="hero-section__photo">
-                    <img src="{{ asset('frontend/gos/images/hero-photo-cutout.webp') }}" width="434" height="337" alt="{{ $site['name'] }}" fetchpriority="high">
+                    <img src="{{ asset('frontend/gos/images/hero-photo-instructor.webp') }}" width="434" height="337" alt="{{ $site['name'] }}" fetchpriority="high">
                 </figure>
             </div>
         </div>
@@ -39,45 +39,16 @@
             <span class="student-message__dots" aria-hidden="true"></span>
 
             <div class="student-message__letter">
-                <span class="student-message__eyebrow"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i><span data-i18n="messageEyebrow">শিক্ষার্থীদের প্রতি বার্তা</span></span>
                 <h2 class="student-message__greeting" data-i18n="messageGreeting">প্রিয় শিক্ষার্থী,</h2>
-                <p class="student-message__text student-message__text--lead" data-i18n="messageIntro">শিক্ষাজীবনের প্রতিটি ধাপে ভালো ফলাফল অর্জন এবং প্রতিযোগিতামূলক পরীক্ষায় সফল হওয়ার জন্য প্রয়োজন সঠিক দিকনির্দেশনা, মানসম্মত শিক্ষা ও কার্যকর প্রস্তুতি। তুমি কি ষষ্ঠ থেকে দশম শ্রেণি, SSC, HSC কিংবা Degree (Pass/Honours)-এর শিক্ষার্থী? অথবা তোমার লক্ষ্য কি ক্যাডেট কলেজে ভর্তি, দেশের সেরা শিক্ষাপ্রতিষ্ঠানে ভর্তি কিংবা একটি সম্মানজনক চাকরি অর্জন? তোমার লক্ষ্য যেটিই হোক, প্রস্তুতির সঠিক সঙ্গী হতে পারে Gazi Online School।</p>
+                <p class="student-message__text student-message__text--lead"><span data-i18n="messageIntro">শিক্ষাজীবনের প্রতিটি ধাপে ভালো ফলাফল অর্জন এবং প্রতিযোগিতামূলক পরীক্ষায় সফল হওয়ার জন্য প্রয়োজন সঠিক দিকনির্দেশনা, মানসম্মত শিক্ষা ও কার্যকর প্রস্তুতি। তুমি কি ষষ্ঠ থেকে দশম শ্রেণি, SSC, HSC কিংবা Degree (Pass/Honours)-এর শিক্ষার্থী? অথবা তোমার লক্ষ্য কি ক্যাডেট কলেজে ভর্তি, দেশের সেরা শিক্ষাপ্রতিষ্ঠানে ভর্তি কিংবা একটি সম্মানজনক চাকরি অর্জন? তোমার লক্ষ্য যেটিই হোক, প্রস্তুতির সঠিক সঙ্গী হতে পারে Gazi Online School.</span> <span data-i18n="messageMission">আমাদের লক্ষ্য শুধু পাঠদান নয়; বরং শিক্ষার্থীদের মেধা, দক্ষতা ও আত্মবিশ্বাস বৃদ্ধি করে কাঙ্ক্ষিত সাফল্য অর্জনে সহযোগিতা করা।</span> <span data-i18n="messageReminder">মনে রাখবে, সঠিক প্রস্তুতি ও পরিশ্রমই সাফল্যের অন্যতম চাবিকাঠি।</span></p>
 
-                <p class="student-message__label" data-i18n="messageCoursesLead">আমাদের অনলাইন কোর্সের মাধ্যমে তুমি প্রস্তুতি নিতে পারবে—</p>
-                <ul class="student-message__chips">
-                    @foreach([
-                        ['fa-school', 'ষষ্ঠ – দশম শ্রেণি', 'Class 6 – 10'],
-                        ['fa-graduation-cap', 'SSC ও HSC', 'SSC & HSC'],
-                        ['fa-building-columns', 'Degree (Pass/Honours)', 'Degree (Pass/Honours)'],
-                        ['fa-medal', 'ক্যাডেট কলেজ ভর্তি', 'Cadet college admission'],
-                        ['fa-stethoscope', 'মেডিকেল কলেজ ভর্তি', 'Medical admission'],
-                        ['fa-award', 'স্বনামধন্য প্রতিষ্ঠানে ভর্তি', 'Top school admission'],
-                        ['fa-briefcase', 'BCS', 'BCS'],
-                        ['fa-chalkboard-user', 'শিক্ষক নিবন্ধন (NTRCA)', 'Teacher registration (NTRCA)'],
-                        ['fa-person-chalkboard', 'প্রাথমিক শিক্ষক নিয়োগ', 'Primary teacher recruitment'],
-                        ['fa-landmark', 'ব্যাংক নিয়োগ', 'Bank recruitment'],
-                        ['fa-file-signature', 'সরকারি ও বেসরকারি চাকরি', 'Government & private jobs'],
-                    ] as [$icon, $label, $en])
-                        <li><i class="fa-solid {{ $icon }}" aria-hidden="true"></i><span data-i18n="messageChip" data-i18n-en="{{ $en }}">{{ $label }}</span></li>
-                    @endforeach
-                </ul>
-
-                <p class="student-message__text" data-i18n="messageMission">আমাদের লক্ষ্য শুধু পাঠদান নয়; বরং শিক্ষার্থীদের মেধা, দক্ষতা ও আত্মবিশ্বাস বৃদ্ধি করে কাঙ্ক্ষিত সাফল্য অর্জনে সহযোগিতা করা।</p>
-                <p class="student-message__text student-message__text--closing" data-i18n="messageClosing">তোমার কাঙ্ক্ষিত ভালো ফলাফল ও উজ্জ্বল ভবিষ্যৎ গড়ার প্রত্যয়ে Gazi Online School-এর সঙ্গে থাক।</p>
-            </div>
-
-            <div class="student-message__closing">
-                <figure class="student-message__quote">
-                    <i class="fa-solid fa-quote-left student-message__quote-icon" aria-hidden="true"></i>
-                    <blockquote class="student-message__reminder" data-i18n="messageReminder">মনে রাখবে, সঠিক প্রস্তুতি ও পরিশ্রমই সাফল্যের অন্যতম চাবিকাঠি।</blockquote>
-                    <figcaption class="student-message__signature">
-                        <img class="student-message__avatar" src="{{ asset('frontend/gos/images/hero-photo-cutout.webp') }}" alt="" width="64" height="64" loading="lazy">
-                        <span>
-                            <span class="student-message__wishes" data-i18n="messageWishes">শুভ কামনায়-</span>
-                            <span class="student-message__name" data-i18n="messageName">গাজী শরীফ</span>
-                        </span>
-                    </figcaption>
-                </figure>
+                <div class="student-message__signature">
+                    <img class="student-message__avatar" src="{{ asset('frontend/gos/images/hero-photo-cutout.webp') }}" alt="" width="64" height="64" loading="lazy">
+                    <span>
+                        <span class="student-message__wishes" data-i18n="messageWishes">শুভ কামনায়-</span>
+                        <span class="student-message__name" data-i18n="messageName">গাজী শরীফ</span>
+                    </span>
+                </div>
             </div>
         </div>
     </div>

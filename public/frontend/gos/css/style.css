@@ -114,6 +114,33 @@ body.gos-home {
   font-size: 16px;
 }
 
+/* Brand colours: Facebook "f" on its blue circle, YouTube red with a white play triangle */
+.gos-header .site-topbar__social a.site-topbar__social--facebook,
+.gos-header .site-topbar__social a.site-topbar__social--facebook:hover {
+  width: 24px;
+  height: 24px;
+  margin: 4px;
+  border-radius: 50%;
+  background: #1877f2;
+  color: #fff;
+  font-size: 14px;
+}
+
+.gos-header .site-topbar__social a.site-topbar__social--youtube,
+.gos-header .site-topbar__social a.site-topbar__social--youtube:hover {
+  color: #ff0000;
+  font-size: 20px;
+}
+
+.site-topbar__social--youtube i {
+  background: linear-gradient(#fff, #fff) center / 40% 40% no-repeat;
+}
+
+.gos-header .site-topbar__social a.site-topbar__social--facebook:hover,
+.gos-header .site-topbar__social a.site-topbar__social--youtube:hover {
+  opacity: 0.85;
+}
+
 .language-switch {
   display: flex;
   overflow: hidden;
@@ -405,8 +432,6 @@ body.gos-home {
 .student-message__panel {
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 430px;
   overflow: hidden;
   color: var(--gos-white);
   background:
@@ -443,8 +468,7 @@ body.gos-home {
 }
 
 .student-message__letter {
-  align-self: center;
-  padding: 52px 40px 52px 56px;
+  padding: 52px 56px;
 }
 
 .student-message__eyebrow {
@@ -499,119 +523,12 @@ body.gos-home {
   color: rgba(255, 255, 255, 0.9);
 }
 
-.student-message__text--closing {
-  margin-bottom: 0;
-  padding-left: 14px;
-  color: var(--gos-white);
-  border-left: 3px solid var(--gos-orange);
-  font-weight: 500;
-}
-
-.student-message__label {
-  margin: 20px 0 12px;
-  color: var(--gos-white);
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.student-message__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 22px;
-  padding: 0;
-  list-style: none;
-}
-
-.student-message__chips li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  color: rgba(255, 255, 255, 0.92);
-  background-color: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.4;
-  transition: background-color var(--gos-transition), border-color var(--gos-transition), transform var(--gos-transition);
-}
-
-.student-message__chips li:hover {
-  background-color: rgba(208, 68, 18, 0.18);
-  border-color: rgba(208, 68, 18, 0.6);
-  transform: translateY(-2px);
-}
-
-.student-message__chips i {
-  color: #ff8a5c;
-  font-size: 12px;
-}
-
-.student-message__closing {
-  position: relative;
-  z-index: 0;
-  display: flex;
-  align-items: center;
-  padding: 48px 48px 48px 84px;
-}
-
-/* Large circle: only its curved left edge is visible, with a soft second ring */
-.student-message__closing::before {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  z-index: -1;
-  width: 820px;
-  height: 820px;
-  background: linear-gradient(160deg, #0f5288 0%, #0b4674 45%, #083a62 100%);
-  border: 5px solid var(--gos-orange);
-  border-radius: 50%;
-  box-shadow: 0 0 0 14px rgba(208, 68, 18, 0.12), 0 0 0 28px rgba(208, 68, 18, 0.05);
-  content: "";
-  transform: translateY(-50%);
-}
-
-.student-message__quote {
-  width: 100%;
-  margin: 0;
-  padding: 30px 28px 26px;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.6);
-}
-
-.student-message__quote-icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 18px;
-  color: var(--gos-white);
-  background: linear-gradient(135deg, var(--gos-orange), #ff7a45);
-  border-radius: 12px;
-  box-shadow: 0 10px 20px -8px rgba(208, 68, 18, 0.8);
-  font-size: 18px;
-}
-
-.student-message__reminder {
-  margin: 0 0 24px;
-  color: var(--gos-white);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.6;
-  text-wrap: balance;
-}
-
+/* Signature below the message */
 .student-message__signature {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding-top: 18px;
-  border-top: 1px dashed rgba(255, 255, 255, 0.22);
+  margin-top: 20px;
 }
 
 .student-message__avatar {
@@ -2382,6 +2299,23 @@ body.gos-home {
   border-color: var(--gos-orange);
 }
 
+/* Brand colours for Facebook and YouTube */
+.gos-footer__social a.gos-footer__social--facebook {
+  background-color: #1877f2;
+  border-color: #1877f2;
+}
+
+.gos-footer__social a.gos-footer__social--youtube {
+  background-color: #ff0000;
+  border-color: #ff0000;
+  font-size: 18px;
+}
+
+.gos-footer__social a.gos-footer__social--facebook:hover,
+.gos-footer__social a.gos-footer__social--youtube:hover {
+  opacity: 0.85;
+}
+
 .gos-footer__title {
   margin-bottom: 16px;
   color: var(--gos-white);
@@ -2544,25 +2478,8 @@ body.gos-home {
     margin-right: auto;
   }
 
-  .student-message__panel {
-    grid-template-columns: 1fr;
-  }
-
   .student-message__letter {
-    padding: 44px 36px 24px;
-  }
-
-  .student-message__closing {
-    padding: 56px 36px 36px;
-  }
-
-  /* The curve moves to the top edge */
-  .student-message__closing::before {
-    top: 0;
-    left: 50%;
-    width: 2800px;
-    height: 2800px;
-    transform: translateX(-50%);
+    padding: 44px 36px;
   }
 }
 
@@ -2608,33 +2525,11 @@ body.gos-home {
   }
 
   .student-message__letter {
-    padding: 32px 20px 16px;
+    padding: 32px 20px;
   }
 
-  .student-message__closing {
-    padding: 56px 16px 20px;
-  }
-
-  .student-message__quote {
-    padding: 22px 18px 18px;
-  }
-
-  .student-message__text,
-  .student-message__label {
+  .student-message__text {
     font-size: 14px;
-  }
-
-  .student-message__chips li {
-    font-size: 12px;
-  }
-
-  .student-message__closing::before {
-    width: 800px;
-    height: 800px;
-  }
-
-  .student-message__reminder {
-    font-size: 19px;
   }
 
   .class-section {
@@ -2835,9 +2730,6 @@ body.gos-home {
 
 .page-hero-gos__photo img {
   display: block;
-  width: 100%;
-  max-width: 330px;
-  height: auto;
   margin-left: auto;
 }
 

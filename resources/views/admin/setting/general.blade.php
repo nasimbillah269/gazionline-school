@@ -136,6 +136,22 @@
                     <p style="color: red; margin: 0;">{{ $errors->first('footer_text') }}</p>
                     @endif
                 </div>
+                <div class="col-xl-6 col-lg-6 col-md-12 form-group">
+                    <label for="locked_note">Class List Notice (বাংলা)</label>
+                    <textarea name="locked_note" id="locked_note" rows="3" placeholder="ক্লাসের ভিডিও দেখতে কোর্সে ভর্তি হও। ..." class="form-control {{$errors->has('locked_note')?'error':''}}">{{ old('locked_note', \App\Support\Storefront::site()['locked_note']) }}</textarea>
+                    <small class="text-muted">Shown above the class list on subject pages to students who are not enrolled. Leave empty for the default text.</small>
+                    @if ($errors->has('locked_note'))
+                    <p style="color: red; margin: 0;">{{ $errors->first('locked_note') }}</p>
+                    @endif
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-12 form-group">
+                    <label for="locked_note_en">Class List Notice (English)</label>
+                    <textarea name="locked_note_en" id="locked_note_en" rows="3" placeholder="Enrol in the course to watch the class videos. ..." class="form-control {{$errors->has('locked_note_en')?'error':''}}">{{ old('locked_note_en', \App\Support\Storefront::site()['locked_note_en']) }}</textarea>
+                    <small class="text-muted">Shown when the visitor switches the site to English. Leave empty for the default text.</small>
+                    @if ($errors->has('locked_note_en'))
+                    <p style="color: red; margin: 0;">{{ $errors->first('locked_note_en') }}</p>
+                    @endif
+                </div>
             </div>
         </div>
     </div>

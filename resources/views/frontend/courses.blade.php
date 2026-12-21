@@ -31,12 +31,7 @@
         ($category || $type === 'free' || $page) ? ['label' => 'কোর্সসমূহ', 'en' => 'Courses', 'url' => route('courses.index')] : null,
         ['label' => $title],
     ]))"
-    :title="$title" :text="$intro"
-    :facts="[
-        ['fa-circle-play', \App\Support\GosText::banglaDigits($courses->total()) . 'টি কোর্স'],
-        ['fa-language', 'বাংলায় ক্লাস'],
-        ['fa-wallet', 'বিকাশ, নগদ বা ব্যাংকে পেমেন্ট'],
-    ]">
+    :title="$title" :text="$intro">
     <form class="page-hero-gos__search" action="{{ $action }}" method="get" role="search">
         <input type="search" name="q" value="{{ $q }}" placeholder="কোর্স খুঁজুন…" aria-label="খুঁজুন" data-i18n-label="search">
         @foreach(['type' => isset($preset['type']) ? null : $type, 'category' => isset($preset['category']) ? null : ($category->slug ?? null), 'rating' => $rating, 'sort' => $sort !== 'popular' ? $sort : null] as $k => $v)

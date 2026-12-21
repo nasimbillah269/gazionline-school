@@ -24,6 +24,9 @@ class Storefront
                 'address' => $g->address_one ?: 'Dhaka, Bangladesh',
                 'meta_description' => $g->meta_description,
                 'meta_keywords'    => $g->meta_keyword,
+                // Notice above the class list on a subject page (Admin → General Setting)
+                'locked_note'    => trim((string) $g->locked_note) ?: 'ক্লাসের ভিডিও দেখতে কোর্সে ভর্তি হও। ভর্তির পর তোমার ড্যাশবোর্ড থেকে সব ক্লাস দেখতে পারবে।',
+                'locked_note_en' => trim((string) $g->locked_note_en) ?: 'Enrol in the course to watch the class videos. After enrolling you can watch every class from your dashboard.',
                 // Only real links are shown; empty or "#" values are hidden
                 'social'  => array_filter([
                     'facebook'  => trim((string) $g->facebook_link),

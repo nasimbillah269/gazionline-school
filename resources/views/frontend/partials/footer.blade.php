@@ -17,11 +17,11 @@
                 <a class="gos-footer__logo-link" href="{{ route('index') }}">
                     <img class="gos-footer__logo" src="{{ asset($footerLogo) }}" width="217" height="95" alt="{{ $site['name'] }}">
                 </a>
-                <p class="gos-footer__text" data-i18n="footerText">তোমার লক্ষ্য যেটিই হোক, প্রস্তুতির সঠিক সঙ্গী হতে পারে Gazi Online School।</p>
+                <p class="gos-footer__text" data-i18n="footerText">তোমার লক্ষ্য যেটিই হোক, প্রস্তুতির সঠিক সঙ্গী হতে পারে Gazi Online School.</p>
                 @if($site['social'])
                     <div class="gos-footer__social">
                         @foreach($site['social'] as $net => $link)
-                            <a href="{{ $link }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($net) }}"><i class="fa-brands {{ $socialIcons[$net] }}" aria-hidden="true"></i></a>
+                            <a href="{{ $link }}" class="gos-footer__social--{{ $net }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($net) }}"><i class="fa-brands {{ $socialIcons[$net] }}" aria-hidden="true"></i></a>
                         @endforeach
                     </div>
                 @endif

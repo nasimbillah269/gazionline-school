@@ -10,7 +10,6 @@ $__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames(([
     'textEn'  => null,
     'badge'   => null,
     'badgeEn' => null,
-    'facts'   => [],
     'photo'   => true,
 ]));
 
@@ -35,7 +34,6 @@ foreach (array_filter(([
     'textEn'  => null,
     'badge'   => null,
     'badgeEn' => null,
-    'facts'   => [],
     'photo'   => true,
 ]), 'is_string', ARRAY_FILTER_USE_KEY) as $__key => $__value) {
     $$__key = $$__key ?? $__value;
@@ -74,14 +72,6 @@ unset($__defined_vars, $__key, $__value); ?>
                         <p class="page-hero-gos__body" <?php if($textEn): ?> data-i18n="pageText" data-i18n-en="<?php echo e($textEn); ?>" <?php endif; ?>><?php echo e($text); ?></p>
                     <?php endif; ?>
 
-                    <?php if($facts): ?>
-                        <ul class="page-hero-gos__facts">
-                            <?php $__currentLoopData = $facts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$icon, $fact]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <li><i class="fa-solid <?php echo e($icon); ?>" aria-hidden="true"></i><?php echo e($fact); ?></li>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </ul>
-                    <?php endif; ?>
-
                     <?php echo e($slot); ?>
 
                 </div>
@@ -89,11 +79,11 @@ unset($__defined_vars, $__key, $__value); ?>
             <?php if($photo): ?>
                 <div class="col-lg-4 align-self-end d-none d-lg-block">
                     <figure class="page-hero-gos__photo">
-                        <img src="<?php echo e(asset('frontend/gos/images/hero-photo-cutout.webp')); ?>" width="434" height="337" alt="" loading="eager">
+                        <img src="<?php echo e(asset('frontend/gos/images/hero-photo-instructor.webp')); ?>" width="434" height="337" alt="" loading="eager">
                     </figure>
                 </div>
             <?php endif; ?>
         </div>
     </div>
 </section>
-<?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/components/gos/page-hero.blade.php ENDPATH**/ ?>
+<?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views\components\gos\page-hero.blade.php ENDPATH**/ ?>

@@ -35,13 +35,7 @@
         ['label' => \Illuminate\Support\Str::limit($course->title, 40)],
     ]))"
     :title="$course->title" :text="$course->subtitle"
-    :badge="$course->badge"
-    :facts="array_values(array_filter([
-        $rating > 0 ? ['fa-star', number_format($rating, 1) . ' (' . $reviews->count() . ')'] : null,
-        ['fa-users', number_format($course->students_count) . ' students'],
-        ['fa-language', $course->language],
-        $instructor ? ['fa-chalkboard-user', $instructor->name] : null,
-    ]))" />
+    :badge="$course->badge" />
 
 <section class="course-body">
     <div class="container">

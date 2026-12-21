@@ -108,13 +108,7 @@
         ]))"
         :title="$current->title"
         :badge="'ক্লাস ' . $bn($currentNo)" :badge-en="'Class ' . $currentNo"
-        :text="$fullName . ($currentModule ? ' | ' . $currentModule->title : '')"
-        :facts="array_values(array_filter([
-            $current->duration ? ['fa-clock', $current->duration] : null,
-            $currentModule ? ['fa-layer-group', $currentModule->title] : null,
-            ['fa-circle-play', 'মোট ' . $bn($lessons->count()) . 'টি ক্লাস'],
-            ['fa-language', 'বাংলা'],
-        ]))" />
+        :text="$fullName . ($currentModule ? ' | ' . $currentModule->title : '')" />
 @else
     <x-gos.page-hero
         :crumbs="array_values(array_filter([
@@ -124,13 +118,7 @@
         ]))"
         :title="$course->title" :title-en="$subjectEn"
         :badge="$class->name ?? null" :badge-en="$classEn"
-        :text="$course->subtitle"
-        :facts="array_values(array_filter([
-            ['fa-circle-play', $bn($lessons->count()) . 'টি ক্লাস'],
-            $modules->count() ? ['fa-layer-group', $bn($modules->count()) . 'টি অধ্যায়'] : null,
-            $course->duration ? ['fa-clock', $course->duration] : null,
-            ['fa-language', 'বাংলা'],
-        ]))" />
+        :text="$course->subtitle" />
 @endif
 
 <div class="container">

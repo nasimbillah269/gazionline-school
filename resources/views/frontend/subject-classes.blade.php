@@ -40,34 +40,22 @@
     ]))"
     :title="$course->title" :title-en="$subjectEn"
     :badge="$class->name ?? null" :badge-en="$classEn"
-    :text="$course->subtitle"
-    :facts="array_values(array_filter([
-        ['fa-circle-play', $bn($lessons->count()) . 'টি ক্লাস'],
-        $modules->count() ? ['fa-layer-group', $bn($modules->count()) . 'টি অধ্যায়'] : null,
-        $course->duration ? ['fa-clock', $course->duration] : null,
-    ]))">
-    <div class="page-hero-gos__actions">
-        @if($enrolled)
+    :text="$course->subtitle">
+    @if($enrolled)
+        <div class="page-hero-gos__actions">
             <a class="gos-button" href="{{ route('customer.learn', $course->slug) }}">
                 <i class="fa-solid fa-play" aria-hidden="true"></i><span data-i18n="watchInDashboard">ড্যাশবোর্ডে ক্লাস দেখো</span>
             </a>
-        @elseif(!$free)
-            <button class="gos-button" type="button" data-buy-now='@json($cartData)'>
-                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="enrollNow">এখনই ভর্তি হোন</span>
-                @if($course->price > 0)<span class="subject-list__price">{{ $money($course->price) }}</span>@endif
-            </button>
-        @endif
-        <a class="gos-button gos-button--outline" href="{{ route('course.details', $course->slug) }}">
-            <i class="fa-solid fa-circle-info" aria-hidden="true"></i><span data-i18n="courseDetails">কোর্সের বিস্তারিত</span>
-        </a>
-    </div>
+        </div>
+    @endif
 </x-gos.page-hero>
 
 @if($locked && $lessons->isNotEmpty())
     <div class="container">
         <p class="subject-list__note">
             <i class="fa-solid fa-lock" aria-hidden="true"></i>
-            <span data-i18n="lockedNote">ক্লাসের ভিডিও দেখতে কোর্সে ভর্তি হও। ভর্তির পর তোমার ড্যাশবোর্ড থেকে সব ক্লাস দেখতে পারবে।</span>
+            @php $siteText = \App\Support\Storefront::site(); @endphp
+            <span data-i18n="lockedNote" data-i18n-en="{{ $siteText['locked_note_en'] }}">{{ $siteText['locked_note'] }}</span>
         </p>
     </div>
 @endif

@@ -17,11 +17,11 @@
                 <a class="gos-footer__logo-link" href="<?php echo e(route('index')); ?>">
                     <img class="gos-footer__logo" src="<?php echo e(asset($footerLogo)); ?>" width="217" height="95" alt="<?php echo e($site['name']); ?>">
                 </a>
-                <p class="gos-footer__text" data-i18n="footerText">তোমার লক্ষ্য যেটিই হোক, প্রস্তুতির সঠিক সঙ্গী হতে পারে Gazi Online School।</p>
+                <p class="gos-footer__text" data-i18n="footerText">তোমার লক্ষ্য যেটিই হোক, প্রস্তুতির সঠিক সঙ্গী হতে পারে Gazi Online School.</p>
                 <?php if($site['social']): ?>
                     <div class="gos-footer__social">
                         <?php $__currentLoopData = $site['social']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $net => $link): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <a href="<?php echo e($link); ?>" target="_blank" rel="noopener" aria-label="<?php echo e(ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net]); ?>" aria-hidden="true"></i></a>
+                            <a href="<?php echo e($link); ?>" class="gos-footer__social--<?php echo e($net); ?>" target="_blank" rel="noopener" aria-label="<?php echo e(ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net]); ?>" aria-hidden="true"></i></a>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     </div>
                 <?php endif; ?>

@@ -1,0 +1,2 @@
+<?php echo $__env->make('errors.layout', ['code' => '441', 'title' => 'Course not found', 'message' => 'This course is not available right now.', 'icon' => 'bi-compass'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+<?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views\errors\441.blade.php ENDPATH**/ ?>

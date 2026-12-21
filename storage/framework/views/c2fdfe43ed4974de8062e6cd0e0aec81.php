@@ -1,2 +1,2 @@
 <?php echo $__env->make('errors.layout', ['code' => '404', 'title' => 'Page not found', 'message' => 'The page you are looking for does not exist or has been moved.', 'icon' => 'bi-compass'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-<?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/errors/404.blade.php ENDPATH**/ ?>
+<?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views\errors\404.blade.php ENDPATH**/ ?>

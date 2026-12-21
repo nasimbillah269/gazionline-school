@@ -1,6 +1,6 @@
 {{--
     Page hero used on every page (same look as the home page hero):
-    breadcrumb, title, short text, optional badge and fact chips, photo on the right.
+    breadcrumb, title, short text, optional badge, photo on the right.
     Extra content (search box, checkout steps, buttons) goes in the slot.
 
     <x-gos.page-hero :crumbs="[['label' => 'কার্ট', 'en' => 'Cart']]" title="কার্ট" title-en="Cart" />
@@ -14,7 +14,6 @@
     'textEn'  => null,
     'badge'   => null,
     'badgeEn' => null,
-    'facts'   => [],
     'photo'   => true,
 ])
 
@@ -43,21 +42,13 @@
                         <p class="page-hero-gos__body" @if($textEn) data-i18n="pageText" data-i18n-en="{{ $textEn }}" @endif>{{ $text }}</p>
                     @endif
 
-                    @if($facts)
-                        <ul class="page-hero-gos__facts">
-                            @foreach($facts as [$icon, $fact])
-                                <li><i class="fa-solid {{ $icon }}" aria-hidden="true"></i>{{ $fact }}</li>
-                            @endforeach
-                        </ul>
-                    @endif
-
                     {{ $slot }}
                 </div>
             </div>
             @if($photo)
                 <div class="col-lg-4 align-self-end d-none d-lg-block">
                     <figure class="page-hero-gos__photo">
-                        <img src="{{ asset('frontend/gos/images/hero-photo-cutout.webp') }}" width="434" height="337" alt="" loading="eager">
+                        <img src="{{ asset('frontend/gos/images/hero-photo-instructor.webp') }}" width="434" height="337" alt="" loading="eager">
                     </figure>
                 </div>
             @endif
