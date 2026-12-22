@@ -107,7 +107,6 @@
             ['label' => 'ক্লাস ' . $bn($currentNo), 'en' => 'Class ' . $currentNo],
         ]))"
         :title="$current->title"
-        :badge="'ক্লাস ' . $bn($currentNo)" :badge-en="'Class ' . $currentNo"
         :text="$fullName . ($currentModule ? ' | ' . $currentModule->title : '')" />
 @else
     <x-gos.page-hero
