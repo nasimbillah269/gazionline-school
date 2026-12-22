@@ -30,6 +30,9 @@
 
   /* Poppins has no Bangla: digits use Noto Sans Bengali, letters use Hind Siliguri */
   --gos-font: "Poppins", "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  /* Headings: Inter for English; Inter has no Bangla letters, so Bangla uses the device's own
+     Bangla font (Nirmala UI on Windows, Noto Sans Bengali on Android) */
+  --gos-font-heading: "Inter", "Nirmala UI", "Noto Sans Bengali", "Hind Siliguri", sans-serif;
 }
 
 /* 2. Base
@@ -1476,6 +1479,51 @@ body.gos-home {
 .teacher-card__title {
   color: var(--gos-text-muted);
   font-size: 14px;
+}
+
+/* "Why this course" box on the course details page */
+.course-why {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background-color: var(--gos-sky);
+  border-left: 4px solid var(--gos-orange);
+  border-radius: 10px;
+}
+
+.course-why__icon {
+  flex-shrink: 0;
+  margin-top: 4px;
+  color: var(--gos-orange);
+  font-size: 20px;
+}
+
+.course-why .course-block__text p:last-child {
+  margin-bottom: 0;
+}
+
+/* One instructor: the card takes the full width, so the qualifications fit on fewer lines */
+.teacher-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.teacher-grid--single .teacher-card {
+  align-items: flex-start;
+  padding: 20px;
+}
+
+.teacher-grid--single .teacher-card__photo {
+  width: 88px;
+  height: 88px;
+}
+
+/* Qualifications: plain lines, no bullets */
+.teacher-card__points {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .teacher-card__subject {
@@ -4086,4 +4134,12 @@ a.gos-footer__app:hover {
     background-color: #f6f9fb;
     border-top: 1px solid var(--gos-border);
   }
+}
+
+/* Every heading on the site, and the course page tab bar, uses the heading font.
+   h2[class] etc. outrank the single-class title rules above, which set the body font. */
+h1, h2, h3, h4, h5, h6,
+:is(h1, h2, h3, h4, h5, h6)[class],
+.course-tabs a {
+  font-family: var(--gos-font-heading);
 }

@@ -12,6 +12,7 @@ class Course extends Model
     protected $casts = [
         'learn_points' => 'array',
         'requirements' => 'array',
+        'includes_points' => 'array',
         'featured'     => 'boolean',
         'price'        => 'float',
         'old_price'    => 'float',

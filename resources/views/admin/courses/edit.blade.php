@@ -68,20 +68,31 @@
             </div>
 
             <div class="adm-card">
-                <div class="adm-card__head"><h3 class="adm-card__title"><i class="fa-solid fa-list-check"></i> Outcomes &amp; requirements</h3></div>
+                <div class="adm-card__head"><h3 class="adm-card__title"><i class="fa-solid fa-list-check"></i> Course details page</h3></div>
                 <div class="adm-card__body">
                     <div class="row">
                         <div class="col-md-6 adm-field">
-                            <label class="adm-label" for="learn_points">What students will learn</label>
-                            <textarea class="adm-textarea" id="learn_points" name="learn_points" rows="7" placeholder="One point per line">{{ old('learn_points', implode("\n", $course->learn_points ?? [])) }}</textarea>
+                            <label class="adm-label" for="learn_points">কোর্সটি করে যা শিখবে</label>
+                            <textarea class="adm-textarea" id="learn_points" name="learn_points" rows="7" placeholder="Right Form of Verbs-এর প্রতিটি Rule সহজে বুঝতে পারবে।">{{ old('learn_points', implode("\n", $course->learn_points ?? [])) }}</textarea>
                             <div class="adm-hint">One point per line. Shown as a checklist.</div>
                         </div>
                         <div class="col-md-6 adm-field">
-                            <label class="adm-label" for="requirements">Requirements</label>
-                            <textarea class="adm-textarea" id="requirements" name="requirements" rows="7" placeholder="One requirement per line">{{ old('requirements', implode("\n", $course->requirements ?? [])) }}</textarea>
-                            <div class="adm-hint">One requirement per line.</div>
+                            <label class="adm-label" for="includes_points">এই কোর্সে যা যা থাকছে</label>
+                            <textarea class="adm-textarea" id="includes_points" name="includes_points" rows="7" placeholder="Rule 1 থেকে 20 পর্যন্ত বিস্তারিত আলোচনা।">{{ old('includes_points', implode("\n", $course->includes_points ?? [])) }}</textarea>
+                            <div class="adm-hint">One point per line. Leave empty to hide this part.</div>
+                        </div>
+                        <div class="col-md-6 adm-field">
+                            <label class="adm-label" for="requirements">কাদের জন্য এই কোর্সটি?</label>
+                            <textarea class="adm-textarea" id="requirements" name="requirements" rows="7" placeholder="SSC পরীক্ষার্থীদের জন্য।">{{ old('requirements', implode("\n", $course->requirements ?? [])) }}</textarea>
+                            <div class="adm-hint">One point per line.</div>
+                        </div>
+                        <div class="col-md-6 adm-field">
+                            <label class="adm-label" for="why_text">কেন Gazi Online School-এর এই কোর্সটি করবেন?</label>
+                            <textarea class="adm-textarea" id="why_text" name="why_text" rows="7" maxlength="5000">{{ old('why_text', $course->why_text) }}</textarea>
+                            <div class="adm-hint">Each line is a paragraph. Leave empty to show the standard text.</div>
                         </div>
                     </div>
+                    <div class="adm-hint m-0">Bullets or ✅ pasted at the start of a line are removed automatically.</div>
                 </div>
             </div>
 

@@ -118,6 +118,8 @@ class CourseAdminController extends Controller
             'thumbnail_alt'    => 'nullable|string|max:200',
             'learn_points'     => 'nullable|string|max:5000',
             'requirements'     => 'nullable|string|max:5000',
+            'includes_points'  => 'nullable|string|max:5000',
+            'why_text'         => 'nullable|string|max:5000',
             'status'           => 'required|in:active,draft',
             'meta_title'       => 'nullable|string|max:200',
             'meta_description' => 'nullable|string|max:300',
@@ -132,7 +134,12 @@ class CourseAdminController extends Controller
             }
         }
 
-        $lines = fn ($text) => array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $text))));
+        // One item per line (a ✅ inside a line also starts a new item); bullets or ticks pasted
+        // in front of an item (•, -, ✅ ...) are dropped, since the page draws its own
+        $lines = fn ($text) => array_values(array_filter(array_map(
+            fn ($line) => trim(preg_replace('/^[\s\x{2022}\x{25AA}\x{25CF}\x{2705}\x{2713}\x{2714}\x{2611}\x{FE0F}*-]+/u', '', $line)),
+            preg_split('/\r?\n|(?=\x{2705})/u', (string) $text)
+        ), 'strlen'));
 
         $course->fill([
             'title'            => $data['title'],
@@ -153,6 +160,8 @@ class CourseAdminController extends Controller
             'thumbnail_alt'    => $data['thumbnail_alt'] ?? null,
             'learn_points'     => $lines($data['learn_points'] ?? ''),
             'requirements'     => $lines($data['requirements'] ?? ''),
+            'includes_points'  => $lines($data['includes_points'] ?? ''),
+            'why_text'         => trim((string) ($data['why_text'] ?? '')) ?: null,
             'featured'         => $r->boolean('featured'),
             'status'           => $data['status'],
             'meta_title'       => $data['meta_title'] ?? null,

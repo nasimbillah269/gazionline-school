@@ -22,25 +22,23 @@
     $locked    = !($free || $enrolled);
 
     // Instructor from Admin → Courses; Gazi Sharif when none is set
+    // Instructor chosen for the course (Admin → Instructors; each line of the bio is one point),
+    // otherwise Gazi Sharif, who teaches the courses
     $teachers = $course->instructor
-        ? collect([['name' => $course->instructor->name, 'title' => $course->instructor->title, 'photo' => $course->instructor->photoUrl(), 'initials' => $course->instructor->initials()]])
-        : collect([['name' => 'গাজী শরীফ', 'title' => 'Gazi Online School', 'photo' => null, 'initials' => 'গা']]);
-
-    // Demo routine built from the real classes: three classes a week
-    $days  = ['শনিবার', 'সোমবার', 'বুধবার'];
-    $start = now()->next(\Carbon\Carbon::SATURDAY);
-    $routine = $lessons->values()->map(function ($lesson, $i) use ($days, $start, $bn) {
-        $date = $start->copy()->addWeeks(intdiv($i, 3))->addDays([0, 2, 4][$i % 3]);
-        return ['day' => $days[$i % 3], 'date' => $bn($date->format('d/m/Y')), 'time' => 'সন্ধ্যা ৭:০০', 'lesson' => $lesson];
-    });
-
-    $materials = [
-        ['fa-file-pdf', '#c0392b', 'অধ্যায়ভিত্তিক লেকচার শিট (PDF)'],
-        ['fa-pen-to-square', '#1f5f99', 'প্রতিটি ক্লাসের অনুশীলনী ও হোমওয়ার্ক'],
-        ['fa-clipboard-check', '#23704a', 'অধ্যায়ভিত্তিক কুইজ ও মডেল টেস্ট'],
-        ['fa-lightbulb', '#8a5a00', 'পরীক্ষার আগে বিশেষ সাজেশন'],
-        ['fa-headset', '#35519c', 'প্রশ্ন ও সমস্যা সমাধানে সাপোর্ট'],
-    ];
+        ? collect([[
+            'name'     => $course->instructor->name,
+            'title'    => $course->instructor->title,
+            'points'   => array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $course->instructor->bio)))),
+            'photo'    => $course->instructor->photoUrl(),
+            'initials' => $course->instructor->initials(),
+        ]])
+        : collect([[
+            'name'     => 'Gazi Sharif',
+            'title'    => 'BA (Hons) English, MA in ELT, MA in TESOL, B.Ed., M.Ed.',
+            'points'   => ['NTRCA Passed & Recommended', 'Examiner - Dhaka Education Board', 'Master Trainer (English)'],
+            'photo'    => asset('frontend/gos/images/message-avatar.webp'),
+            'initials' => 'GS',
+        ]]);
 
     $learnPoints = $course->learn_points ?: [
         $course->title . ' বিষয়ের প্রতিটি অধ্যায় সহজ ভাষায় ধাপে ধাপে বুঝবে',
@@ -52,6 +50,16 @@
     $requirements = $course->requirements ?: ($admission
         ? ['ভর্তি পরীক্ষায় অংশ নিতে আগ্রহী শিক্ষার্থী', 'যারা অল্প সময়ে গোছানো প্রস্তুতি নিতে চায়', 'মোবাইল, ট্যাবলেট বা কম্পিউটার ও ইন্টারনেট সংযোগ']
         : [($class ? $class->name . 'র' : 'এই শ্রেণির') . ' যেকোনো শিক্ষার্থী', 'যারা ঘরে বসে নিয়মিত পড়াশোনা করে ভালো ফলাফল করতে চায়', 'মোবাইল, ট্যাবলেট বা কম্পিউটার ও ইন্টারনেট সংযোগ']);
+
+    // "এই কোর্সে যা যা থাকছে" and "কেন এই কোর্সটি করবেন?" (Admin → course → Course details page)
+    $coursePoints = $course->includes_points ?: [];
+    $whyParagraphs = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $course->why_text))));
+    if (!$whyParagraphs) {
+        $whyParagraphs = [
+            'আমাদের মূল লক্ষ্য শুধু মুখস্থ করানো নয়; বরং শিক্ষার্থীদের প্রতিটি বিষয় বুঝিয়ে দেওয়া এবং সঠিক জায়গায় তার প্রয়োগ শেখানো।',
+            'আমরা বিশ্বাস করি, সঠিক নিয়ম জানা, নিয়মের প্রয়োগ বোঝা এবং পর্যাপ্ত অনুশীলনই ভালো ফলাফলের অন্যতম চাবিকাঠি।',
+        ];
+    }
 
     $includes = array_values(array_filter([
         ['fa-circle-play', $bn($lessons->count()) . 'টি রেকর্ডেড ভিডিও ক্লাস'],
@@ -72,16 +80,15 @@
         ['কোনো সমস্যা হলে কার সাথে যোগাযোগ করব?', 'যেকোনো প্রশ্ন বা সমস্যায় ' . ($site['phone'] ?: 'আমাদের হেল্পলাইন') . ' নম্বরে কল করো অথবা আমাদের ফেসবুক পেজে মেসেজ দাও।'],
     ];
 
-    $tabs = [
+    $tabs = array_values(array_filter([
         ['teachers', 'ইন্সট্রাক্টর', 'Instructor'],
-        ['routine', 'ক্লাস রুটিন', 'Class routine'],
-        ['materials', 'ম্যাটেরিয়াল', 'Materials'],
-        ['curriculum', 'কোর্সের বিষয়বস্তু', 'Curriculum'],
+        ['curriculum', 'কোর্সের সাজানো', 'Course outline'],
+        ['learn', 'যা শিখবে', 'What you will learn'],
+        $coursePoints ? ['includes', 'যা যা থাকছে', 'What is included'] : null,
         ['audience', 'কাদের জন্য', 'Who is it for'],
-        ['certificate', 'সার্টিফিকেট', 'Certificate'],
+        ['why', 'কেন এই কোর্স', 'Why this course'],
         ['faq', 'প্রশ্নোত্তর', 'FAQ'],
-    ];
-    $visibleRows = 6;
+    ]));
     $number = 0;
 
     // Class detail page: one class in focus (null on the plain course details page)
@@ -191,66 +198,31 @@
             {{-- Instructor --}}
             <section class="course-block" id="teachers">
                 <h2 class="course-block__title" data-i18n="teachersTitle">কোর্স ইন্সট্রাক্টর</h2>
-                <div class="teacher-grid">
+                <div class="teacher-grid {{ $teachers->count() === 1 ? 'teacher-grid--single' : '' }}">
                     @foreach($teachers as $t)
                         <div class="teacher-card">
                             <span class="teacher-card__photo">
-                                @if($t['photo'])<img src="{{ $t['photo'] }}" alt="">@else{{ $t['initials'] }}@endif
+                                @if($t['photo'])<img src="{{ $t['photo'] }}" alt="{{ $t['name'] }}" loading="lazy">@else{{ $t['initials'] }}@endif
                             </span>
                             <span>
                                 <strong class="teacher-card__name">{{ $t['name'] }}</strong>
-                                <span class="teacher-card__title">{{ $t['title'] }}</span>
-                                <span class="teacher-card__subject">{{ $fullName }}</span>
+                                @if($t['title'])<span class="teacher-card__title">{{ $t['title'] }}</span>@endif
+                                @if($t['points'])
+                                    <ul class="teacher-card__points">
+                                        @foreach($t['points'] as $point)
+                                            <li>{{ $point }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
                             </span>
                         </div>
                     @endforeach
                 </div>
             </section>
 
-            {{-- Class routine (demo schedule from the real classes) --}}
-            @if($routine->isNotEmpty())
-                <section class="course-block" id="routine">
-                    <h2 class="course-block__title" data-i18n="routineTitle">ক্লাস রুটিন</h2>
-                    <div class="routine-table">
-                        <table>
-                            <thead>
-                                <tr><th data-i18n="thDay">দিন ও তারিখ</th><th data-i18n="thTime">সময়</th><th data-i18n="thClass">ক্লাস</th></tr>
-                            </thead>
-                            <tbody>
-                                @foreach($routine as $i => $row)
-                                    <tr @if($i >= $visibleRows) hidden data-more-item="routine" @endif>
-                                        <td><strong>{{ $row['day'] }}</strong><small>{{ $row['date'] }}</small></td>
-                                        <td>{{ $row['time'] }}</td>
-                                        <td><span class="routine-table__no">ক্লাস {{ $bn($i + 1) }}</span> {{ $row['lesson']->title }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    @if($routine->count() > $visibleRows)
-                        <button class="course-block__more" type="button" data-show-more="routine">
-                            <span data-i18n="showMore">আরও দেখুন</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-                        </button>
-                    @endif
-                </section>
-            @endif
-
-            {{-- Materials --}}
-            <section class="course-block" id="materials">
-                <h2 class="course-block__title" data-i18n="materialsTitle">কোর্স ম্যাটেরিয়াল</h2>
-                <ul class="material-list">
-                    @foreach($materials as [$icon, $tint, $text])
-                        <li>
-                            <span class="material-list__icon" style="--tint: {{ $tint }}"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span>
-                            <span>{{ $text }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
-
             {{-- Curriculum: chapters and classes (no videos on this page) --}}
             <section class="course-block" id="curriculum">
-                <h2 class="course-block__title" data-i18n="curriculumTitle">কোর্সের বিষয়বস্তু</h2>
+                <h2 class="course-block__title" data-i18n="curriculumTitle" data-i18n-en="How the course is arranged">কোর্সটি যেভাবে সাজানো হয়েছে</h2>
                 @if($modules->isEmpty())
                     <p class="class-section__empty" data-i18n="noLessons">এই বিষয়ের ক্লাস শীঘ্রই যুক্ত করা হবে।</p>
                 @else
@@ -296,14 +268,39 @@
                 </ul>
             </section>
 
+            {{-- What is included (only when written for this course) --}}
+            @if($coursePoints)
+                <section class="course-block" id="includes">
+                    <h2 class="course-block__title" data-i18n="includesTitle" data-i18n-en="What this course includes">এই কোর্সে যা যা থাকছে</h2>
+                    <ul class="check-grid check-grid--single">
+                        @foreach($coursePoints as $item)
+                            <li><i class="fa-solid fa-square-check" aria-hidden="true"></i><span>{{ $item }}</span></li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
             {{-- Who is it for --}}
             <section class="course-block" id="audience">
-                <h2 class="course-block__title" data-i18n="audienceTitle">কোর্সটি কাদের জন্য</h2>
+                <h2 class="course-block__title" data-i18n="audienceTitle" data-i18n-en="Who is this course for?">কাদের জন্য এই কোর্সটি?</h2>
                 <ul class="check-grid check-grid--single">
                     @foreach($requirements as $item)
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>{{ $item }}</span></li>
+                        <li><i class="fa-solid fa-user-graduate" aria-hidden="true"></i><span>{{ $item }}</span></li>
                     @endforeach
                 </ul>
+            </section>
+
+            {{-- Why this course --}}
+            <section class="course-block" id="why">
+                <h2 class="course-block__title" data-i18n="whyTitle" data-i18n-en="Why take this course at Gazi Online School?">কেন Gazi Online School-এর এই কোর্সটি করবেন?</h2>
+                <div class="course-why">
+                    <i class="fa-solid fa-star course-why__icon" aria-hidden="true"></i>
+                    <div class="course-block__text">
+                        @foreach($whyParagraphs as $paragraph)
+                            <p>{{ $paragraph }}</p>
+                        @endforeach
+                    </div>
+                </div>
             </section>
 
             @if(trim(strip_tags((string) $course->description)) !== '')
@@ -312,27 +309,6 @@
                     <div class="course-block__text">{!! clean_html($course->description) !!}</div>
                 </section>
             @endif
-
-            {{-- Certificate --}}
-            <section class="course-block" id="certificate">
-                <h2 class="course-block__title" data-i18n="certificateTitle">সার্টিফিকেট</h2>
-                <div class="certificate-card">
-                    <div class="certificate-card__text">
-                        <p>কোর্সের সব ক্লাস ও মডেল টেস্ট শেষ করলে তুমি পাবে {{ $site['name'] }}-এর সার্টিফিকেট। এটি তোমার পরিশ্রম ও সাফল্যের স্বীকৃতি।</p>
-                        <ul>
-                            <li><i class="fa-solid fa-check" aria-hidden="true"></i> তোমার নাম ও কোর্সের নামসহ</li>
-                            <li><i class="fa-solid fa-check" aria-hidden="true"></i> ডাউনলোড ও প্রিন্ট করার সুবিধা</li>
-                        </ul>
-                    </div>
-                    <div class="certificate-card__art" aria-hidden="true">
-                        <span class="certificate-card__seal"><i class="fa-solid fa-award"></i></span>
-                        <span class="certificate-card__label">CERTIFICATE</span>
-                        <span class="certificate-card__line"></span>
-                        <span class="certificate-card__name">{{ $fullName }}</span>
-                        <span class="certificate-card__line certificate-card__line--short"></span>
-                    </div>
-                </div>
-            </section>
 
             {{-- FAQ --}}
             <section class="course-block" id="faq">
