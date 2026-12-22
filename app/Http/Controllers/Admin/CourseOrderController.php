@@ -47,6 +47,7 @@ class CourseOrderController extends Controller
         $topCourses = CourseOrderItem::select('course_id', 'title', DB::raw('COUNT(*) sales'), DB::raw('SUM(course_order_items.price) amount'))
             ->join('course_orders', 'course_orders.id', '=', 'course_order_items.order_id')
             ->where('course_orders.status', '!=', 'cancelled')
+            ->whereNotNull('course_order_items.course_id')
             ->groupBy('course_id', 'title')->orderByDesc('sales')->take(5)->get();
 
         $recentOrders = CourseOrder::withCount('items')->latest()->take(8)->get();
@@ -101,7 +102,7 @@ class CourseOrderController extends Controller
 
     public function show(CourseOrder $order)
     {
-        $order->load('items.course:id,slug,thumbnail,title', 'verifier:id,name');
+        $order->load('items.course:id,slug,thumbnail,title', 'items.book:id,slug,title,image', 'verifier:id,name');
 
         $duplicates = CourseOrder::where('id', '!=', $order->id)
             ->where(fn ($q) => $q->when($order->transaction_id !== '', fn ($qq) => $qq->where('transaction_id', $order->transaction_id))->orWhere('mobile', $order->mobile))

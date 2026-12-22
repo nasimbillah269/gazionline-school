@@ -64,6 +64,13 @@
                                 <p class="form-text mb-2"><i class="bi bi-shield-check"></i> Log in later with your mobile number and this password to see your courses.</p>
                             </div>
                         @endunless
+                        <div class="col-12" data-address-block hidden>
+                            <label class="form-label" for="ckAddress">ডেলিভারি ঠিকানা (বই পাঠানোর জন্য) <span class="req">*</span></label>
+                            <div class="input-icon"><i class="bi bi-geo-alt"></i>
+                                <textarea class="form-control" id="ckAddress" name="address" rows="2" placeholder="বাসা/রোড, এলাকা, থানা, জেলা" minlength="10" maxlength="500" autocomplete="street-address"></textarea>
+                            </div>
+                            <div class="invalid-feedback">বই পাঠানোর জন্য পূর্ণ ঠিকানা লিখুন।</div>
+                        </div>
                     </div>
                 </div>
 

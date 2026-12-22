@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attribute;
+use App\Models\Book;
 use App\Models\Course;
 use App\Models\CourseOrder;
 use App\Models\CourseReview;
@@ -142,12 +143,14 @@ class SiteController extends Controller
     /** Re-price the browser cart from the database (prices are never trusted from the client). */
     public function cartSync(Request $r)
     {
-        $ids = collect($r->input('ids', []))->filter(fn ($id) => is_numeric($id))->map(fn ($id) => (int) $id)->unique()->take(50);
+        $ids = collect($r->input('ids', []))->filter(fn ($id) => is_scalar($id))->map(fn ($id) => (string) $id)->unique()->take(50)->values();
+        [$courseIds, $bookIds] = Book::splitCartIds($ids->all());
 
-        $courses = Course::active()->forCards()->where('type', 'paid')->whereIn('id', $ids)->get()
-            ->sortBy(fn ($c) => $ids->search($c->id))->values();
+        $items = Course::active()->forCards()->where('type', 'paid')->whereIn('id', $courseIds)->get()->map->cartData()
+            ->concat(Book::active()->whereIn('id', $bookIds)->get()->map->cartData())
+            ->sortBy(fn ($i) => $ids->search((string) $i['id']))->values();
 
-        return response()->json(['items' => $courses->map->cartData()]);
+        return response()->json(['items' => $items]);
     }
 
     public function checkout()
@@ -168,7 +171,8 @@ class SiteController extends Controller
             'transaction_id' => config('school.payment_fields_required') ? 'required|string|min:6|max:80' : 'nullable|string|max:80',
             'note'           => 'nullable|string|max:500',
             'items'          => 'required|array|min:1|max:50',
-            'items.*'        => 'integer',
+            'items.*'        => ['regex:/^(book-)?[0-9]{1,10}$/'],
+            'address'        => 'nullable|string|max:500',
             'password'       => $this->checkoutCustomer() ? 'nullable' : 'required|string|min:6|max:100',
         ], [
             'mobile.regex' => 'Please enter a valid Bangladeshi mobile number.',
@@ -179,9 +183,15 @@ class SiteController extends Controller
             return response()->json(['success' => false, 'errors' => $v->errors()], 422);
         }
 
-        $courses = Course::active()->where('type', 'paid')->whereIn('id', $r->items)->get();
-        if ($courses->isEmpty()) {
-            return response()->json(['success' => false, 'errors' => ['items' => ['These courses are no longer available.']]], 422);
+        [$courseIds, $bookIds] = Book::splitCartIds(array_map('strval', (array) $r->items));
+        $courses = Course::active()->where('type', 'paid')->whereIn('id', $courseIds)->get();
+        $books = Book::active()->whereIn('id', $bookIds)->get();
+        if ($courses->isEmpty() && $books->isEmpty()) {
+            return response()->json(['success' => false, 'errors' => ['items' => ['These items are no longer available.']]], 422);
+        }
+        // Books are posted to the buyer, so they need a delivery address
+        if ($books->isNotEmpty() && mb_strlen(trim((string) $r->address)) < 10) {
+            return response()->json(['success' => false, 'errors' => ['address' => ['বই পাঠানোর জন্য পূর্ণ ঠিকানা লিখুন।']]], 422);
         }
 
         // Guests get a student account so they can see their courses later; it must not already exist
@@ -206,7 +216,7 @@ class SiteController extends Controller
             return response()->json(['success' => false, 'errors' => ['transaction_id' => ['This transaction ID has already been used for another order.']]], 422);
         }
 
-        $order = DB::transaction(function () use ($r, $courses, $trx, &$customer, $mobile, $email) {
+        $order = DB::transaction(function () use ($r, $courses, $books, $trx, &$customer, $mobile, $email) {
             if (!$customer) {
                 $customer = User::create([
                     'name'     => trim($r->name),
@@ -216,8 +226,9 @@ class SiteController extends Controller
                 $customer->forceFill(['mobile' => $mobile, 'customer' => true, 'admin' => false, 'status' => 1, 'country' => 1])->save();
             }
 
-            $subtotal = $courses->sum(fn ($c) => max($c->old_price, $c->price));
-            $total = $courses->sum('price');
+            $lines = $courses->concat($books);
+            $subtotal = $lines->sum(fn ($c) => max($c->old_price, $c->price));
+            $total = $lines->sum('price');
 
             $order = CourseOrder::create([
                 'invoice'        => 'TMP' . uniqid(),
@@ -225,6 +236,7 @@ class SiteController extends Controller
                 'name'           => trim($r->name),
                 'mobile'         => trim($r->mobile),
                 'email'          => strtolower(trim($r->email)),
+                'address'        => $books->isNotEmpty() ? trim((string) $r->address) : null,
                 'payment_method' => $r->payment_method,
                 'sender_number'  => trim((string) $r->sender_number),
                 'transaction_id' => $trx,
@@ -239,6 +251,9 @@ class SiteController extends Controller
 
             foreach ($courses as $c) {
                 $order->items()->create(['course_id' => $c->id, 'title' => $c->title, 'price' => $c->price, 'old_price' => $c->old_price]);
+            }
+            foreach ($books as $b) {
+                $order->items()->create(['book_id' => $b->id, 'title' => $b->title, 'price' => $b->price, 'old_price' => $b->old_price]);
             }
             return $order;
         });
@@ -272,7 +287,7 @@ class SiteController extends Controller
     /** Thank-you page after checkout (signed URL, so only the buyer has the link). */
     public function orderSuccess(string $invoice)
     {
-        $order = CourseOrder::with('items.course:id,slug,title,thumbnail,category_id', 'items.course.category:id,name,icon')
+        $order = CourseOrder::with('items.course:id,slug,title,thumbnail,category_id', 'items.course.category:id,name,icon', 'items.book:id,slug,title,image')
             ->where('invoice', $invoice)->firstOrFail();
 
         $method = collect(Storefront::allPaymentMethods())->firstWhere('key', $order->payment_method);
@@ -374,6 +389,39 @@ class SiteController extends Controller
     /* =========================================================
        CMS pages from Admin → Pages  (/{slug})
        ========================================================= */
+
+    /* =========================================================
+       Book store  (/store, /store/{slug})
+       ========================================================= */
+
+    /** Store: every active book on one page, grouped under its category (Admin → Store). */
+    public function store()
+    {
+        $books = Book::active()->with('category')->orderBy('sort')->latest('id')->get();
+        $categories = \App\Models\StoreCategory::active()->get();
+
+        // One group per active category that has books, in category order; the rest under "অন্যান্য বই"
+        $groups = $categories->map(fn ($cat) => ['category' => $cat, 'books' => $books->where('category_id', $cat->id)->values()])
+            ->filter(fn ($g) => $g['books']->isNotEmpty())->values();
+        $others = $books->reject(fn ($b) => $categories->contains('id', $b->category_id))->values();
+        if ($others->isNotEmpty()) {
+            $groups->push(['category' => null, 'books' => $others]);
+        }
+
+        return view('frontend.store', compact('groups'));
+    }
+
+    /** Book details page (same layout as the course details page). */
+    public function book(string $slug)
+    {
+        $book = Book::active()->with('category')->where('slug', $slug)->firstOrFail();
+        // Same category first, then the other books
+        $related = Book::active()->where('id', '!=', $book->id)
+            ->orderByRaw('category_id <=> ? desc', [$book->category_id])
+            ->orderBy('sort')->latest('id')->take(12)->get();
+
+        return view('frontend.book', compact('book', 'related'));
+    }
 
     public function page(Request $r, string $slug)
     {

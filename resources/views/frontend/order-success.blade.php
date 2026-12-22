@@ -73,12 +73,31 @@
                 {{-- Courses --}}
                 <div class="panel mb-4">
                     <div class="panel__head mb-2">
-                        <h2 class="panel__title">Courses in this order</h2>
-                        <span class="text-muted small">{{ $order->items->count() }} {{ \Illuminate\Support\Str::plural('course', $order->items->count()) }}</span>
+                        <h2 class="panel__title">Items in this order</h2>
+                        <span class="text-muted small">{{ $order->items->count() }} {{ \Illuminate\Support\Str::plural('item', $order->items->count()) }}</span>
                     </div>
                     <ul class="cart-list">
                         @foreach($order->items as $item)
                             @php($c = $item->course)
+                            @if($item->isBook())
+                                @php($b = $item->book)
+                                <li class="cart-item">
+                                    <span class="course-thumb cart-item__thumb {{ $b && $b->imageUrl() ? 'course-thumb--img' : '' }}">
+                                        @if($b && $b->imageUrl())<img src="{{ $b->imageUrl() }}" alt="" decoding="async" class="is-loaded">@else<i class="bi bi-book course-thumb__icon"></i>@endif
+                                    </span>
+                                    <div class="cart-item__info">
+                                        <h3>{{ $item->title }}</h3>
+                                        <p>বই</p>
+                                    </div>
+                                    <div class="cart-item__side">
+                                        <div class="price">
+                                            <span class="price__now">{{ Storefront::money($item->price) }}</span>
+                                            @if($item->old_price > $item->price)<span class="price__old">{{ Storefront::money($item->old_price) }}</span>@endif
+                                        </div>
+                                    </div>
+                                </li>
+                                @continue
+                            @endif
                             <li class="cart-item">
                                 <a href="{{ $c ? $c->url() : '#' }}" class="course-thumb cart-item__thumb {{ $c && $c->thumbnailUrl() ? 'course-thumb--img' : '' }}">
                                     @if($c && $c->thumbnailUrl())<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="{{ $c->thumbnailUrl() }}" alt="" class="lazy" decoding="async">@else<i class="bi {{ $c ? $c->icon() : 'bi-journal' }} course-thumb__icon"></i>@endif
@@ -96,6 +115,9 @@
                             </li>
                         @endforeach
                     </ul>
+                    @if($order->address)
+                        <p class="mt-3 mb-0"><i class="bi bi-truck"></i> <strong>বই পাঠানো হবে:</strong> {{ $order->address }}</p>
+                    @endif
                 </div>
 
                 {{-- Next steps --}}

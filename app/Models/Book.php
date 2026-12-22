@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+class Book extends Model
+{
+    protected $guarded = ['id'];
+    protected $casts = ['price' => 'float', 'old_price' => 'float', 'features' => 'array', 'faqs' => 'array'];
+
+    /** Books share the browser cart with courses; their cart ids look like "book-12". */
+    const CART_PREFIX = 'book-';
+
+    public function category()
+    {
+        return $this->belongsTo(StoreCategory::class, 'category_id');
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(CourseOrderItem::class);
+    }
+
+    public function scopeActive($q)
+    {
+        return $q->where('status', 'active');
+    }
+
+    public function imageUrl(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+        return Str::startsWith($this->image, ['http://', 'https://']) ? $this->image : asset($this->image);
+    }
+
+    public function url(): string
+    {
+        return route('book.show', $this->slug);
+    }
+
+    public static function uniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'book';
+        $slug = $base;
+        $i = 2;
+        while (static::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base . '-' . $i++;
+        }
+        return $slug;
+    }
+
+    public function discountPercent(): int
+    {
+        return $this->old_price > $this->price && $this->old_price > 0 ? (int) round((1 - $this->price / $this->old_price) * 100) : 0;
+    }
+
+    /** Data the browser cart stores for this book. */
+    public function cartData(): array
+    {
+        return [
+            'id'        => self::CART_PREFIX . $this->id,
+            'kind'      => 'book',
+            'title'     => $this->title,
+            'price'     => $this->price,
+            'old_price' => $this->old_price,
+            'author'    => $this->author ?? '',
+            'icon'      => 'bi-book',
+            'image'     => $this->imageUrl(),
+            'url'       => $this->url(),
+        ];
+    }
+
+    /** Split cart ids into course ids and book ids. */
+    public static function splitCartIds(array $ids): array
+    {
+        $courses = [];
+        $books = [];
+        foreach ($ids as $id) {
+            if (is_int($id) || (is_string($id) && ctype_digit($id))) {
+                $courses[] = (int) $id;
+            } elseif (is_string($id) && preg_match('/^' . self::CART_PREFIX . '(\d+)$/', $id, $m)) {
+                $books[] = (int) $m[1];
+            }
+        }
+        return [array_values(array_unique($courses)), array_values(array_unique($books))];
+    }
+}

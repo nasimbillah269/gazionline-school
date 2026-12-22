@@ -1,2 +1,0 @@
-<?php echo $__env->make('errors.layout', ['code' => '503', 'title' => 'Be right back', 'message' => 'We are doing some maintenance. Please check back soon.', 'icon' => 'bi-tools'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-<?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views\errors\503.blade.php ENDPATH**/ ?>

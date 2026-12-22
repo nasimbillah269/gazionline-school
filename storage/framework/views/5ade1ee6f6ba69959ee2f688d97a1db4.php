@@ -1,11 +1,12 @@
 <?php
     $site = \App\Support\Storefront::site();
     $tel  = \App\Support\Storefront::tel();
-    $socialIcons = ['facebook' => 'fa-facebook-f', 'youtube' => 'fa-youtube', 'linkedin' => 'fa-linkedin-in', 'instagram' => 'fa-instagram'];
     $footerLogo = general()->footer_logo ? assetPath(general()->footer_logo) : general()->logo();
     $footerMenu = \App\Support\Storefront::menu('Header Menus');
     $footerClasses = \App\Support\Storefront::categories()->where('courses_count', '>', 0)->take(6);
     $year = date('Y');
+    // Google Play link of the mobile app; while empty the badge is shown without a link
+    $playStoreUrl = '';
     $banglaYear = strtr($year, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
 ?>
 <footer class="gos-footer" id="contact">
@@ -17,13 +18,15 @@
                 <a class="gos-footer__logo-link" href="<?php echo e(route('index')); ?>">
                     <img class="gos-footer__logo" src="<?php echo e(asset($footerLogo)); ?>" width="217" height="95" alt="<?php echo e($site['name']); ?>">
                 </a>
-                <p class="gos-footer__text" data-i18n="footerText">তোমার লক্ষ্য যেটিই হোক, প্রস্তুতির সঠিক সঙ্গী হতে পারে Gazi Online School.</p>
-                <?php if($site['social']): ?>
-                    <div class="gos-footer__social">
-                        <?php $__currentLoopData = $site['social']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $net => $link): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <a href="<?php echo e($link); ?>" class="gos-footer__social--<?php echo e($net); ?>" target="_blank" rel="noopener" aria-label="<?php echo e(ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net]); ?>" aria-hidden="true"></i></a>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                    </div>
+                <p class="gos-footer__text" data-i18n="footerText" data-i18n-en="Download our mobile app">আমাদের মোবাইল অ্যাপ ডাউনলোড করো</p>
+                <?php if($playStoreUrl): ?>
+                    <a class="gos-footer__app" href="<?php echo e($playStoreUrl); ?>" target="_blank" rel="noopener" aria-label="Get it on Google Play">
+                        <img src="<?php echo e(asset('frontend/gos/images/google-play.svg')); ?>" width="160" height="49" alt="Get it on Google Play" loading="lazy">
+                    </a>
+                <?php else: ?>
+                    <span class="gos-footer__app">
+                        <img src="<?php echo e(asset('frontend/gos/images/google-play.svg')); ?>" width="160" height="49" alt="Google Play" loading="lazy">
+                    </span>
                 <?php endif; ?>
             </div>
 
@@ -90,7 +93,7 @@
 
     <div class="gos-footer__bottom">
         <div class="container gos-footer__bottom-inner">
-            <p class="gos-footer__copyright" data-i18n="copyright" data-i18n-en="© <?php echo e($year); ?> <?php echo e($site['name']); ?>. All rights reserved.">© <?php echo e($banglaYear); ?> <?php echo e($site['name']); ?>। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p class="gos-footer__copyright" data-i18n="copyright" data-i18n-en="© <?php echo e($year); ?> <?php echo e($site['name']); ?>. All rights reserved.">© <?php echo e($banglaYear); ?> গাজী অনলাইন স্কুল। সর্বস্বত্ব সংরক্ষিত।</p>
             <div class="gos-footer__bottom-links">
                 <a href="<?php echo e(url('privacy-policy')); ?>" data-i18n="footerPrivacy">গোপনীয়তা নীতি</a>
                 <a href="<?php echo e(url('terms-and-conditions')); ?>" data-i18n="footerTerms">শর্তাবলি</a>

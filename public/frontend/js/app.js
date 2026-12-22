@@ -31,13 +31,15 @@
             try { window.localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* private mode */ }
             Cart.sync();
         },
-        has: function (id) { return Cart.read().some(function (i) { return i.id === id; }); },
+        // Course ids are numbers, book ids are strings like "book-12": compare as strings
+        has: function (id) { return Cart.read().some(function (i) { return String(i.id) === String(id); }); },
         add: function (item) {
             var list = Cart.read();
-            if (!list.some(function (i) { return i.id === item.id; })) { list.push(item); }
+            if (!Cart.has(item.id)) { list.push(item); }
             Cart.write(list);
         },
-        remove: function (id) { Cart.write(Cart.read().filter(function (i) { return i.id !== id; })); },
+        remove: function (id) { Cart.write(Cart.read().filter(function (i) { return String(i.id) !== String(id); })); },
+        hasBooks: function () { return Cart.read().some(function (i) { return i.kind === 'book'; }); },
         clear: function () { Cart.write([]); },
         totals: function () {
             var list = Cart.read();
@@ -61,7 +63,7 @@
             var save = $('[data-sum-save]');
             if (save) { save.hidden = t.discount <= 0; $('strong', save).textContent = money(t.discount); }
             var heading = $('[data-cart-heading-count]');
-            if (heading) { heading.textContent = t.count ? '(' + t.count + (t.count > 1 ? ' courses)' : ' course)') : ''; }
+            if (heading) { heading.textContent = t.count ? '(' + t.count + (t.count > 1 ? ' items)' : ' item)') : ''; }
             markButtons();
         }
     };
@@ -334,7 +336,7 @@
             .then(function (r) {
                 if (r.ok && Array.isArray(r.body.items)) {
                     if (r.body.items.length < local.length) {
-                        toast('<i class="bi bi-info-circle"></i><div><strong>Cart updated</strong><span>Some courses are no longer available.</span></div>', 'warn');
+                        toast('<i class="bi bi-info-circle"></i><div><strong>Cart updated</strong><span>Some items are no longer available.</span></div>', 'warn');
                     }
                     Cart.write(r.body.items);
                 }
@@ -355,8 +357,11 @@
             return '<li class="cart-item">' + thumb(i, 'cart-item__thumb') +
                 '<div class="cart-item__info">' +
                     '<h3><a href="' + esc(i.url) + '">' + esc(i.title) + '</a></h3>' +
-                    (i.instructor ? '<p>By ' + esc(i.instructor) + '</p>' : '') +
-                    '<div class="course-meta"><span><i class="bi bi-play-circle"></i> ' + esc(i.lessons) + ' lessons</span><span><i class="bi bi-clock"></i> ' + esc(i.duration) + '</span></div>' +
+                    (i.kind === 'book'
+                        ? (i.author ? '<p>' + esc(i.author) + '</p>' : '') +
+                          '<div class="course-meta"><span><i class="bi bi-book"></i> বই</span></div>'
+                        : (i.instructor ? '<p>By ' + esc(i.instructor) + '</p>' : '') +
+                          '<div class="course-meta"><span><i class="bi bi-play-circle"></i> ' + esc(i.lessons) + ' lessons</span><span><i class="bi bi-clock"></i> ' + esc(i.duration) + '</span></div>') +
                 '</div>' +
                 '<div class="cart-item__side">' +
                     '<div class="price"><span class="price__now">' + money(i.price) + '</span>' + (hasOld ? '<span class="price__old">' + money(i.old_price) + '</span>' : '') + '</div>' +
@@ -373,10 +378,10 @@
             if (rm) {
                 var li = rm.closest('.cart-item');
                 li.classList.add('is-removing');
-                setTimeout(function () { Cart.remove(Number(rm.getAttribute('data-cart-remove'))); renderCart(); }, 250);
+                setTimeout(function () { Cart.remove(rm.getAttribute('data-cart-remove')); renderCart(); }, 250);
             }
             if (e.target.closest('[data-cart-clear]')) {
-                if (window.confirm('Remove all courses from your cart?')) { Cart.clear(); renderCart(); }
+                if (window.confirm('Remove everything from your cart?')) { Cart.clear(); renderCart(); }
             }
             if (e.target.closest('[data-add-to-cart]')) { renderCart(); }
         });
@@ -396,6 +401,14 @@
             return '<li>' + thumb(i, 'mini-cart__thumb') + '<div><a href="' + esc(i.url) + '">' + esc(i.title) + '</a><span>' + money(i.price) + '</span></div></li>';
         }).join('');
         observeLazy($('[data-checkout-items]'));
+
+        // Books are posted, so ask for a delivery address when the cart has any
+        var addressBlock = $('[data-address-block]');
+        if (addressBlock) {
+            var needsAddress = Cart.hasBooks();
+            addressBlock.hidden = !needsAddress;
+            $('#ckAddress').required = needsAddress;
+        }
 
         var senderLabel = $('[data-sender-label]');
         var sender = $('#ckSender');
@@ -426,6 +439,7 @@
                 name: data.get('name'), mobile: data.get('mobile'), email: data.get('email'),
                 payment_method: data.get('payment_method'), sender_number: data.get('sender_number'),
                 transaction_id: data.get('transaction_id'), note: data.get('note'),
+                address: Cart.hasBooks() ? data.get('address') : null,
                 password: data.get('password'),
                 items: Cart.read().map(function (i) { return i.id; })
             };

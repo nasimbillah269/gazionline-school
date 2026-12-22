@@ -68,18 +68,25 @@
         </div>
 
         <div class="adm-card">
-            <div class="adm-card__head"><h3 class="adm-card__title"><i class="fa-solid fa-layer-group"></i> Courses ordered</h3></div>
+            <div class="adm-card__head"><h3 class="adm-card__title"><i class="fa-solid fa-layer-group"></i> Items ordered</h3></div>
             <div class="adm-table-wrap">
                 <table class="adm-table">
-                    <thead><tr><th>Course</th><th class="num">Regular</th><th class="num">Price</th></tr></thead>
+                    <thead><tr><th>Item</th><th class="num">Regular</th><th class="num">Price</th></tr></thead>
                     <tbody>
                         @foreach($order->items as $item)
                             <tr>
                                 <td><div class="adm-cell">
+                                    @if($item->isBook())
+                                        @if($item->book && $item->book->imageUrl())<img src="{{ $item->book->imageUrl() }}" class="adm-thumb" alt="" style="object-fit:contain;background:#f2f4f7">@else<span class="adm-thumb"><i class="fa-solid fa-book"></i></span>@endif
+                                        <div><strong>{{ $item->title }}</strong>
+                                            <small><span class="adm-badge adm-badge--plain">Book</span> @if($item->book)<a href="{{ route('admin.store.books', ['q' => $item->book->title]) }}">Edit book</a>@else Book deleted @endif</small>
+                                        </div>
+                                    @else
                                     @if($item->course && $item->course->thumbnailUrl())<img src="{{ $item->course->thumbnailUrl() }}" class="adm-thumb" alt="">@else<span class="adm-thumb"><i class="fa-regular fa-image"></i></span>@endif
                                     <div><strong>{{ $item->title }}</strong>
                                         @if($item->course)<small><a href="{{ route('admin.courses.edit', $item->course_id) }}">Edit course</a> &middot; <a href="{{ $item->course->url() }}" target="_blank">View</a></small>@else<small>Course deleted</small>@endif
                                     </div>
+                                    @endif
                                 </div></td>
                                 <td class="num text-muted">@if($item->old_price > $item->price)<s>{{ Storefront::money($item->old_price) }}</s>@else — @endif</td>
                                 <td class="num"><b>{{ Storefront::money($item->price) }}</b></td>
@@ -96,6 +103,13 @@
                 </dl>
             </div>
         </div>
+
+        @if($order->address)
+            <div class="adm-card">
+                <div class="adm-card__head"><h3 class="adm-card__title"><i class="fa-solid fa-truck"></i> Delivery address (books)</h3></div>
+                <div class="adm-card__body" style="white-space:pre-line">{{ $order->address }} <button type="button" class="adm-copy" data-copy="{{ $order->address }}" title="Copy"><i class="fa-regular fa-copy"></i></button></div>
+            </div>
+        @endif
 
         @if($order->note)
             <div class="adm-card">

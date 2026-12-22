@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <link rel="stylesheet" href="<?php echo e(asset('frontend/css/app.css')); ?>?v=22">
     
-    <link rel="stylesheet" href="<?php echo e(asset('frontend/gos/css/style.css')); ?>?v=20">
+    <link rel="stylesheet" href="<?php echo e(asset('frontend/gos/css/style.css')); ?>?v=23">
 
     <style>
        .gos-home .class-section__see-all {
@@ -81,8 +81,8 @@
             csrf: <?php echo json_encode(csrf_token(), 15, 512) ?>
         };
     </script>
-    <script src="<?php echo e(asset('frontend/js/app.js')); ?>?v=8"></script>
-    <script src="<?php echo e(asset('frontend/gos/js/main.js')); ?>?v=13"></script>
+    <script src="<?php echo e(asset('frontend/js/app.js')); ?>?v=10"></script>
+    <script src="<?php echo e(asset('frontend/gos/js/main.js')); ?>?v=14"></script>
     <?php echo $__env->yieldPushContent('js'); ?>
 </body>
 </html>

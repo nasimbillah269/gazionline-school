@@ -6,12 +6,14 @@
   "use strict";
 
   /* 1. Class sliders
-     Cards move one by one and loop without an end.
-     A row pauses while the mouse or keyboard focus is on it.
+     Cards glide to the left without stopping and loop without an end.
+     A row pauses while the mouse, keyboard focus or a finger is on it;
+     the arrows still move it one card at a time.
      A row whose cards all fit on screen stays still and hides its arrows. */
-  var slideDelay = 3000;
+  var glideSpeed = 40; // pixels per second
   var hasMouse = window.matchMedia("(hover: hover)").matches;
   var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var rows = [];
 
   document.querySelectorAll(".class-section").forEach(function (section) {
     var track = section.querySelector(".class-section__track");
@@ -21,7 +23,6 @@
     if (!track || !previousButton || !nextButton) return;
 
     var slides = Array.prototype.slice.call(track.children);
-    var timer;
 
     if (slides.length < 2 || track.scrollWidth <= track.clientWidth + 2) {
       arrows.forEach(function (arrow) { arrow.hidden = true; });
@@ -37,40 +38,83 @@
       track.append(copy);
     });
 
+    // Snapping and smooth scrolling would fight the gliding, so this row turns them off
+    track.classList.add("is-gliding");
+
+    var row = {
+      section: section,
+      track: track,
+      position: track.scrollLeft,
+      pausedUntil: 0,
+      touching: false,
+      onScreen: true,
+      // Width of one full set of cards: scrolling this far shows the copy, which looks the same
+      loopWidth: function () { return track.children[slides.length].offsetLeft - slides[0].offsetLeft; },
+      slideWidth: function () { return slides[1].offsetLeft - slides[0].offsetLeft; }
+    };
+    rows.push(row);
+
+    function pauseFor(ms) { row.pausedUntil = performance.now() + ms; }
+
     function moveSlider(direction) {
-      var slideWidth = slides[1].offsetLeft - slides[0].offsetLeft;
-      var index = Math.round(track.scrollLeft / slideWidth);
+      var slideWidth = row.slideWidth();
+      var loop = row.loopWidth();
+      var left = track.scrollLeft;
 
       // Jump between the two identical copies before reaching an end
-      if (direction > 0 && index >= slides.length) {
-        index -= slides.length;
-        track.scrollTo({ left: index * slideWidth, behavior: "instant" });
-      } else if (direction < 0 && index === 0) {
-        index = slides.length;
-        track.scrollTo({ left: index * slideWidth, behavior: "instant" });
-      }
+      if (direction > 0 && left >= loop) left -= loop;
+      if (direction < 0 && left < slideWidth / 2) left += loop;
+      track.scrollTo({ left: left, behavior: "instant" });
 
-      track.scrollTo({ left: (index + direction) * slideWidth });
+      var index = direction > 0 ? Math.floor(left / slideWidth + 0.05) : Math.ceil(left / slideWidth - 0.05);
+      track.scrollTo({ left: (index + direction) * slideWidth, behavior: "smooth" });
+      pauseFor(1200);
     }
 
-    function autoSlide() {
-      var isPaused = (hasMouse && section.matches(":hover")) || section.querySelector(":focus-visible");
-      if (!isPaused && !document.hidden) moveSlider(1);
+    previousButton.addEventListener("click", function () { moveSlider(-1); });
+    nextButton.addEventListener("click", function () { moveSlider(1); });
+
+    track.addEventListener("touchstart", function () { row.touching = true; }, { passive: true });
+    function touchEnd() { row.touching = false; pauseFor(1500); }
+    track.addEventListener("touchend", touchEnd);
+    track.addEventListener("touchcancel", touchEnd);
+    // Sideways scrolling with a trackpad or mouse wheel
+    track.addEventListener("wheel", function () { pauseFor(1500); }, { passive: true });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        row.onScreen = entries[0].isIntersecting;
+      }).observe(section);
     }
-
-    function restartTimer() {
-      clearInterval(timer);
-      if (!prefersReducedMotion) timer = setInterval(autoSlide, slideDelay);
-    }
-
-    previousButton.addEventListener("click", function () { moveSlider(-1); restartTimer(); });
-    nextButton.addEventListener("click", function () { moveSlider(1); restartTimer(); });
-
-    track.addEventListener("touchstart", function () { clearInterval(timer); }, { passive: true });
-    track.addEventListener("touchend", restartTimer);
-    track.addEventListener("touchcancel", restartTimer);
-    restartTimer();
   });
+
+  if (rows.length && !prefersReducedMotion) {
+    var lastTime = performance.now();
+
+    requestAnimationFrame(function glide(now) {
+      // Long gaps (a hidden tab) would make the rows jump, so the step is capped
+      var seconds = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      rows.forEach(function (row) {
+        var isPaused = row.touching || now < row.pausedUntil || !row.onScreen ||
+          (hasMouse && row.section.matches(":hover")) || row.section.querySelector(":focus-visible");
+
+        if (isPaused) {
+          // Carry on from wherever the visitor or an arrow left the row
+          row.position = row.track.scrollLeft;
+          return;
+        }
+
+        var loop = row.loopWidth();
+        row.position += glideSpeed * seconds;
+        if (row.position >= loop) row.position -= loop;
+        row.track.scrollLeft = row.position;
+      });
+
+      requestAnimationFrame(glide);
+    });
+  }
 
   /* 1b. "Show more" buttons: reveal hidden rows with the same data-more-item name */
   document.querySelectorAll("[data-show-more]").forEach(function (button) {
@@ -227,7 +271,7 @@
     detailsTitle: "Course details",
     certificateTitle: "Certificate",
     faqTitle: "Frequently asked questions",
-    footerText: "Whatever your goal, Gazi Online School can be the right partner for your preparation.",
+    footerText: "Download our mobile app",
     footerMenu: "Menu",
     footerClasses: "Classes",
     footerCourses: "Courses",

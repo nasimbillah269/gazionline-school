@@ -17,4 +17,14 @@ class CourseOrderItem extends Model
     {
         return $this->belongsTo(Course::class);
     }
+
+    public function book()
+    {
+        return $this->belongsTo(Book::class);
+    }
+
+    public function isBook(): bool
+    {
+        return $this->book_id !== null;
+    }
 }

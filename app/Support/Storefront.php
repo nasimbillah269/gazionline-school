@@ -38,6 +38,43 @@ class Storefront
         })();
     }
 
+    /** Default home page hero, used for any field left empty in the admin. */
+    public const HERO_DEFAULTS = [
+        'title'       => 'Welcome to Gazi Online School',
+        'title_en'    => '',
+        'text'        => "VI, VII, VIII, IX, X, SSC, HSC, Degree (Pass/Hons), ক্যাডেট কলেজ ভর্তি, দেশসেরা শিক্ষা প্রতিষ্ঠানে ভর্তি, মেডিকেল ভর্তি, BCS, শিক্ষক নিবন্ধন (NTRCA), প্রাথমিক শিক্ষক নিয়োগ এবং ব্যাংক নিয়োগ পরীক্ষাসহ সকল প্রকার প্রতিযোগিতামূলক পরীক্ষায় ভালো ফলাফল অর্জন করে সাফল্যের পথে এক ধাপ এগিয়ে যেতে আজই যুক্ত হোন Gazi Online School-\u{2060}এর সঙ্গে।",
+        'text_en'     => "VI, VII, VIII, IX, X, SSC, HSC, Degree (Pass/Hons), Cadet College admission, admission to the country's top institutions, medical admission, BCS, Teacher Registration (NTRCA), primary teacher recruitment and bank recruitment: to do well in every competitive exam and move one step closer to success, join Gazi Online School today.",
+        'button'      => 'আমাদের কোর্সগুলো ঘুরে দেখুন',
+        'button_en'   => 'Explore our courses',
+        'button_link' => '',
+        'show_button' => true,
+        'image'       => 'frontend/gos/images/hero-photo-group.webp',
+    ];
+
+    /** Home page hero settings saved in the admin, with defaults filled in. */
+    public static function hero(): array
+    {
+        return self::$cache['hero'] ??= (function () {
+            $saved = json_decode(general()->home_hero ?? '', true) ?: [];
+            $hero = self::HERO_DEFAULTS;
+            foreach ($saved as $key => $value) {
+                if (array_key_exists($key, $hero) && ($key === 'show_button' || trim((string) $value) !== '')) {
+                    $hero[$key] = $key === 'show_button' ? (bool) $value : trim((string) $value);
+                }
+            }
+            // A changed Bangla text with no English of its own is shown in both languages,
+            // rather than the old default English
+            foreach (['title', 'text', 'button'] as $key) {
+                $customBangla = trim((string) ($saved[$key] ?? '')) !== '';
+                $customEnglish = trim((string) ($saved[$key . '_en'] ?? '')) !== '';
+                if ($hero[$key . '_en'] === '' || ($customBangla && !$customEnglish)) {
+                    $hero[$key . '_en'] = $hero[$key];
+                }
+            }
+            return $hero;
+        })();
+    }
+
     public static function tel(): string
     {
         return preg_replace('/[^0-9+]/', '', self::site()['phone']);

@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\EcommerceController;
 use App\Http\Controllers\Admin\CourseAdminController;
 use App\Http\Controllers\Admin\CourseOrderController;
 use App\Http\Controllers\Admin\CourseReportController;
+use App\Http\Controllers\Admin\StoreAdminController;
+use App\Http\Controllers\Admin\HomeSettingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,6 +29,8 @@ Route::get('/course/{slug}', [SiteController::class, 'course'])->name('course.sh
 Route::get('/subject/{slug}', [SiteController::class, 'subject'])->name('course.classes');
 Route::get('/subject/{slug}/details', [SiteController::class, 'subjectDetails'])->name('course.details');
 Route::get('/subject/{slug}/class/{lesson}', [SiteController::class, 'subjectClass'])->whereNumber('lesson')->name('course.class');
+Route::get('/store', [SiteController::class, 'store'])->name('store');
+Route::get('/book/{slug}', [SiteController::class, 'book'])->name('book.show');
 Route::get('/cart', [SiteController::class, 'cart'])->name('cart');
 Route::get('/checkout', [SiteController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [SiteController::class, 'placeOrder'])->middleware('throttle:8,1')->name('checkout.place');
@@ -103,6 +107,16 @@ Route::get('/course-reviews', [CourseAdminController::class, 'reviews'])->name('
 Route::post('/course-reviews/{review}/status', [CourseAdminController::class, 'reviewStatus'])->name('course-reviews.status');
 Route::post('/course-reviews/{review}/delete', [CourseAdminController::class, 'reviewDelete'])->name('course-reviews.destroy');
 
+// ---------- Gazi Online School: book store ----------
+Route::get('/store/categories', [StoreAdminController::class, 'categories'])->name('store.categories');
+Route::post('/store/categories', [StoreAdminController::class, 'categorySave'])->name('store.categories.store');
+Route::post('/store/categories/{category}', [StoreAdminController::class, 'categorySave'])->name('store.categories.update');
+Route::post('/store/categories/{category}/delete', [StoreAdminController::class, 'categoryDelete'])->name('store.categories.destroy');
+Route::get('/store/books', [StoreAdminController::class, 'books'])->name('store.books');
+Route::post('/store/books', [StoreAdminController::class, 'bookSave'])->name('store.books.store');
+Route::post('/store/books/{book}', [StoreAdminController::class, 'bookSave'])->name('store.books.update');
+Route::post('/store/books/{book}/delete', [StoreAdminController::class, 'bookDelete'])->name('store.books.destroy');
+
 // ---------- Gazi Online School: orders & payments ----------
 Route::get('/course-orders', [CourseOrderController::class, 'index'])->name('course-orders.index');
 Route::get('/course-orders/{order}', [CourseOrderController::class, 'show'])->name('course-orders.show');
@@ -113,6 +127,8 @@ Route::get('/students', [CourseOrderController::class, 'students'])->name('stude
 Route::get('/students/export', [CourseOrderController::class, 'exportStudents'])->name('students.export');
 Route::get('/payment-settings', [CourseOrderController::class, 'paymentSettings'])->name('payment-settings');
 Route::post('/payment-settings', [CourseOrderController::class, 'paymentSettingsSave'])->name('payment-settings.save');
+Route::get('/home-hero', [HomeSettingController::class, 'hero'])->name('home-hero');
+Route::post('/home-hero', [HomeSettingController::class, 'heroSave'])->name('home-hero.save');
 Route::any('/my-profile',[AdminController::class,'myProfile'])->name('myProfile');
 
 // Medias Library Route

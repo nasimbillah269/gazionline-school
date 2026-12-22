@@ -48,6 +48,10 @@
                 ['Add Free Course', route('admin.courses.create', ['type' => 'free']), $onFree && request()->routeIs('admin.courses.create'), $can('products', 'add')],
                 ['View on Website', route('courses.free'), false, $can('products')],
             ]],
+            ['group' => 'Store', 'icon' => 'fa-solid fa-book', 'items' => [
+                ['Books', route('admin.store.books'), request()->routeIs('admin.store.books*'), $can('products')],
+                ['Categories', route('admin.store.categories'), request()->routeIs('admin.store.categories*'), $can('products')],
+            ]],
             ['group' => 'Order Management', 'icon' => 'fa-solid fa-receipt', 'badge' => $pendingOrders, 'items' => [
                 ['Order List', route('admin.course-orders.index'), $orderTab === 'all' || request()->routeIs('admin.course-orders.show'), $can('orders')],
                 ['Pending Orders', route('admin.course-orders.index', ['status' => 'pending']), $orderTab === 'pending', $can('orders'), $pendingOrders],
@@ -65,6 +69,7 @@
             ]],
         ],
         'Website' => [
+            ['Home Hero', 'fa-solid fa-house', route('admin.home-hero'), request()->routeIs('admin.home-hero*'), $can('appsSetting', 'general'), null],
             ['Clients', 'fa-solid fa-handshake', route('admin.clients'), $is('admin/clients*'), $can('clients'), null],
             ['Brands', 'fa-solid fa-copyright', route('admin.brands'), $is('admin/brands*'), $can('brands'), null],
             ['Sliders', 'fa-regular fa-images', route('admin.sliders'), $is('admin/sliders*'), $can('sliders'), null],

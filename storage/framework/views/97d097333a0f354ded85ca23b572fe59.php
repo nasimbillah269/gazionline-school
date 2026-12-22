@@ -7,22 +7,25 @@
 <?php $__env->startSection('content'); ?>
 
 
+<?php ($hero = \App\Support\Storefront::hero()); ?>
 <section class="hero-section">
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-7">
                 <div class="hero-section__text">
-                    <h1 class="hero-section__title">Welcome to Gazi Online School</h1>
-                    <p class="hero-section__body" data-i18n="heroText">VI, VII, VIII, IX, X, SSC, HSC, Degree (Pass/Hons), ক্যাডেট কলেজ ভর্তি, দেশসেরা শিক্ষা প্রতিষ্ঠানে ভর্তি, মেডিকেল ভর্তি, BCS, শিক্ষক নিবন্ধন (NTRCA), প্রাথমিক শিক্ষক নিয়োগ এবং ব্যাংক নিয়োগ পরীক্ষাসহ সকল প্রকার প্রতিযোগিতামূলক পরীক্ষায় ভালো ফলাফল অর্জন করে সাফল্যের পথে এক ধাপ এগিয়ে যেতে আজই যুক্ত হোন Gazi Online School-&NoBreak;এর সঙ্গে।</p>
-                    <a class="hero-section__button" href="<?php echo e($classes->isNotEmpty() ? '#class-' . $classes->first()->slug : route('courses.index')); ?>">
-                        <span data-i18n="heroButton">আমাদের কোর্সগুলো ঘুরে দেখুন</span>
-                        <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
-                    </a>
+                    <h1 class="hero-section__title" data-i18n="heroTitle" data-i18n-en="<?php echo e($hero['title_en']); ?>"><?php echo e($hero['title']); ?></h1>
+                    <p class="hero-section__body" data-i18n="heroText" data-i18n-en="<?php echo e($hero['text_en']); ?>"><?php echo e($hero['text']); ?></p>
+                    <?php if($hero['show_button']): ?>
+                        <a class="hero-section__button" href="<?php echo e($hero['button_link'] ?: ($classes->isNotEmpty() ? '#class-' . $classes->first()->slug : route('courses.index'))); ?>">
+                            <span data-i18n="heroButton" data-i18n-en="<?php echo e($hero['button_en']); ?>"><?php echo e($hero['button']); ?></span>
+                            <i class="fa-solid <?php echo e($hero['button_link'] ? 'fa-arrow-right' : 'fa-arrow-down'); ?>" aria-hidden="true"></i>
+                        </a>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="col-lg-5 align-self-end">
-                <figure class="hero-section__photo">
-                    <img src="<?php echo e(asset('frontend/gos/images/hero-photo-instructor.webp')); ?>" width="434" height="337" alt="<?php echo e($site['name']); ?>" fetchpriority="high">
+                <figure class="hero-section__photo hero-section__photo--group">
+                    <img src="<?php echo e(asset($hero['image'])); ?>" width="1536" height="1024" alt="<?php echo e($site['name']); ?>-এর শিক্ষার্থীরা" fetchpriority="high">
                 </figure>
             </div>
         </div>
@@ -41,7 +44,7 @@
                 <p class="student-message__text student-message__text--lead"><span data-i18n="messageIntro">শিক্ষাজীবনের প্রতিটি ধাপে ভালো ফলাফল অর্জন এবং প্রতিযোগিতামূলক পরীক্ষায় সফল হওয়ার জন্য প্রয়োজন সঠিক দিকনির্দেশনা, মানসম্মত শিক্ষা ও কার্যকর প্রস্তুতি। তুমি কি ষষ্ঠ থেকে দশম শ্রেণি, SSC, HSC কিংবা Degree (Pass/Honours)-এর শিক্ষার্থী? অথবা তোমার লক্ষ্য কি ক্যাডেট কলেজে ভর্তি, দেশের সেরা শিক্ষাপ্রতিষ্ঠানে ভর্তি কিংবা একটি সম্মানজনক চাকরি অর্জন? তোমার লক্ষ্য যেটিই হোক, প্রস্তুতির সঠিক সঙ্গী হতে পারে Gazi Online School.</span> <span data-i18n="messageMission">আমাদের লক্ষ্য শুধু পাঠদান নয়; বরং শিক্ষার্থীদের মেধা, দক্ষতা ও আত্মবিশ্বাস বৃদ্ধি করে কাঙ্ক্ষিত সাফল্য অর্জনে সহযোগিতা করা।</span> <span data-i18n="messageReminder">মনে রাখবে, সঠিক প্রস্তুতি ও পরিশ্রমই সাফল্যের অন্যতম চাবিকাঠি।</span></p>
 
                 <div class="student-message__signature">
-                    <img class="student-message__avatar" src="<?php echo e(asset('frontend/gos/images/hero-photo-cutout.webp')); ?>" alt="" width="64" height="64" loading="lazy">
+                    <img class="student-message__avatar" src="<?php echo e(asset('frontend/gos/images/message-avatar.webp')); ?>" alt="গাজী শরীফ" width="64" height="64" loading="lazy">
                     <span>
                         <span class="student-message__wishes" data-i18n="messageWishes">শুভ কামনায়-</span>
                         <span class="student-message__name" data-i18n="messageName">গাজী শরীফ</span>
