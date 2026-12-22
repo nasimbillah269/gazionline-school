@@ -61,7 +61,6 @@
 
     $includes = array_values(array_filter([
         ['fa-circle-play', $bn($lessons->count()) . 'টি রেকর্ডেড ভিডিও ক্লাস'],
-        $modules->count() ? ['fa-layer-group', $bn($modules->count()) . 'টি অধ্যায়'] : null,
         $course->duration ? ['fa-clock', 'মোট ' . $course->duration . ' ক্লাস'] : null,
         ['fa-file-pdf', 'লেকচার শিট (PDF)'],
         ['fa-mobile-screen', 'মোবাইল ও কম্পিউটারে দেখার সুবিধা'],
