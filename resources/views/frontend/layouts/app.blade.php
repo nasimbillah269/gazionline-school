@@ -82,7 +82,7 @@
         };
     </script>
     <script src="{{ asset('frontend/js/app.js') }}?v=10"></script>
-    <script src="{{ asset('frontend/gos/js/main.js') }}?v=15"></script>
+    <script src="{{ asset('frontend/gos/js/main.js') }}?v=16"></script>
     @stack('js')
 </body>
 </html>

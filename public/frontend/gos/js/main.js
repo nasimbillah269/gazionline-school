@@ -6,10 +6,10 @@
   "use strict";
 
   /* 1. Class sliders
-     Cards glide to the left without stopping and loop without an end.
-     A row pauses while the mouse, keyboard focus or a finger is on it;
-     the arrows still move it one card at a time.
-     A row whose cards all fit on screen stays still and hides its arrows. */
+     Every row glides to the left without stopping and loops without an end,
+     however few cards it has. Only the row under the mouse (or keyboard focus,
+     or a finger) pauses; the other rows keep moving.
+     The arrows still move a row one card at a time. */
   var glideSpeed = 70; // pixels per second
   var hasMouse = window.matchMedia("(hover: hover)").matches;
   var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,26 +17,30 @@
 
   document.querySelectorAll(".class-section").forEach(function (section) {
     var track = section.querySelector(".class-section__track");
-    var arrows = section.querySelectorAll(".class-section__arrow");
     var previousButton = section.querySelector(".class-section__arrow--previous");
     var nextButton = section.querySelector(".class-section__arrow--next");
     if (!track || !previousButton || !nextButton) return;
 
     var slides = Array.prototype.slice.call(track.children);
+    if (!slides.length) return;
 
-    if (slides.length < 2 || track.scrollWidth <= track.clientWidth + 2) {
-      arrows.forEach(function (arrow) { arrow.hidden = true; });
-      return;
+    function addCopy() {
+      slides.forEach(function (slide) {
+        var copy = slide.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        var link = copy.querySelector("a");
+        if (link) link.tabIndex = -1;
+        track.append(copy);
+      });
     }
 
-    // A second copy of the cards makes the loop seamless
-    slides.forEach(function (slide) {
-      var copy = slide.cloneNode(true);
-      copy.setAttribute("aria-hidden", "true");
-      var link = copy.querySelector("a");
-      if (link) link.tabIndex = -1;
-      track.append(copy);
-    });
+    // Copies of the cards make the loop seamless. A short row (cards fit on screen)
+    // gets extra copies, so there is always one full set more than the screen shows.
+    addCopy();
+    var loopWidthNow = function () { return track.children[slides.length].offsetLeft - slides[0].offsetLeft; };
+    for (var copies = 1; copies < 12 && track.scrollWidth - track.clientWidth < loopWidthNow(); copies++) {
+      addCopy();
+    }
 
     // Snapping and smooth scrolling would fight the gliding, so this row turns them off
     track.classList.add("is-gliding");
@@ -49,8 +53,8 @@
       touching: false,
       onScreen: true,
       // Width of one full set of cards: scrolling this far shows the copy, which looks the same
-      loopWidth: function () { return track.children[slides.length].offsetLeft - slides[0].offsetLeft; },
-      slideWidth: function () { return slides[1].offsetLeft - slides[0].offsetLeft; }
+      loopWidth: loopWidthNow,
+      slideWidth: function () { return track.children[1].offsetLeft - track.children[0].offsetLeft; }
     };
     rows.push(row);
 
@@ -97,8 +101,9 @@
       lastTime = now;
 
       rows.forEach(function (row) {
+        // Only this row's cards count: the mouse on its title or arrows does not stop it
         var isPaused = row.touching || now < row.pausedUntil || !row.onScreen ||
-          (hasMouse && row.section.matches(":hover")) || row.section.querySelector(":focus-visible");
+          (hasMouse && row.track.matches(":hover")) || row.track.querySelector(":focus-visible");
 
         if (isPaused) {
           // Carry on from wherever the visitor or an arrow left the row

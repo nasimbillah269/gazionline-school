@@ -82,7 +82,7 @@
         };
     </script>
     <script src="<?php echo e(asset('frontend/js/app.js')); ?>?v=10"></script>
-    <script src="<?php echo e(asset('frontend/gos/js/main.js')); ?>?v=15"></script>
+    <script src="<?php echo e(asset('frontend/gos/js/main.js')); ?>?v=16"></script>
     <?php echo $__env->yieldPushContent('js'); ?>
 </body>
 </html>
