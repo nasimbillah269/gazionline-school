@@ -10,7 +10,7 @@
      A row pauses while the mouse, keyboard focus or a finger is on it;
      the arrows still move it one card at a time.
      A row whose cards all fit on screen stays still and hides its arrows. */
-  var glideSpeed = 40; // pixels per second
+  var glideSpeed = 70; // pixels per second
   var hasMouse = window.matchMedia("(hover: hover)").matches;
   var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var rows = [];
