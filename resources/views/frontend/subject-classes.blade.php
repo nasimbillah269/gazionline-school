@@ -101,21 +101,5 @@
     </section>
 @endforelse
 
-{{-- Call to action: course details and enrolment --}}
-@unless($enrolled)
-    <section class="subject-list__cta-wrap">
-        <div class="container">
-            <div class="subject-list__cta">
-                <div>
-                    <h2 data-i18n="ctaTitle">সব ক্লাস দেখতে আজই ভর্তি হও</h2>
-                    <p data-i18n="ctaText">কোর্সের রুটিন, ম্যাটেরিয়াল, ইন্সট্রাক্টর আর ভর্তির সব তথ্য এক জায়গায়।</p>
-                </div>
-                <a class="gos-button" href="{{ route('course.details', $course->slug) }}">
-                    <span data-i18n="courseDetails">কোর্সের বিস্তারিত</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                </a>
-            </div>
-        </div>
-    </section>
-@endunless
 
 @endsection
