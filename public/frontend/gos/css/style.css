@@ -669,6 +669,31 @@ body.gos-home {
   scrollbar-width: none;
 }
 
+/* Every card layout (sliders, class list, course grids) sits in a thin purple frame */
+.class-section__track,
+.lesson-grid,
+.course-grid {
+  padding: 12px;
+  border: 1px solid var(--gos-card-frame, #c21cf0);
+}
+
+/* Snapping slides line up inside the frame's padding, not under its edge */
+.class-section__track {
+  scroll-padding-inline: 12px;
+}
+
+@media (max-width: 575.98px) {
+  .class-section__track,
+  .lesson-grid,
+  .course-grid {
+    padding: 8px;
+  }
+
+  .class-section__track {
+    scroll-padding-inline: 8px;
+  }
+}
+
 /* Set by main.js on a row that glides by itself: snapping and smooth scrolling would fight it */
 .class-section__track.is-gliding {
   scroll-behavior: auto;
@@ -921,7 +946,6 @@ body.gos-home {
   grid-template-columns: repeat(var(--gos-cards-visible), minmax(0, 1fr));
   gap: var(--gos-card-gap);
   margin: 0;
-  padding: 0;
   list-style: none;
 }
 

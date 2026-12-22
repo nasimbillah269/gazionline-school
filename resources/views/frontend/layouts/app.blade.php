@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('frontend/css/app.css') }}?v=22">
     {{-- Gazi Online School: header, footer and home page --}}
-    <link rel="stylesheet" href="{{ asset('frontend/gos/css/style.css') }}?v=23">
+    <link rel="stylesheet" href="{{ asset('frontend/gos/css/style.css') }}?v=24">
 
     <style>
        .gos-home .class-section__see-all {
