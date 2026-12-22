@@ -1549,13 +1549,20 @@ body.gos-home {
   height: 88px;
 }
 
-/* Qualifications: plain lines, no bullets */
+/* Degrees and qualifications: plain lines, no bullets, all in the same normal (not bold) text */
+.teacher-card__title,
+.teacher-card__points {
+  color: var(--gos-text-muted);
+  font-family: var(--gos-font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
 .teacher-card__points {
   margin: 6px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
-  line-height: 1.6;
 }
 
 .teacher-card__subject {
