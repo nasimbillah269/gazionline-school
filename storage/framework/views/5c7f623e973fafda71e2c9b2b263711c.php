@@ -219,50 +219,6 @@
 
         
         <div class="course-main">
-            <?php if($current): ?>
-                
-                <section class="class-focus" aria-labelledby="class-focus-title">
-                    <span class="class-focus__cover subject-card--<?php echo e($color); ?>">
-                        <?php if($cover): ?><img src="<?php echo e($cover); ?>" alt="" width="480" height="620"><?php else: ?><i class="fa-solid fa-book-open" aria-hidden="true"></i><?php endif; ?>
-                        <span class="class-focus__icon" aria-hidden="true"><i class="fa-solid <?php echo e($locked ? 'fa-lock' : 'fa-play'); ?>"></i></span>
-                    </span>
-                    <div class="class-focus__body">
-                        <p class="class-focus__tags">
-                            <span class="class-focus__no" data-i18n="lessonNo" data-i18n-en="Class <?php echo e($currentNo); ?>">ক্লাস <?php echo e($bn($currentNo)); ?></span>
-                            <?php if($currentModule): ?><span><?php echo e($currentModule->title); ?></span><?php endif; ?>
-                            <?php if($current->duration): ?><span><i class="fa-regular fa-clock" aria-hidden="true"></i> <?php echo e($current->duration); ?></span><?php endif; ?>
-                        </p>
-                        <h2 class="class-focus__title" id="class-focus-title"><?php echo e($current->title); ?></h2>
-                        <?php if($enrolled): ?>
-                            <p class="class-focus__text" data-i18n="enrolledText">তুমি এই কোর্সে ভর্তি আছ। ক্লাসের ভিডিও তোমার ড্যাশবোর্ডে দেখতে পাবে।</p>
-                            <a class="gos-button" href="<?php echo e(route('customer.learn', $course->slug)); ?>?class=<?php echo e($current->id); ?>">
-                                <i class="fa-solid fa-play" aria-hidden="true"></i><span data-i18n="watchThisClass">এই ক্লাস দেখো</span>
-                            </a>
-                        <?php elseif($free): ?>
-                            <p class="class-focus__text" data-i18n="freeText">এটি একটি ফ্রি কোর্স।</p>
-                        <?php else: ?>
-                            <p class="class-focus__text" data-i18n="lockedText">এই ক্লাসটি দেখতে কোর্সে ভর্তি হও</p>
-                            <button class="gos-button" type="button" data-buy-now='<?php echo json_encode($cartData, 15, 512) ?>'>
-                                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="enrollNow">এখনই ভর্তি হোন</span>
-                            </button>
-                        <?php endif; ?>
-                    </div>
-                    <nav class="class-focus__nav" aria-label="Classes">
-                        <?php if($previous): ?>
-                            <a class="gos-button gos-button--outline" href="<?php echo e($classLink($previous)); ?>"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-i18n="prevClass">আগের ক্লাস</span></a>
-                        <?php else: ?>
-                            <span></span>
-                        <?php endif; ?>
-                        <a class="class-focus__all" href="<?php echo e(route('course.classes', $course->slug)); ?>"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> <span data-i18n="allClassesShort">সব ক্লাস</span></a>
-                        <?php if($next): ?>
-                            <a class="gos-button gos-button--outline" href="<?php echo e($classLink($next)); ?>"><span data-i18n="nextClass">পরের ক্লাস</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                        <?php else: ?>
-                            <span></span>
-                        <?php endif; ?>
-                    </nav>
-                </section>
-            <?php endif; ?>
-
             <nav class="course-tabs" aria-label="Course sections" data-lenis-prevent>
                 <?php $__currentLoopData = $tabs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$id, $label, $en]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                     <a href="#<?php echo e($id); ?>" data-i18n="tab<?php echo e($id); ?>" data-i18n-en="<?php echo e($en); ?>"><?php echo e($label); ?></a>

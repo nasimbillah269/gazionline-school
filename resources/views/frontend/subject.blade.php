@@ -182,50 +182,6 @@
 
         {{-- Main column --}}
         <div class="course-main">
-            @if($current)
-                {{-- The class that was clicked --}}
-                <section class="class-focus" aria-labelledby="class-focus-title">
-                    <span class="class-focus__cover subject-card--{{ $color }}">
-                        @if($cover)<img src="{{ $cover }}" alt="" width="480" height="620">@else<i class="fa-solid fa-book-open" aria-hidden="true"></i>@endif
-                        <span class="class-focus__icon" aria-hidden="true"><i class="fa-solid {{ $locked ? 'fa-lock' : 'fa-play' }}"></i></span>
-                    </span>
-                    <div class="class-focus__body">
-                        <p class="class-focus__tags">
-                            <span class="class-focus__no" data-i18n="lessonNo" data-i18n-en="Class {{ $currentNo }}">ক্লাস {{ $bn($currentNo) }}</span>
-                            @if($currentModule)<span>{{ $currentModule->title }}</span>@endif
-                            @if($current->duration)<span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ $current->duration }}</span>@endif
-                        </p>
-                        <h2 class="class-focus__title" id="class-focus-title">{{ $current->title }}</h2>
-                        @if($enrolled)
-                            <p class="class-focus__text" data-i18n="enrolledText">তুমি এই কোর্সে ভর্তি আছ। ক্লাসের ভিডিও তোমার ড্যাশবোর্ডে দেখতে পাবে।</p>
-                            <a class="gos-button" href="{{ route('customer.learn', $course->slug) }}?class={{ $current->id }}">
-                                <i class="fa-solid fa-play" aria-hidden="true"></i><span data-i18n="watchThisClass">এই ক্লাস দেখো</span>
-                            </a>
-                        @elseif($free)
-                            <p class="class-focus__text" data-i18n="freeText">এটি একটি ফ্রি কোর্স।</p>
-                        @else
-                            <p class="class-focus__text" data-i18n="lockedText">এই ক্লাসটি দেখতে কোর্সে ভর্তি হও</p>
-                            <button class="gos-button" type="button" data-buy-now='@json($cartData)'>
-                                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="enrollNow">এখনই ভর্তি হোন</span>
-                            </button>
-                        @endif
-                    </div>
-                    <nav class="class-focus__nav" aria-label="Classes">
-                        @if($previous)
-                            <a class="gos-button gos-button--outline" href="{{ $classLink($previous) }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-i18n="prevClass">আগের ক্লাস</span></a>
-                        @else
-                            <span></span>
-                        @endif
-                        <a class="class-focus__all" href="{{ route('course.classes', $course->slug) }}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> <span data-i18n="allClassesShort">সব ক্লাস</span></a>
-                        @if($next)
-                            <a class="gos-button gos-button--outline" href="{{ $classLink($next) }}"><span data-i18n="nextClass">পরের ক্লাস</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                        @else
-                            <span></span>
-                        @endif
-                    </nav>
-                </section>
-            @endif
-
             <nav class="course-tabs" aria-label="Course sections" data-lenis-prevent>
                 @foreach($tabs as [$id, $label, $en])
                     <a href="#{{ $id }}" data-i18n="tab{{ $id }}" data-i18n-en="{{ $en }}">{{ $label }}</a>
