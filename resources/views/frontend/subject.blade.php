@@ -87,7 +87,7 @@
         $coursePoints ? ['includes', 'যা যা থাকছে', 'What is included'] : null,
         ['audience', 'কাদের জন্য', 'Who is it for'],
         ['why', 'কেন এই কোর্স', 'Why this course'],
-        ['faq', 'প্রশ্নোত্তর', 'FAQ'],
+        ['faq', 'সচরাচর জিজ্ঞাসা', 'FAQ'],
     ]));
     $number = 0;
 
