@@ -27,7 +27,7 @@
 @endphp
 
 @section('title', $course->title . ' - সব ক্লাস' . ($class ? ' | ' . $class->name : '') . ' | ' . $site['name'])
-@section('meta_description', ($class ? $class->name . ' ' : '') . $course->title . ' বিষয়ের ' . $bn($lessons->count()) . 'টি ভিডিও ক্লাস, অধ্যায় অনুযায়ী সাজানো।')
+@section('meta_description', ($class ? $class->name . ' ' : '') . $course->title . ' বিষয়ের ' . $bn($lessons->count()) . 'টি ভিডিও ক্লাস, ধাপে ধাপে সাজানো।')
 @section('html_lang', 'bn')
 @section('body_class', 'gos-home')
 
