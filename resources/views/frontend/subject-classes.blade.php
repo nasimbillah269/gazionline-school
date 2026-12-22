@@ -84,7 +84,8 @@
                             </span>
                             <span class="subject-card__name">
                                 {{ $lesson->title }}
-                                @if($lesson->duration)<span class="lesson-card__time"><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ $lesson->duration }}</span>@endif
+                                {{-- Looks like a button; the whole card is the link to the class page --}}
+                                <span class="lesson-card__button"><span data-i18n="viewDetails" data-i18n-en="View details">বিস্তারিত দেখো</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                             </span>
                         </a>
                     </li>

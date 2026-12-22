@@ -1,3 +1,5 @@
+
+
 <?php
     $site      = \App\Support\Storefront::site();
     $tel       = \App\Support\Storefront::tel();
@@ -64,14 +66,14 @@
         $modules->count() ? ['fa-layer-group', $bn($modules->count()) . 'টি অধ্যায়'] : null,
         $course->duration ? ['fa-clock', 'মোট ' . $course->duration . ' ক্লাস'] : null,
         ['fa-file-pdf', 'লেকচার শিট (PDF)'],
-        ['fa-clipboard-check', 'কুইজ ও মডেল টেস্ট'],
         ['fa-mobile-screen', 'মোবাইল ও কম্পিউটারে দেখার সুবিধা'],
         ['fa-infinity', 'কোর্স শেষেও ক্লাস দেখার সুযোগ'],
-        ['fa-award', 'কোর্স শেষে সার্টিফিকেট'],
+        ['fa-calendar-check', 'কোর্সের মেয়াদ আজীবন'],
+        ['fa-brands fa-facebook', 'ফেসবুক সাপোর্ট গ্রুপ'],
     ]));
 
     $faqs = [
-        ['কোর্সে কীভাবে ভর্তি হব?', '"এখনই ভর্তি হোন" বাটনে ক্লিক করে নাম, মোবাইল নম্বর ও ইমেইল দিয়ে চেকআউট করো। এরপর বিকাশ, নগদ বা ব্যাংকের মাধ্যমে পেমেন্ট করে ট্রানজেকশন আইডি জমা দাও।'],
+        ['কোর্সে কীভাবে ভর্তি হব?', '"কোর্সটি কিনুন" বাটনে ক্লিক করে নাম, মোবাইল নম্বর ও ইমেইল দিয়ে চেকআউট করো। এরপর বিকাশ, নগদ বা ব্যাংকের মাধ্যমে পেমেন্ট করে ট্রানজেকশন আইডি জমা দাও।'],
         ['পেমেন্টের পর ক্লাস কোথায় দেখব?', 'আমাদের টিম পেমেন্ট যাচাই করার পর তোমার অ্যাকাউন্টে কোর্সটি চালু হবে। তখন লগইন করে "আমার কোর্স" ড্যাশবোর্ড থেকে সব ক্লাসের ভিডিও দেখতে পারবে।'],
         ['ক্লাসগুলো কি লাইভ নাকি রেকর্ডেড?', 'ক্লাসগুলো রেকর্ড করা ভিডিও। রুটিন অনুযায়ী নতুন ক্লাস যুক্ত হয়, আর তুমি নিজের সুবিধামতো সময়ে যতবার খুশি দেখতে পারবে।'],
         ['মোবাইল দিয়ে কি ক্লাস করা যাবে?', 'হ্যাঁ, মোবাইল, ট্যাবলেট বা কম্পিউটার, যেকোনো ডিভাইস থেকে ইন্টারনেট সংযোগ থাকলেই ক্লাস করা যাবে।'],
@@ -201,7 +203,7 @@
                             </p>
                         <?php endif; ?>
                         <button class="gos-button course-buy__main" type="button" data-buy-now='<?php echo json_encode($cartData, 15, 512) ?>'>
-                            <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="enrollNow">এখনই ভর্তি হোন</span>
+                            <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="enrollNow" data-i18n-en="Buy this course">কোর্সটি কিনুন</span>
                         </button>
                         <button class="gos-button gos-button--outline course-buy__main" type="button" data-add-to-cart='<?php echo json_encode($cartData, 15, 512) ?>' data-cart-bn>
                             <i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>কার্টে যোগ করুন</span>
@@ -211,7 +213,7 @@
                     <h2 class="course-buy__title" data-i18n="includesTitle">এই কোর্সে যা থাকছে</h2>
                     <ul class="course-buy__list">
                         <?php $__currentLoopData = $includes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$icon, $text]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <li><i class="fa-solid <?php echo e($icon); ?>" aria-hidden="true"></i><span><?php echo e($text); ?></span></li>
+                            <li><i class="<?php echo e(str_starts_with($icon, 'fa-brands') ? $icon : 'fa-solid ' . $icon); ?>" aria-hidden="true"></i><span><?php echo e($text); ?></span></li>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     </ul>
                 </div>

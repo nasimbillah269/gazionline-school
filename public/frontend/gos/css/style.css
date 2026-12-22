@@ -1073,7 +1073,39 @@ body.gos-home {
   color: var(--gos-orange);
 }
 
+/* "বিস্তারিত দেখো" button under the class name (the whole card is the link) */
+.lesson-card__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 14px;
+  color: var(--gos-white);
+  background-color: var(--gos-orange);
+  border: 1px solid var(--gos-orange);
+  border-radius: var(--gos-radius);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: background-color var(--gos-transition), border-color var(--gos-transition);
+}
+
+.lesson-card__button i {
+  font-size: 11px;
+  transition: transform var(--gos-transition);
+}
+
+.lesson-card:hover .lesson-card__button {
+  background-color: var(--gos-navy);
+  border-color: var(--gos-navy);
+}
+
+.lesson-card:hover .lesson-card__button i {
+  transform: translateX(3px);
+}
+
 .js .is-skeleton .lesson-card__number,
+.js .is-skeleton .lesson-card__button,
 .js .is-skeleton .lesson-card__time {
   visibility: hidden;
 }
