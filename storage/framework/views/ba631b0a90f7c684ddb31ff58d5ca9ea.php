@@ -1,6 +1,3 @@
-
-
-
 <?php
     $site      = \App\Support\Storefront::site();
     $class     = $course->category;
@@ -88,7 +85,6 @@
                     <li>
                         <a class="subject-card lesson-card subject-card--<?php echo e($color); ?> <?php echo e($locked ? 'lesson-card--locked' : ''); ?> <?php echo e($cover ? 'is-skeleton' : ''); ?>" href="<?php echo e($classLink($lesson)); ?>" title="ক্লাস <?php echo e($bn($number)); ?>: <?php echo e($lesson->title); ?>">
                             <span class="subject-card__cover">
-                                <span class="lesson-card__number" data-i18n="lessonNo" data-i18n-en="Class <?php echo e($number); ?>">ক্লাস <?php echo e($bn($number)); ?></span>
                                 <?php if($cover): ?>
                                     <img class="gos-lazy" data-src="<?php echo e($cover); ?>" alt="" width="480" height="620" decoding="async"><noscript><img src="<?php echo e($cover); ?>" alt=""></noscript>
                                 <?php else: ?>

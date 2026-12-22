@@ -75,7 +75,6 @@
                     <li>
                         <a class="subject-card lesson-card subject-card--{{ $color }} {{ $locked ? 'lesson-card--locked' : '' }} {{ $cover ? 'is-skeleton' : '' }}" href="{{ $classLink($lesson) }}" title="ক্লাস {{ $bn($number) }}: {{ $lesson->title }}">
                             <span class="subject-card__cover">
-                                <span class="lesson-card__number" data-i18n="lessonNo" data-i18n-en="Class {{ $number }}">ক্লাস {{ $bn($number) }}</span>
                                 @if($cover)
                                     <img class="gos-lazy" data-src="{{ $cover }}" alt="" width="480" height="620" decoding="async"><noscript><img src="{{ $cover }}" alt=""></noscript>
                                 @else
