@@ -1,6 +1,6 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'স্টোর | ' . \App\Support\Storefront::site()['name'])
+@section('title', 'বুক স্টোর | ' . \App\Support\Storefront::site()['name'])
 @section('html_lang', 'bn')
 @section('body_class', 'gos-home')
 
@@ -17,7 +17,7 @@
 @endpush
 
 @section('content')
-<x-gos.page-hero :crumbs="[['label' => 'স্টোর', 'en' => 'Store']]" title="স্টোর" title-en="Store"
+<x-gos.page-hero :crumbs="[['label' => 'বুক স্টোর', 'en' => 'Book Store']]" title="বুক স্টোর" title-en="Book Store"
     text="পছন্দের বই বেছে নিন, বিস্তারিত দেখে কার্টে যোগ করে অর্ডার করুন।"
     text-en="Pick a book, see the details, add it to your cart and order." />
 

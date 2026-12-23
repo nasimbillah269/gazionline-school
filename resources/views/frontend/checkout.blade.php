@@ -26,7 +26,7 @@
                             @if($customer)
                                 <p>Logged in as <strong>{{ $customer->name }}</strong>. This course will be added to <a href="{{ route('customer.dashboard') }}">My Courses</a>.</p>
                             @else
-                                <p>We'll create your student account with these details so you can open your courses anytime. Already have an account? <a href="{{ route('customer.login') }}?redirect=checkout">Log in</a></p>
+                                <p data-account-only>We'll create your student account with these details so you can open your courses anytime. Already have an account? <a href="{{ route('customer.login') }}?redirect=checkout">Log in</a></p>
                             @endif
                         </div>
                     </div>
@@ -53,14 +53,15 @@
                             <div class="invalid-feedback">Please enter a valid email address.</div>
                         </div>
                         @unless($customer)
-                            <div class="col-md-6">
+                            {{-- Only when the cart has a course: a book order needs no account --}}
+                            <div class="col-md-6" data-account-only>
                                 <label class="form-label" for="ckPassword">Create a password <span class="req">*</span></label>
                                 <div class="input-icon"><i class="bi bi-key"></i>
                                     <input type="password" class="form-control" id="ckPassword" name="password" placeholder="At least 6 characters" required minlength="6" maxlength="100" autocomplete="new-password">
                                 </div>
                                 <div class="invalid-feedback">Password must be at least 6 characters.</div>
                             </div>
-                            <div class="col-md-6 d-flex align-items-end">
+                            <div class="col-md-6 d-flex align-items-end" data-account-only>
                                 <p class="form-text mb-2"><i class="bi bi-shield-check"></i> Log in later with your mobile number and this password to see your courses.</p>
                             </div>
                         @endunless
@@ -74,17 +75,55 @@
                     </div>
                 </div>
 
+                {{-- Delivery area (only when the cart has books): sets the delivery charge --}}
+                <div class="panel checkout-block" data-shipping-block hidden>
+                    <h2 class="checkout-choice__title">Shipping method</h2>
+                    <p class="checkout-choice__hint">Pick your district to see the delivery charge</p>
+                    <div class="mb-3">
+                        <label class="form-label" for="ckDistrict">জেলা <span class="req">*</span></label>
+                        <select class="form-select" id="ckDistrict" name="district" data-district-select>
+                            <option value="">জেলা নির্বাচন করুন</option>
+                            @foreach(\App\Support\Storefront::DISTRICTS as $division => $districts)
+                                <optgroup label="{{ $division }}">
+                                    @foreach($districts as $district)
+                                        <option value="{{ $district }}" data-zones="{{ implode(',', \App\Support\Storefront::districtZones($district)) }}">{{ $district }}</option>
+                                    @endforeach
+                                </optgroup>
+                            @endforeach
+                        </select>
+                        <div class="invalid-feedback">আপনার জেলা নির্বাচন করুন।</div>
+                    </div>
+                    <div class="checkout-choices" role="radiogroup" aria-label="Shipping method" data-zone-list hidden>
+                        @foreach($shippingZones as $i => $zone)
+                            <label class="checkout-choice" data-zone="{{ $zone['key'] }}">
+                                <input type="radio" name="shipping_zone" value="{{ $zone['key'] }}" data-charge="{{ $zone['charge'] }}" data-shipping-radio>
+                                <span class="checkout-choice__label">{{ $zone['name'] }}</span>
+                                <strong class="checkout-choice__price">৳ {{ en2bnNumber(number_format($zone['charge'])) }}</strong>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
                 {{-- Step 2: payment method --}}
                 <div class="panel checkout-block">
-                    <div class="checkout-block__head">
-                        <span class="checkout-block__num">2</span>
-                        <div>
-                            <h2 class="panel__title">Choose payment method</h2>
-                            <p>Send the total amount manually, then enter your payment details below.</p>
-                        </div>
-                    </div>
+                    <h2 class="checkout-choice__title">Payment method</h2>
 
-                    <div class="pay-options" role="radiogroup" aria-label="Payment method">
+                    {{-- Online payment (bKash, Nagad, bank) or cash on delivery: both always offered --}}
+                    <div class="checkout-choices" role="radiogroup" aria-label="Payment method">
+                        <label class="checkout-choice">
+                            <input type="radio" name="pay_type" value="online" data-pay-type checked>
+                            <span class="checkout-choice__label">Online Payment</span>
+                        </label>
+                        <label class="checkout-choice">
+                            <input type="radio" name="pay_type" value="cod" data-pay-type>
+                            <span class="checkout-choice__label">Cash on Delivery</span>
+                        </label>
+                    </div>
+                    <p class="checkout-choice__hint mt-2 mb-0" data-cod-note hidden><i class="bi bi-cash-coin"></i> <span data-cod-text>অর্ডার কনফার্ম হলে আমাদের টিম আপনার সাথে যোগাযোগ করবে।</span></p>
+
+                    <div data-online-block>
+                    <p class="checkout-choice__hint mt-3">Send the total amount manually, then enter your payment details below.</p>
+                    <div class="pay-options" role="radiogroup" aria-label="Online payment method">
                         @foreach($paymentMethods as $i => $pm)
                             <label class="pay-option" style="--pm: {{ $pm['color'] }}">
                                 <input type="radio" name="payment_method" value="{{ $pm['key'] }}" {{ $i === 0 ? 'checked' : '' }} data-pay-radio>
@@ -137,6 +176,9 @@
                             </div>
                             <div class="invalid-feedback">Please enter the transaction ID from your payment.</div>
                         </div>
+                    </div>
+                    </div>{{-- /online --}}
+                    <div class="row g-3 mt-1">
                         <div class="col-12">
                             <label class="form-label" for="ckNote">Note <span class="text-muted fw-normal">(optional)</span></label>
                             <textarea class="form-control" id="ckNote" name="note" rows="2" placeholder="Anything we should know about your order?" maxlength="500"></textarea>
@@ -153,6 +195,7 @@
                     <dl class="summary-lines">
                         <div><dt>Original price</dt><dd data-sum-original>৳0</dd></div>
                         <div class="summary-lines__discount"><dt>Discount</dt><dd data-sum-discount>-৳0</dd></div>
+                        <div data-sum-shipping-row hidden><dt>Delivery charge</dt><dd data-sum-shipping>৳0</dd></div>
                         <div class="summary-lines__total"><dt>Total</dt><dd data-sum-total>৳0</dd></div>
                     </dl>
 
@@ -189,5 +232,30 @@
         </div>
     </div>
 </section>
+
+{{-- More books: the same gliding slider as the home page rows --}}
+@if($books->isNotEmpty())
+    <section class="class-section checkout-books" aria-labelledby="checkout-books-title">
+        <div class="container">
+            <header class="class-section__header">
+                <h2 class="class-section__title" id="checkout-books-title" data-i18n="moreBooks" data-i18n-en="More books">আরও বই</h2>
+                <div class="class-section__controls">
+                    <a class="class-section__see-all" href="{{ route('store') }}" data-i18n="seeAll">সব দেখুন</a>
+                    <button class="class-section__arrow class-section__arrow--previous" type="button" aria-label="আগের বই" data-i18n-label="previous">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button class="class-section__arrow class-section__arrow--next" type="button" aria-label="পরের বই" data-i18n-label="next">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </header>
+            <ul class="class-section__track">
+                @foreach($books as $i => $book)
+                    <li class="class-section__slide">@include('frontend.partials.book-card', ['book' => $book, 'i' => $i])</li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+@endif
 
 @endsection

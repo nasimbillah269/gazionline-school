@@ -3,7 +3,7 @@
     $bnd      = fn ($n) => \App\Support\GosText::banglaDigits($n);
     $money    = fn ($n) => '৳' . \App\Support\GosText::banglaDigits(number_format((float) $n));
     $statusBn = ['pending' => 'যাচাই চলছে', 'confirmed' => 'নিশ্চিত', 'hold' => 'হোল্ডে আছে', 'cancelled' => 'বাতিল'];
-    $methodBn = ['bkash' => 'বিকাশ', 'nagad' => 'নগদ', 'bank' => 'ব্যাংক'];
+    $methodBn = ['bkash' => 'বিকাশ', 'nagad' => 'নগদ', 'bank' => 'ব্যাংক', 'cod' => 'ক্যাশ অন ডেলিভারি'];
 @endphp
 @if($list->isEmpty())
     <p class="dash-empty" data-i18n="noOrders">তুমি এখনো কোনো অর্ডার করোনি।</p>

@@ -66,13 +66,22 @@
         <div class="container">
             <header class="class-section__header">
                 <h2 class="class-section__title" id="chapter-{{ $module->id }}">{{ $module->title }}</h2>
-                <span class="subject-list__count" data-i18n="classCount" data-i18n-en="{{ $module->lessons->count() }} {{ $module->lessons->count() === 1 ? 'class' : 'classes' }}">{{ $bn($module->lessons->count()) }}টি ক্লাস</span>
+                <div class="class-section__controls">
+                    <span class="subject-list__count" data-i18n="classCount" data-i18n-en="{{ $module->lessons->count() }} {{ $module->lessons->count() === 1 ? 'class' : 'classes' }}">{{ $bn($module->lessons->count()) }}টি ক্লাস</span>
+                    <button class="class-section__arrow class-section__arrow--previous" type="button" aria-label="আগের ক্লাস" data-i18n-label="previous">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button class="class-section__arrow class-section__arrow--next" type="button" aria-label="পরের ক্লাস" data-i18n-label="next">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
             </header>
 
-            <ul class="lesson-grid" data-lazy-group>
+            {{-- A slider like the home page rows: glides on its own, pauses under the mouse --}}
+            <ul class="class-section__track lesson-track" data-lazy-group>
                 @foreach($module->lessons as $lesson)
                     @php $number++; @endphp
-                    <li>
+                    <li class="class-section__slide">
                         <a class="subject-card lesson-card subject-card--{{ $color }} {{ $locked ? 'lesson-card--locked' : '' }} {{ $cover ? 'is-skeleton' : '' }}" href="{{ $classLink($lesson) }}" title="ক্লাস {{ $bn($number) }}: {{ $lesson->title }}">
                             <span class="subject-card__cover">
                                 @if($cover)

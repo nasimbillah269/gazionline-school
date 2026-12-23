@@ -615,7 +615,8 @@ body.gos-home {
   gap: 8px;
 }
 
-.gos-home .class-section__see-all {
+.gos-home .class-section__see-all,
+.page-checkout .class-section__see-all {
   margin-right: 8px;
   color: var(--gos-orange);
   font-size: 15px;
@@ -623,7 +624,8 @@ body.gos-home {
   white-space: nowrap;
 }
 
-.gos-home .class-section__see-all:hover {
+.gos-home .class-section__see-all:hover,
+.page-checkout .class-section__see-all:hover {
   color: var(--gos-navy);
 }
 
@@ -1073,12 +1075,14 @@ body.gos-home {
   color: var(--gos-orange);
 }
 
-/* "বিস্তারিত দেখো" button under the class name (the whole card is the link) */
+/* "বিস্তারিত দেখো" button under the class name (the whole card is the link).
+   Always on its own line, centred, even when the class name is short. */
 .lesson-card__button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
+  width: fit-content;
+  margin: 8px auto 0;
   padding: 5px 14px;
   color: var(--gos-white);
   background-color: var(--gos-orange);
@@ -4181,4 +4185,70 @@ h1, h2, h3, h4, h5, h6,
 :is(h1, h2, h3, h4, h5, h6)[class],
 .course-tabs a {
   font-family: var(--gos-font-heading);
+}
+
+/* Checkout: shipping method and payment method choices (rounded boxes, the chosen one highlighted) */
+.checkout-choice__title {
+  margin-bottom: 4px;
+  color: var(--gos-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.checkout-choice__hint {
+  margin-bottom: 12px;
+  color: var(--gos-text-muted);
+  font-size: 14px;
+}
+
+.checkout-choices {
+  display: grid;
+  gap: 10px;
+}
+
+.checkout-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--gos-border);
+  border-radius: 10px;
+  background-color: var(--gos-white);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.checkout-choice:hover {
+  border-color: #b9b6f5;
+}
+
+.checkout-choice:has(input:checked) {
+  border-color: #4f46e5;
+  background-color: #f3f2ff;
+}
+
+.checkout-choice input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #4f46e5;
+}
+
+.checkout-choice__label {
+  flex: 1;
+  color: var(--gos-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.checkout-choice__price {
+  flex-shrink: 0;
+  color: var(--gos-text);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 }

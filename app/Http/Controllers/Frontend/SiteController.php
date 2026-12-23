@@ -155,25 +155,41 @@ class SiteController extends Controller
 
     public function checkout()
     {
-        return view('frontend.checkout', ['paymentMethods' => Storefront::paymentMethods(), 'customer' => $this->checkoutCustomer()]);
+        return view('frontend.checkout', [
+            'paymentMethods' => Storefront::paymentMethods(),
+            'shippingZones'  => Storefront::shippingZones(),
+            'customer'       => $this->checkoutCustomer(),
+            // Books slider under the form ("আরও বই")
+            'books'          => Book::active()->orderBy('sort')->latest('id')->take(12)->get(),
+        ]);
     }
 
     public function placeOrder(Request $r)
     {
         $methods = collect(Storefront::paymentMethods())->pluck('key')->all();
+        $zones = collect(Storefront::shippingZones())->keyBy('key');
+        // Cash on delivery: nothing is sent online, so the payment fields are not asked for
+        $isCod = $r->payment_method === 'cod';
+        $payFields = !$isCod && config('school.payment_fields_required');
+        // Only an order with a course makes a student account (to open the course later);
+        // a guest buying only books gives no password and gets no account
+        [$cartCourseIds] = Book::splitCartIds(array_map('strval', array_filter((array) $r->items, 'is_scalar')));
+        $needsAccount = !empty($cartCourseIds);
 
         $v = Validator::make($r->all(), [
             'name'           => 'required|string|max:100',
             'mobile'         => ['required', 'regex:/^(\+?88)?01[3-9][0-9]{8}$/'],
             'email'          => 'required|email|max:150',
-            'payment_method' => 'required|in:' . implode(',', $methods),
-            'sender_number'  => (config('school.payment_fields_required') ? 'required' : 'nullable') . '|string|max:60',
-            'transaction_id' => config('school.payment_fields_required') ? 'required|string|min:6|max:80' : 'nullable|string|max:80',
+            'payment_method' => 'required|in:' . implode(',', array_merge($methods, ['cod'])),
+            'sender_number'  => ($payFields ? 'required' : 'nullable') . '|string|max:60',
+            'transaction_id' => $payFields ? 'required|string|min:6|max:80' : 'nullable|string|max:80',
+            'shipping_zone'  => 'nullable|in:' . $zones->keys()->implode(','),
+            'district'       => 'nullable|string|max:50',
             'note'           => 'nullable|string|max:500',
             'items'          => 'required|array|min:1|max:50',
             'items.*'        => ['regex:/^(book-)?[0-9]{1,10}$/'],
             'address'        => 'nullable|string|max:500',
-            'password'       => $this->checkoutCustomer() ? 'nullable' : 'required|string|min:6|max:100',
+            'password'       => ($this->checkoutCustomer() || !$needsAccount) ? 'nullable' : 'required|string|min:6|max:100',
         ], [
             'mobile.regex' => 'Please enter a valid Bangladeshi mobile number.',
             'items.required' => 'Your cart is empty.',
@@ -193,12 +209,22 @@ class SiteController extends Controller
         if ($books->isNotEmpty() && mb_strlen(trim((string) $r->address)) < 10) {
             return response()->json(['success' => false, 'errors' => ['address' => ['বই পাঠানোর জন্য পূর্ণ ঠিকানা লিখুন।']]], 422);
         }
+        // ...their district, and a delivery area that fits the district (it sets the delivery charge)
+        $district = trim((string) $r->district);
+        if ($books->isNotEmpty() && !Storefront::isDistrict($district)) {
+            return response()->json(['success' => false, 'errors' => ['district' => ['আপনার জেলা নির্বাচন করুন।']]], 422);
+        }
+        $zone = $books->isNotEmpty() ? $zones->get((string) $r->shipping_zone) : null;
+        if ($books->isNotEmpty() && (!$zone || !in_array($zone['key'], Storefront::districtZones($district), true))) {
+            return response()->json(['success' => false, 'errors' => ['shipping_zone' => ['ডেলিভারি এলাকা বেছে নিন।']]], 422);
+        }
 
-        // Guests get a student account so they can see their courses later; it must not already exist
+        // Guests buying a course get a student account so they can see their courses later; it must not already exist
+        $needsAccount = $courses->isNotEmpty();
         $customer = $this->checkoutCustomer();
         $mobile = AccountController::normalizeMobile($r->mobile);
         $email = strtolower(trim($r->email));
-        if (!$customer) {
+        if (!$customer && $needsAccount) {
             $taken = [];
             if (User::where('mobile', $mobile)->exists()) {
                 $taken['mobile'] = ['An account with this mobile number already exists. Please log in first.'];
@@ -211,13 +237,14 @@ class SiteController extends Controller
             }
         }
 
-        $trx = strtoupper(trim((string) $r->transaction_id));
+        $trx = $isCod ? '' : strtoupper(trim((string) $r->transaction_id));
         if ($trx !== '' && CourseOrder::where('transaction_id', $trx)->where('status', '!=', 'cancelled')->exists()) {
             return response()->json(['success' => false, 'errors' => ['transaction_id' => ['This transaction ID has already been used for another order.']]], 422);
         }
 
-        $order = DB::transaction(function () use ($r, $courses, $books, $trx, &$customer, $mobile, $email) {
-            if (!$customer) {
+        $newAccount = !$customer && $needsAccount;
+        $order = DB::transaction(function () use ($r, $courses, $books, $trx, $zone, $district, $isCod, $newAccount, &$customer, $mobile, $email) {
+            if ($newAccount) {
                 $customer = User::create([
                     'name'     => trim($r->name),
                     'email'    => $email,
@@ -228,20 +255,23 @@ class SiteController extends Controller
 
             $lines = $courses->concat($books);
             $subtotal = $lines->sum(fn ($c) => max($c->old_price, $c->price));
-            $total = $lines->sum('price');
+            $shipping = $zone ? $zone['charge'] : 0;
+            $total = $lines->sum('price') + $shipping;
 
             $order = CourseOrder::create([
                 'invoice'        => 'TMP' . uniqid(),
-                'user_id'        => $customer->id,
+                'user_id'        => $customer?->id,
                 'name'           => trim($r->name),
                 'mobile'         => trim($r->mobile),
                 'email'          => strtolower(trim($r->email)),
                 'address'        => $books->isNotEmpty() ? trim((string) $r->address) : null,
+                'shipping_zone'  => $zone ? 'জেলা: ' . $district . ' | ' . $zone['name'] : null,
+                'shipping_charge' => $shipping,
                 'payment_method' => $r->payment_method,
-                'sender_number'  => trim((string) $r->sender_number),
+                'sender_number'  => $isCod ? '' : trim((string) $r->sender_number),
                 'transaction_id' => $trx,
                 'subtotal'       => $subtotal,
-                'discount'       => $subtotal - $total,
+                'discount'       => $subtotal - ($total - $shipping),
                 'total'          => $total,
                 'note'           => $r->note,
                 'ip'             => $r->ip(),
@@ -258,7 +288,7 @@ class SiteController extends Controller
             return $order;
         });
 
-        if (!Auth::check()) {
+        if ($newAccount) {
             Auth::login($customer);
             $r->session()->regenerate();
         }

@@ -54,8 +54,12 @@
                             <td><div class="adm-cell"><div><strong>{{ $o->name }}</strong><small><a href="tel:{{ $o->mobile }}">{{ $o->mobile }}</a></small><small>{{ $o->email }}</small></div></div></td>
                             <td>
                                 <span class="adm-badge adm-badge--plain adm-badge--{{ $o->payment_method }}">{{ $o->methodName() }}</span>
-                                <small class="d-block mt-1">TrxID: <b class="adm-mono text-dark">{{ $o->transaction_id }}</b></small>
-                                <small class="d-block text-muted">From: <span class="adm-mono">{{ $o->sender_number }}</span></small>
+                                @if($o->isCod())
+                                    <small class="d-block mt-1 text-muted">Pay on delivery</small>
+                                @else
+                                    <small class="d-block mt-1">TrxID: <b class="adm-mono text-dark">{{ $o->transaction_id }}</b></small>
+                                    <small class="d-block text-muted">From: <span class="adm-mono">{{ $o->sender_number }}</span></small>
+                                @endif
                             </td>
                             <td class="num"><b>{{ Storefront::money($o->total) }}</b><small class="d-block text-muted">{{ $o->items_count }} {{ \Illuminate\Support\Str::plural('course', $o->items_count) }}</small></td>
                             <td><span class="adm-badge adm-badge--{{ $o->payment_status }}">{{ CourseOrder::PAYMENT_STATUSES[$o->payment_status] }}</span></td>

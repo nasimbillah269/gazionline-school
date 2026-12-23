@@ -21,7 +21,7 @@
     ]));
 @endphp
 
-@section('title', $book->title . ' | স্টোর | ' . $site['name'])
+@section('title', $book->title . ' | বুক স্টোর | ' . $site['name'])
 @section('meta_description', $book->short_description ?: $book->title)
 @section('html_lang', 'bn')
 @section('body_class', 'gos-home')
@@ -67,7 +67,7 @@
 @section('content')
 <x-gos.page-hero
     :crumbs="array_values(array_filter([
-        ['label' => 'স্টোর', 'en' => 'Store', 'url' => route('store')],
+        ['label' => 'বুক স্টোর', 'en' => 'Book Store', 'url' => route('store')],
         $book->category ? ['label' => $book->category->name, 'url' => route('store') . '#store-' . $book->category->slug] : null,
         ['label' => 'বইয়ের বিস্তারিত', 'en' => 'Book details'],
     ]))"

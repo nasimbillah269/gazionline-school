@@ -40,6 +40,9 @@
         },
         remove: function (id) { Cart.write(Cart.read().filter(function (i) { return String(i.id) !== String(id); })); },
         hasBooks: function () { return Cart.read().some(function (i) { return i.kind === 'book'; }); },
+        hasCourses: function () { return Cart.read().some(function (i) { return i.kind !== 'book'; }); },
+        // Delivery charge for books, set on the checkout page; added to the total shown
+        shipping: 0,
         clear: function () { Cart.write([]); },
         totals: function () {
             var list = Cart.read();
@@ -59,7 +62,9 @@
             });
             $$('[data-sum-original]').forEach(function (el) { el.textContent = money(t.original); });
             $$('[data-sum-discount]').forEach(function (el) { el.textContent = '-' + money(t.discount); });
-            $$('[data-sum-total]').forEach(function (el) { el.textContent = money(t.total); });
+            $$('[data-sum-total]').forEach(function (el) { el.textContent = money(t.total + Cart.shipping); });
+            var shipRow = $('[data-sum-shipping-row]');
+            if (shipRow) { shipRow.hidden = !Cart.shipping; $('[data-sum-shipping]', shipRow).textContent = money(Cart.shipping); }
             var save = $('[data-sum-save]');
             if (save) { save.hidden = t.discount <= 0; $('strong', save).textContent = money(t.discount); }
             var heading = $('[data-cart-heading-count]');
@@ -410,6 +415,68 @@
             $('#ckAddress').required = needsAddress;
         }
 
+        // A student account (and so a password) is only made for orders with a course
+        var needsAccount = Cart.hasCourses();
+        $$('[data-account-only]').forEach(function (el) { el.hidden = !needsAccount; });
+        var passwordInput = $('#ckPassword');
+        if (passwordInput) { passwordInput.disabled = !needsAccount; }
+
+        // Delivery area for books: its charge is added to the total
+        var hasBooks = Cart.hasBooks();
+        var shippingBlock = $('[data-shipping-block]');
+        var updateShipping = function () {
+            var zone = $('[data-shipping-radio]:checked');
+            Cart.shipping = hasBooks && zone ? Number(zone.getAttribute('data-charge')) || 0 : 0;
+            Cart.sync();
+        };
+        var districtSelect = $('[data-district-select]');
+        var zoneList = $('[data-zone-list]');
+        var showDistrictZones = function () {
+            var option = districtSelect.options[districtSelect.selectedIndex];
+            var allowed = option && option.value ? option.getAttribute('data-zones').split(',') : [];
+            $$('[data-zone]', zoneList).forEach(function (label) {
+                var ok = allowed.indexOf(label.getAttribute('data-zone')) !== -1;
+                var input = $('input', label);
+                label.hidden = !ok;
+                input.disabled = !ok;
+                if (!ok) { input.checked = false; }
+            });
+            zoneList.hidden = !allowed.length;
+            // Keep a still-allowed choice, otherwise take the district's first area
+            if (allowed.length && !$('[data-shipping-radio]:checked')) {
+                $('[data-zone="' + allowed[0] + '"] input', zoneList).checked = true;
+            }
+            updateShipping();
+        };
+        if (shippingBlock) {
+            shippingBlock.hidden = !hasBooks;
+            districtSelect.required = hasBooks;
+            districtSelect.disabled = !hasBooks;
+            districtSelect.addEventListener('change', showDistrictZones);
+            $$('[data-shipping-radio]').forEach(function (r) { r.addEventListener('change', updateShipping); });
+            showDistrictZones();
+        }
+
+        // Online payment shows bKash / Nagad / bank; cash on delivery needs no payment details
+        var onlineBlock = $('[data-online-block]');
+        var codText = $('[data-cod-text]');
+        if (codText && hasBooks) { codText.textContent = 'বই হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিন।'; }
+        var payFieldsRequired = !!($('#ckTrx') && $('#ckTrx').required);
+        var isCod = function () { return (($('[data-pay-type]:checked') || {}).value) === 'cod'; };
+        var showPayType = function () {
+            var cod = isCod();
+            if (onlineBlock) { onlineBlock.hidden = cod; }
+            var codNote = $('[data-cod-note]');
+            if (codNote) { codNote.hidden = !cod; }
+            // The online fields are not needed (or checked) for cash on delivery
+            ['#ckSender', '#ckTrx'].forEach(function (sel) {
+                var input = $(sel);
+                if (input) { input.disabled = cod; input.required = !cod && payFieldsRequired; }
+            });
+        };
+        $$('[data-pay-type]').forEach(function (r) { r.addEventListener('change', showPayType); });
+        showPayType();
+
         var senderLabel = $('[data-sender-label]');
         var sender = $('#ckSender');
         var showPanel = function () {
@@ -437,9 +504,12 @@
             var data = new FormData(form);
             var payload = {
                 name: data.get('name'), mobile: data.get('mobile'), email: data.get('email'),
-                payment_method: data.get('payment_method'), sender_number: data.get('sender_number'),
-                transaction_id: data.get('transaction_id'), note: data.get('note'),
+                payment_method: isCod() ? 'cod' : data.get('payment_method'),
+                sender_number: isCod() ? null : data.get('sender_number'),
+                transaction_id: isCod() ? null : data.get('transaction_id'), note: data.get('note'),
                 address: Cart.hasBooks() ? data.get('address') : null,
+                shipping_zone: Cart.hasBooks() ? data.get('shipping_zone') : null,
+                district: Cart.hasBooks() ? data.get('district') : null,
                 password: data.get('password'),
                 items: Cart.read().map(function (i) { return i.id; })
             };

@@ -7,7 +7,8 @@
     $wa = preg_replace('/^0/', '880', preg_replace('/\D/', '', $site['phone']));
     $confirmed = $order->status === 'confirmed';
     $cancelled = $order->status === 'cancelled';
-    $waText = rawurlencode('Hello ' . $site['name'] . ', I placed order #' . $order->invoice . ' (' . Storefront::money($order->total) . ' via ' . $order->methodName() . '). Please verify my payment.');
+    $cod = $order->isCod();
+    $waText = rawurlencode('Hello ' . $site['name'] . ', I placed order #' . $order->invoice . ' (' . Storefront::money($order->total) . ' via ' . $order->methodName() . ').' . ($cod ? '' : ' Please verify my payment.'));
 @endphp
 
 @section('title', 'Order #' . $order->invoice . ' | ' . $site['name'])
@@ -57,7 +58,7 @@
                         </li>
                         <li class="{{ $order->payment_status === 'verified' ? 'is-done' : ($cancelled ? '' : 'is-current') }}">
                             <span class="track__dot">@if($order->payment_status === 'verified')<i class="bi bi-check-lg"></i>@else<i class="bi bi-hourglass-split"></i>@endif</span>
-                            <div><strong>Payment verification</strong><small>{{ $order->payment_status === 'verified' ? 'Verified' . ($order->verified_at ? ' on ' . $order->verified_at->format('d M Y') : '') : 'Our team is checking your ' . $order->methodName() . ' payment' }}</small></div>
+                            <div><strong>{{ $cod ? 'Payment' : 'Payment verification' }}</strong><small>{{ $order->payment_status === 'verified' ? 'Verified' . ($order->verified_at ? ' on ' . $order->verified_at->format('d M Y') : '') : ($cod ? 'Pay ' . Storefront::money($order->total) . ' when the books arrive' : 'Our team is checking your ' . $order->methodName() . ' payment') }}</small></div>
                         </li>
                         <li class="{{ $confirmed ? 'is-done' : '' }}">
                             <span class="track__dot">@if($confirmed)<i class="bi bi-check-lg"></i>@else<i class="bi bi-mortarboard"></i>@endif</span>
@@ -116,7 +117,7 @@
                         @endforeach
                     </ul>
                     @if($order->address)
-                        <p class="mt-3 mb-0"><i class="bi bi-truck"></i> <strong>বই পাঠানো হবে:</strong> {{ $order->address }}</p>
+                        <p class="mt-3 mb-0"><i class="bi bi-truck"></i> <strong>বই পাঠানো হবে:</strong> {{ $order->address }}@if($order->shipping_zone) ({{ $order->shipping_zone }})@endif</p>
                     @endif
                 </div>
 
@@ -124,11 +125,15 @@
                 <div class="panel">
                     <h2 class="panel__title mb-3">What happens next?</h2>
                     <div class="next-steps">
-                        <div><span>1</span><p><strong>We verify your payment</strong>Our team matches your {{ $order->methodName() }} transaction with this order.</p></div>
+                        @if($cod)
+                            <div><span>1</span><p><strong>We send your books</strong>Our team packs your order and hands it to the courier.</p></div>
+                        @else
+                            <div><span>1</span><p><strong>We verify your payment</strong>Our team matches your {{ $order->methodName() }} transaction with this order.</p></div>
+                        @endif
                         <div><span>2</span><p><strong>We contact you</strong>You'll get a call or message on {{ $order->mobile }} and an email at {{ $order->email }}.</p></div>
                         <div><span>3</span><p><strong>Start learning</strong>You'll receive course access and join the private support group.</p></div>
                     </div>
-                    @if(!$order->transaction_id)
+                    @if(!$order->transaction_id && !$cod)
                         <div class="success-note"><i class="bi bi-info-circle"></i><span>You didn't add a transaction ID. To verify faster, send us your payment details on WhatsApp with your order number.</span></div>
                     @endif
                 </div>
@@ -141,14 +146,20 @@
                     <dl class="summary-lines">
                         <div><dt>Original price</dt><dd>{{ Storefront::money($order->subtotal) }}</dd></div>
                         @if($order->discount > 0)<div class="summary-lines__discount"><dt>Discount</dt><dd>-{{ Storefront::money($order->discount) }}</dd></div>@endif
+                        @if($order->shipping_charge > 0)<div><dt>Delivery charge</dt><dd>{{ Storefront::money($order->shipping_charge) }}</dd></div>@endif
                         <div class="summary-lines__total"><dt>Total</dt><dd>{{ Storefront::money($order->total) }}</dd></div>
                     </dl>
 
                     <div class="pay-receipt" style="--pm: {{ $method['color'] ?? '#003080' }}">
+                        @if($cod)
+                        <div><span>Payment</span><strong>Cash on Delivery</strong></div>
+                        <div><span>Pay on delivery</span><strong>{{ Storefront::money($order->total) }}</strong></div>
+                        @else
                         <div><span>Paid via</span><strong>{{ $order->methodName() }}</strong></div>
                         @if($method)<div><span>Sent to</span><strong class="mono">{{ $method['account'] }}</strong></div>@endif
                         <div><span>Sender</span><strong class="mono">{{ $order->sender_number ?: '—' }}</strong></div>
                         <div><span>Transaction ID</span><strong class="mono">{{ $order->transaction_id ?: '—' }}</strong></div>
+                        @endif
                     </div>
 
                     <dl class="summary-lines mt-3 mb-0">

@@ -192,7 +192,10 @@ class CourseOrderController extends Controller
 
     public function paymentSettings()
     {
-        return view('admin.course-orders.payment-settings', ['methods' => Storefront::allPaymentMethods()]);
+        return view('admin.course-orders.payment-settings', [
+            'methods' => Storefront::allPaymentMethods(),
+            'zones'   => Storefront::shippingZones(),
+        ]);
     }
 
     public function paymentSettingsSave(Request $r)
@@ -205,6 +208,10 @@ class CourseOrderController extends Controller
             'methods.*.account'   => 'required|string|max:80',
             'methods.*.details'   => 'nullable|string|max:200',
             'methods.*.steps'     => 'nullable|string|max:1500',
+            'zones'               => 'nullable|array',
+            'zones.*.key'         => 'required|in:' . collect(Storefront::SHIPPING_DEFAULTS)->pluck('key')->implode(','),
+            'zones.*.name'        => 'required|string|max:200',
+            'zones.*.charge'      => 'required|numeric|min:0|max:100000',
         ]);
 
         $methods = collect($r->methods)->map(fn ($m) => [
@@ -223,6 +230,12 @@ class CourseOrderController extends Controller
 
         $g = general();
         $g->payment_methods = $methods->toJson();
+        // Delivery charges for book orders
+        $g->shipping_zones = collect($r->zones ?? [])->map(fn ($z) => [
+            'key'    => $z['key'],
+            'name'   => trim($z['name']),
+            'charge' => (float) $z['charge'],
+        ])->values()->toJson(JSON_UNESCAPED_UNICODE);
         $g->save();
 
         return back()->with('success', 'Payment settings saved');

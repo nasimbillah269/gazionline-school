@@ -93,6 +93,55 @@ class Storefront
         return $list;
     }
 
+    /** Delivery areas for books, with their default charges (Admin → Payment Methods can change them). */
+    public const SHIPPING_DEFAULTS = [
+        ['key' => 'dhaka',   'name' => 'ঢাকা শহরের ভিতরে', 'charge' => 70],
+        ['key' => 'outside', 'name' => 'ঢাকা শহরের বাইরে', 'charge' => 130],
+        ['key' => 'sub',     'name' => 'ঢাকা সাব-এরিয়া: সাভার, হেমায়েতপুর, নবাবগঞ্জ, কেরানীগঞ্জ, দোহার, ধামরাই, আশুলিয়া ও টঙ্গী', 'charge' => 100],
+    ];
+
+    /** All 64 districts of Bangladesh, grouped by division (book delivery at checkout). */
+    public const DISTRICTS = [
+        'ঢাকা বিভাগ'       => ['ঢাকা', 'গাজীপুর', 'নারায়ণগঞ্জ', 'নরসিংদী', 'মানিকগঞ্জ', 'মুন্সীগঞ্জ', 'টাঙ্গাইল', 'কিশোরগঞ্জ', 'ফরিদপুর', 'গোপালগঞ্জ', 'মাদারীপুর', 'রাজবাড়ী', 'শরীয়তপুর'],
+        'চট্টগ্রাম বিভাগ'   => ['চট্টগ্রাম', 'কক্সবাজার', 'কুমিল্লা', 'ব্রাহ্মণবাড়িয়া', 'চাঁদপুর', 'নোয়াখালী', 'ফেনী', 'লক্ষ্মীপুর', 'খাগড়াছড়ি', 'রাঙ্গামাটি', 'বান্দরবান'],
+        'রাজশাহী বিভাগ'    => ['রাজশাহী', 'বগুড়া', 'পাবনা', 'সিরাজগঞ্জ', 'নাটোর', 'নওগাঁ', 'চাঁপাইনবাবগঞ্জ', 'জয়পুরহাট'],
+        'খুলনা বিভাগ'      => ['খুলনা', 'যশোর', 'সাতক্ষীরা', 'বাগেরহাট', 'কুষ্টিয়া', 'মেহেরপুর', 'চুয়াডাঙ্গা', 'ঝিনাইদহ', 'মাগুরা', 'নড়াইল'],
+        'বরিশাল বিভাগ'     => ['বরিশাল', 'পটুয়াখালী', 'ভোলা', 'পিরোজপুর', 'বরগুনা', 'ঝালকাঠি'],
+        'সিলেট বিভাগ'      => ['সিলেট', 'মৌলভীবাজার', 'হবিগঞ্জ', 'সুনামগঞ্জ'],
+        'রংপুর বিভাগ'      => ['রংপুর', 'দিনাজপুর', 'কুড়িগ্রাম', 'গাইবান্ধা', 'নীলফামারী', 'লালমনিরহাট', 'ঠাকুরগাঁও', 'পঞ্চগড়'],
+        'ময়মনসিংহ বিভাগ'  => ['ময়মনসিংহ', 'জামালপুর', 'শেরপুর', 'নেত্রকোনা'],
+    ];
+
+    /**
+     * Delivery areas a district can choose from: Dhaka city or the sub-areas for Dhaka;
+     * the sub-areas (Tongi) or outside Dhaka for Gazipur; outside Dhaka everywhere else.
+     */
+    public static function districtZones(string $district): array
+    {
+        return ['ঢাকা' => ['dhaka', 'sub'], 'গাজীপুর' => ['sub', 'outside']][$district] ?? ['outside'];
+    }
+
+    public static function isDistrict(string $district): bool
+    {
+        return in_array($district, array_merge(...array_values(self::DISTRICTS)), true);
+    }
+
+    /** Delivery areas for book orders: saved settings over the defaults. */
+    public static function shippingZones(): array
+    {
+        return self::$cache['shipping'] ??= (function () {
+            $saved = collect(json_decode(general()->shipping_zones ?? '', true) ?: [])->keyBy('key');
+            return array_map(function ($zone) use ($saved) {
+                $s = $saved->get($zone['key'], []);
+                return [
+                    'key'    => $zone['key'],
+                    'name'   => trim((string) ($s['name'] ?? '')) ?: $zone['name'],
+                    'charge' => isset($s['charge']) && is_numeric($s['charge']) ? (float) $s['charge'] : (float) $zone['charge'],
+                ];
+            }, self::SHIPPING_DEFAULTS);
+        })();
+    }
+
     public static function paymentMethods(): array
     {
         return array_values(array_filter(self::allPaymentMethods(), fn ($m) => !empty($m['enabled'])));

@@ -29,6 +29,12 @@ class CourseOrder extends Model
 
     public function methodName(): string
     {
-        return ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank Transfer'][$this->payment_method] ?? ucfirst($this->payment_method);
+        return ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank Transfer', 'cod' => 'Cash on Delivery'][$this->payment_method] ?? ucfirst($this->payment_method);
+    }
+
+    /** Cash on delivery: the buyer pays the courier when the books arrive, so there is no transaction to check. */
+    public function isCod(): bool
+    {
+        return $this->payment_method === 'cod';
     }
 }

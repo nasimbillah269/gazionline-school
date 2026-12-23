@@ -31,8 +31,17 @@
 <div class="row">
     <div class="col-xl-8">
         <div class="adm-card">
-            <div class="adm-card__head"><h3 class="adm-card__title"><i class="fa-solid fa-wallet"></i> Payment to verify</h3></div>
+            <div class="adm-card__head"><h3 class="adm-card__title"><i class="fa-solid fa-wallet"></i> {{ $order->isCod() ? 'Cash on delivery' : 'Payment to verify' }}</h3></div>
             <div class="adm-card__body">
+                @if($order->isCod())
+                <div class="adm-paybox adm-paybox--cod">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
+                        <span class="text-muted">The courier collects this amount when the books are delivered{{ $order->shipping_zone ? ' (' . $order->shipping_zone . ')' : '' }}</span>
+                        <strong style="font-size:1.4rem;color:var(--a-ink)">{{ Storefront::money($order->total) }}</strong>
+                    </div>
+                </div>
+                <p class="adm-hint mt-3 mb-0"><i class="fa-regular fa-lightbulb"></i> No online payment to check. Confirm the order to send the books; mark the payment verified once the courier has collected the money.</p>
+                @else
                 <div class="adm-paybox adm-paybox--{{ $order->payment_method }}">
                     <div class="row align-items-center">
                         <div class="col-md-5 mb-3 mb-md-0">
@@ -55,6 +64,7 @@
                     </div>
                 </div>
                 <p class="adm-hint mt-3 mb-0"><i class="fa-regular fa-lightbulb"></i> Check your {{ $order->methodName() }} statement for this transaction ID and amount before confirming.</p>
+                @endif
 
                 @if($duplicates->count())
                     <div class="adm-alert adm-alert--warning mt-3 mb-0">
@@ -99,6 +109,7 @@
                 <dl class="adm-dl ml-auto" style="max-width:320px">
                     <div><dt>Subtotal</dt><dd>{{ Storefront::money($order->subtotal) }}</dd></div>
                     <div><dt>Discount</dt><dd style="color:var(--a-success)">-{{ Storefront::money($order->discount) }}</dd></div>
+                    @if($order->shipping_charge > 0)<div><dt>Delivery charge</dt><dd>{{ Storefront::money($order->shipping_charge) }}</dd></div>@endif
                     <div class="adm-total"><dt>Total</dt><dd>{{ Storefront::money($order->total) }}</dd></div>
                 </dl>
             </div>
@@ -107,7 +118,7 @@
         @if($order->address)
             <div class="adm-card">
                 <div class="adm-card__head"><h3 class="adm-card__title"><i class="fa-solid fa-truck"></i> Delivery address (books)</h3></div>
-                <div class="adm-card__body" style="white-space:pre-line">{{ $order->address }} <button type="button" class="adm-copy" data-copy="{{ $order->address }}" title="Copy"><i class="fa-regular fa-copy"></i></button></div>
+                <div class="adm-card__body" style="white-space:pre-line">@if($order->shipping_zone)<strong class="d-block mb-1">{{ $order->shipping_zone }}</strong>@endif{{ $order->address }} <button type="button" class="adm-copy" data-copy="{{ $order->address }}" title="Copy"><i class="fa-regular fa-copy"></i></button></div>
             </div>
         @endif
 

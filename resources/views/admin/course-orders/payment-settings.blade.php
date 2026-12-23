@@ -63,6 +63,32 @@
         @endforeach
     </div>
 
+    {{-- Delivery charges for book orders (cash on delivery is offered when the cart has only books) --}}
+    <div class="adm-card">
+        <div class="adm-card__head">
+            <div class="adm-cell">
+                <span class="adm-avatar" style="background:#0F766E"><i class="fa-solid fa-truck"></i></span>
+                <div><strong>Book delivery charges</strong><small>Shown at checkout as "Shipping method" when the cart has books</small></div>
+            </div>
+        </div>
+        <div class="adm-card__body">
+            @foreach($zones as $i => $z)
+                <div class="row align-items-end">
+                    <input type="hidden" name="zones[{{ $i }}][key]" value="{{ $z['key'] }}">
+                    <div class="col-md-9 adm-field">
+                        <label class="adm-label">Area name</label>
+                        <input type="text" class="adm-input" name="zones[{{ $i }}][name]" value="{{ old("zones.$i.name", $z['name']) }}" required maxlength="200">
+                    </div>
+                    <div class="col-md-3 adm-field">
+                        <label class="adm-label">Charge (৳)</label>
+                        <input type="number" class="adm-input" name="zones[{{ $i }}][charge]" value="{{ old("zones.$i.charge", $z['charge'] + 0) }}" required min="0" step="1">
+                    </div>
+                </div>
+            @endforeach
+            <div class="adm-hint m-0">Checkout always offers Online Payment and Cash on Delivery. The delivery charge is added only when the cart has books.</div>
+        </div>
+    </div>
+
     <div class="adm-alert adm-alert--info">
         <i class="fa-solid fa-circle-info"></i>
         <div>Payments are not verified automatically. When a student places an order, it appears in <a href="{{ route('admin.course-orders.index') }}"><b>Orders</b></a> as <b>Pending</b> with the sender number and transaction ID so your team can check and confirm it.</div>

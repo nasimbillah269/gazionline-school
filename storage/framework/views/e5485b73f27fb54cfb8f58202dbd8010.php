@@ -11,12 +11,12 @@
             ['label' => 'হোম', 'en' => 'Home', 'url' => route('index'), 'target' => null, 'active' => request()->routeIs('index'), 'children' => []],
             ['label' => 'কোর্সসমূহ', 'en' => 'Courses', 'url' => route('courses.index'), 'target' => null, 'active' => request()->routeIs('courses.index', 'courses.category'), 'children' => []],
             ['label' => 'ফ্রি কোর্স', 'en' => 'Free Courses', 'url' => route('courses.free'), 'target' => null, 'active' => request()->routeIs('courses.free'), 'children' => []],
-            ['label' => 'স্টোর', 'en' => 'Store', 'url' => route('store'), 'target' => null, 'active' => request()->routeIs('store'), 'children' => []],
+            ['label' => 'বুক স্টোর', 'en' => 'Book Store', 'url' => route('store'), 'target' => null, 'active' => request()->routeIs('store'), 'children' => []],
         ];
     }
 
     // English for the language switch (menu names are typed in Bangla in Admin)
-    $menuEnglish = ['হোম' => 'Home', 'আমাদের সম্পর্কে' => 'About', 'ব্লগ' => 'Blog', 'যোগাযোগ' => 'Contact', 'কোর্সসমূহ' => 'Courses', 'ফ্রি কোর্স' => 'Free Courses', 'স্টোর' => 'Store'];
+    $menuEnglish = ['হোম' => 'Home', 'আমাদের সম্পর্কে' => 'About', 'ব্লগ' => 'Blog', 'যোগাযোগ' => 'Contact', 'কোর্সসমূহ' => 'Courses', 'ফ্রি কোর্স' => 'Free Courses', 'স্টোর' => 'Store', 'বুক স্টোর' => 'Book Store'];
     foreach ($menu as &$menuItem) {
         $menuItem['en'] = $menuItem['en'] ?? ($menuEnglish[$menuItem['label']] ?? null);
     }
