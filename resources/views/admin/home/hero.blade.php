@@ -52,7 +52,7 @@
                             @error('text_en')<div class="adm-error">{{ $message }}</div>@enderror
                         </div>
                     </div>
-                    <div class="adm-hint m-0">The English text is shown when a visitor switches the site language to English.</div>
+                    <div class="adm-hint m-0">Each line of the description is shown as a paragraph; put the English of each paragraph on the same line number. The English text is shown when a visitor switches the site language to English.</div>
                 </div>
             </div>
 

@@ -32,6 +32,8 @@ Route::get('/subject/{slug}/class/{lesson}', [SiteController::class, 'subjectCla
 Route::get('/store', [SiteController::class, 'store'])->name('store');
 Route::get('/book/{slug}', [SiteController::class, 'book'])->name('book.show');
 Route::get('/cart', [SiteController::class, 'cart'])->name('cart');
+Route::get('/wishlist', [SiteController::class, 'wishlist'])->name('wishlist');
+Route::get('/wishlist/items', [SiteController::class, 'wishlistItems'])->middleware('throttle:60,1')->name('wishlist.items');
 Route::get('/checkout', [SiteController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [SiteController::class, 'placeOrder'])->middleware('throttle:8,1')->name('checkout.place');
 Route::get('/order/{invoice}/success', [SiteController::class, 'orderSuccess'])->middleware('signed')->name('order.success');

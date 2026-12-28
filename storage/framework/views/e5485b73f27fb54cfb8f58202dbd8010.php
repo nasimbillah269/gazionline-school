@@ -2,7 +2,7 @@
     $site = \App\Support\Storefront::site();
     $tel  = \App\Support\Storefront::tel();
     $student = auth()->check() && !auth()->user()->admin;
-    $socialIcons = ['facebook' => 'fa-facebook-f', 'youtube' => 'fa-youtube', 'linkedin' => 'fa-linkedin-in', 'instagram' => 'fa-instagram'];
+    $socialIcons = ['facebook' => 'fa-facebook-f', 'youtube' => 'fa-youtube', 'linkedin' => 'fa-linkedin-in', 'instagram' => 'fa-instagram', 'twitter' => 'fa-x-twitter'];
 
     // Header menu from Admin → Menus Setting ("Header Menus" location), with a sensible fallback
     $menu = \App\Support\Storefront::menu('Header Menus');
@@ -33,10 +33,14 @@
                 <span></span>
             <?php endif; ?>
             <div class="site-topbar__actions">
-                <?php if($site['social']): ?>
+                <?php if($site['social_icons']): ?>
                     <div class="site-topbar__social">
-                        <?php $__currentLoopData = $site['social']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $net => $link): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <a href="<?php echo e($link); ?>" class="site-topbar__social--<?php echo e($net); ?>" target="_blank" rel="noopener" aria-label="<?php echo e(ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net]); ?>" aria-hidden="true"></i></a>
+                        <?php $__currentLoopData = $site['social_icons']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $net => $link): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <?php if($link): ?>
+                                <a href="<?php echo e($link); ?>" class="site-topbar__social--<?php echo e($net); ?>" target="_blank" rel="noopener" aria-label="<?php echo e($net === 'twitter' ? 'X (Twitter)' : ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net]); ?>" aria-hidden="true"></i></a>
+                            <?php else: ?>
+                                <span class="site-topbar__social--<?php echo e($net); ?>" title="<?php echo e($net === 'twitter' ? 'X (Twitter)' : ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net]); ?>" aria-hidden="true"></i></span>
+                            <?php endif; ?>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     </div>
                 <?php endif; ?>
@@ -97,6 +101,10 @@
                         </button>
                     </form>
                     <div class="main-navigation__buttons d-flex align-items-center">
+                        <a class="cart-link wish-link" href="<?php echo e(route('wishlist')); ?>" aria-label="উইশলিস্ট" title="উইশলিস্ট">
+                            <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                            <span class="cart-count" data-wish-count hidden>0</span>
+                        </a>
                         <a class="cart-link" href="<?php echo e(route('cart')); ?>" aria-label="কার্ট" data-i18n-label="cart">
                             <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
                             <span class="cart-count" data-cart-count hidden>0</span>

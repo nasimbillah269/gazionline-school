@@ -87,10 +87,99 @@
             var label = $('span', btn);
             var icon = $('i', btn);
             var bn = btn.hasAttribute('data-cart-bn'); // Gazi Online School pages: Bangla text, Font Awesome icons
+            // data-cart-keep-label: the label always stays "Add to cart" (book page)
+            if (btn.hasAttribute('data-cart-keep-label')) { inCart = false; }
             if (label) { label.textContent = inCart ? (bn ? 'কার্টে যান' : 'Go to Cart') : (bn ? 'কার্টে যোগ করুন' : 'Add to Cart'); }
             if (icon) { icon.className = bn ? (inCart ? 'fa-solid fa-cart-shopping' : 'fa-solid fa-cart-plus') : (inCart ? 'bi bi-bag-check-fill' : 'bi bi-bag-plus'); }
         });
     }
+
+    /* ---------------- Wishlist (books, kept in the browser) ---------------- */
+    var WISH_KEY = 'gos_wishlist_v1';
+    var Wish = {
+        read: function () {
+            try {
+                var list = JSON.parse(window.localStorage.getItem(WISH_KEY) || '[]');
+                return Array.isArray(list) ? list.map(String) : [];
+            } catch (e) { return []; }
+        },
+        write: function (list) {
+            try { window.localStorage.setItem(WISH_KEY, JSON.stringify(list)); } catch (e) { /* private mode */ }
+            Wish.sync();
+        },
+        has: function (id) { return Wish.read().indexOf(String(id)) !== -1; },
+        add: function (id) { var l = Wish.read(); if (l.indexOf(String(id)) === -1) { l.push(String(id)); } Wish.write(l); },
+        remove: function (id) { Wish.write(Wish.read().filter(function (x) { return x !== String(id); })); },
+        sync: function () {
+            var n = Wish.read().length;
+            $$('[data-wish-count]').forEach(function (el) { el.textContent = n; el.hidden = n === 0; });
+            $$('[data-wish]').forEach(function (btn) {
+                var on = Wish.has(btn.getAttribute('data-wish'));
+                btn.classList.toggle('is-wished', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                var label = $('span', btn), icon = $('i', btn);
+                if (label) { label.textContent = on ? 'উইশলিস্টে আছে' : 'উইশলিস্টে যোগ করুন'; }
+                if (icon) { icon.className = on ? 'fa-solid fa-heart' : 'fa-regular fa-heart'; }
+            });
+        }
+    };
+    window.GOSWish = Wish;
+
+    // Heart button: add the book, or take it out again when it is already saved
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-wish]');
+        if (!btn) { return; }
+        var id = btn.getAttribute('data-wish');
+        if (Wish.has(id)) {
+            Wish.remove(id);
+            toast('<i class="bi bi-heart"></i><div><strong>উইশলিস্ট থেকে সরানো হয়েছে</strong><span>' + esc(btn.getAttribute('data-wish-title')) + '</span></div>');
+        } else {
+            Wish.add(id);
+            toast('<i class="bi bi-heart-fill"></i><div><strong>উইশলিস্টে যোগ হয়েছে</strong><span>' + esc(btn.getAttribute('data-wish-title')) +
+                  '</span></div><a href="' + TBD.routes.wishlist + '">উইশলিস্ট দেখুন</a>');
+        }
+    });
+
+    // Wishlist page: load the saved books' cards from the server
+    var wishPage = $('[data-wish-page]');
+    function renderWish() {
+        var list = $('[data-wish-list]', wishPage), empty = $('[data-wish-empty]', wishPage);
+        var ids = Wish.read();
+        var done = function (html) {
+            $('[data-wish-loading]', wishPage).hidden = true;
+            list.innerHTML = html || '';
+            list.hidden = !list.children.length;
+            empty.hidden = !!list.children.length;
+            if (list.children.length) { markButtons(); observeLazy(list); }
+        };
+        if (!ids.length) { done(''); return; }
+        fetch(wishPage.getAttribute('data-wish-items-url') + '?ids=' + encodeURIComponent(ids.join(',')), { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(r); })
+            .then(function (data) {
+                // Drop books that no longer exist or were hidden by the admin
+                var known = (data.ids || []).map(String);
+                var kept = ids.filter(function (id) { return known.indexOf(id) !== -1; });
+                if (kept.length !== ids.length) { Wish.write(kept); }
+                done(data.html);
+            })
+            .catch(function () { done(''); });
+    }
+    if (wishPage) {
+        renderWish();
+        wishPage.addEventListener('click', function (e) {
+            var rm = e.target.closest('[data-wish-remove]');
+            if (!rm) { return; }
+            var item = rm.closest('[data-wish-item]');
+            item.classList.add('is-removing');
+            setTimeout(function () {
+                Wish.remove(rm.getAttribute('data-wish-remove'));
+                item.remove();
+                var list = $('[data-wish-list]', wishPage);
+                if (!list.children.length) { list.hidden = true; $('[data-wish-empty]', wishPage).hidden = false; }
+            }, 250);
+        });
+    }
+    Wish.sync();
 
     /* ---------------- Toast ---------------- */
     function toast(html, type) {
@@ -420,6 +509,14 @@
         $$('[data-account-only]').forEach(function (el) { el.hidden = !needsAccount; });
         var passwordInput = $('#ckPassword');
         if (passwordInput) { passwordInput.disabled = !needsAccount; }
+        // Book-only order: just name, mobile, address and district (no email)
+        var emailBlock = $('[data-email-block]');
+        if (emailBlock) {
+            emailBlock.hidden = !needsAccount;
+            $('#ckEmail').disabled = !needsAccount;
+            var mobileCol = $('[data-mobile-col]');
+            if (mobileCol) { mobileCol.classList.toggle('col-md-6', needsAccount); mobileCol.classList.toggle('col-12', !needsAccount); }
+        }
 
         // Delivery area for books: its charge is added to the total
         var hasBooks = Cart.hasBooks();
@@ -499,7 +596,7 @@
             var btn = $('[data-place-order]');
             var btnHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Placing order...';
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> অর্ডার কনফার্ম হচ্ছে...';
 
             var data = new FormData(form);
             var payload = {
@@ -517,7 +614,7 @@
             post(TBD.routes.checkoutPlace, payload).then(function (r) {
                 if (r.ok && r.body.success) {
                     Cart.clear();
-                    btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Order placed! Redirecting…';
+                    btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> অর্ডার সম্পন্ন হয়েছে!';
                     window.location.replace(r.body.redirect);
                     return;
                 }

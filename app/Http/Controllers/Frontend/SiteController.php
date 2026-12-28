@@ -141,6 +141,25 @@ class SiteController extends Controller
     }
 
     /** Re-price the browser cart from the database (prices are never trusted from the client). */
+    /** Wishlist page: the book ids live in the browser, the cards are loaded by wishlistItems(). */
+    public function wishlist()
+    {
+        return view('frontend.wishlist');
+    }
+
+    /** Book cards for the wishlist ids sent by the browser (?ids=book-1,book-2), in the saved order. */
+    public function wishlistItems(Request $r)
+    {
+        $ids = collect(explode(',', (string) $r->query('ids', '')))->map(fn ($id) => trim($id))->filter()->unique()->take(50)->values();
+        [, $bookIds] = Book::splitCartIds($ids->all());
+        $books = Book::active()->whereIn('id', $bookIds)->get()->sortBy(fn ($b) => array_search($b->id, $bookIds))->values();
+
+        return response()->json([
+            'ids'  => $books->map(fn ($b) => Book::CART_PREFIX . $b->id)->values(),
+            'html' => view('frontend.partials.wishlist-items', compact('books'))->render(),
+        ]);
+    }
+
     public function cartSync(Request $r)
     {
         $ids = collect($r->input('ids', []))->filter(fn ($id) => is_scalar($id))->map(fn ($id) => (string) $id)->unique()->take(50)->values();
@@ -179,7 +198,8 @@ class SiteController extends Controller
         $v = Validator::make($r->all(), [
             'name'           => 'required|string|max:100',
             'mobile'         => ['required', 'regex:/^(\+?88)?01[3-9][0-9]{8}$/'],
-            'email'          => 'required|email|max:150',
+            // Book-only orders give no email (only name, mobile, address and district)
+            'email'          => ($needsAccount ? 'required' : 'nullable') . '|email|max:150',
             'payment_method' => 'required|in:' . implode(',', array_merge($methods, ['cod'])),
             'sender_number'  => ($payFields ? 'required' : 'nullable') . '|string|max:60',
             'transaction_id' => $payFields ? 'required|string|min:6|max:80' : 'nullable|string|max:80',
@@ -223,7 +243,7 @@ class SiteController extends Controller
         $needsAccount = $courses->isNotEmpty();
         $customer = $this->checkoutCustomer();
         $mobile = AccountController::normalizeMobile($r->mobile);
-        $email = strtolower(trim($r->email));
+        $email = strtolower(trim((string) $r->email));
         if (!$customer && $needsAccount) {
             $taken = [];
             if (User::where('mobile', $mobile)->exists()) {
@@ -263,7 +283,7 @@ class SiteController extends Controller
                 'user_id'        => $customer?->id,
                 'name'           => trim($r->name),
                 'mobile'         => trim($r->mobile),
-                'email'          => strtolower(trim($r->email)),
+                'email'          => $email,
                 'address'        => $books->isNotEmpty() ? trim((string) $r->address) : null,
                 'shipping_zone'  => $zone ? 'জেলা: ' . $district . ' | ' . $zone['name'] : null,
                 'shipping_charge' => $shipping,

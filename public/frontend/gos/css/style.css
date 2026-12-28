@@ -109,7 +109,7 @@ body.gos-home {
   gap: 4px;
 }
 
-.site-topbar__social a {
+.site-topbar__social > * {
   display: grid;
   place-items: center;
   width: 32px;
@@ -118,8 +118,8 @@ body.gos-home {
 }
 
 /* Brand colours: Facebook "f" on its blue circle, YouTube red with a white play triangle */
-.gos-header .site-topbar__social a.site-topbar__social--facebook,
-.gos-header .site-topbar__social a.site-topbar__social--facebook:hover {
+.gos-header .site-topbar__social .site-topbar__social--facebook,
+.gos-header .site-topbar__social .site-topbar__social--facebook:hover {
   width: 24px;
   height: 24px;
   margin: 4px;
@@ -129,8 +129,8 @@ body.gos-home {
   font-size: 14px;
 }
 
-.gos-header .site-topbar__social a.site-topbar__social--youtube,
-.gos-header .site-topbar__social a.site-topbar__social--youtube:hover {
+.gos-header .site-topbar__social .site-topbar__social--youtube,
+.gos-header .site-topbar__social .site-topbar__social--youtube:hover {
   color: #ff0000;
   font-size: 20px;
 }
@@ -139,8 +139,36 @@ body.gos-home {
   background: linear-gradient(#fff, #fff) center / 40% 40% no-repeat;
 }
 
-.gos-header .site-topbar__social a.site-topbar__social--facebook:hover,
-.gos-header .site-topbar__social a.site-topbar__social--youtube:hover {
+/* Instagram gradient circle, X black circle */
+.gos-header .site-topbar__social .site-topbar__social--instagram,
+.gos-header .site-topbar__social .site-topbar__social--instagram:hover,
+.gos-header .site-topbar__social .site-topbar__social--twitter,
+.gos-header .site-topbar__social .site-topbar__social--twitter:hover {
+  width: 24px;
+  height: 24px;
+  margin: 4px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 14px;
+}
+
+.gos-header .site-topbar__social .site-topbar__social--instagram,
+.gos-header .site-topbar__social .site-topbar__social--instagram:hover,
+.gos-footer .gos-footer__social .gos-footer__social--instagram {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
+
+.gos-header .site-topbar__social .site-topbar__social--twitter,
+.gos-header .site-topbar__social .site-topbar__social--twitter:hover,
+.gos-footer .gos-footer__social .gos-footer__social--twitter {
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.gos-header .site-topbar__social .site-topbar__social--instagram:hover,
+.gos-header .site-topbar__social .site-topbar__social--twitter:hover,
+.gos-header .site-topbar__social .site-topbar__social--facebook:hover,
+.gos-header .site-topbar__social .site-topbar__social--youtube:hover {
   opacity: 0.85;
 }
 
@@ -377,6 +405,11 @@ body.gos-home {
   text-wrap: pretty;
 }
 
+/* Hero text with several paragraphs: a small gap between them */
+.hero-section__body--more {
+  margin-bottom: 12px;
+}
+
 .gos-home .hero-section__button {
   display: inline-flex;
   align-items: center;
@@ -578,6 +611,14 @@ body.gos-home {
   line-height: 1.4;
 }
 
+/* Title and organisation under the name */
+.student-message__role {
+  display: block;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 /* 7. Class rows: one slider for every class (course category)
    ========================================================================== */
 .class-section {
@@ -607,6 +648,21 @@ body.gos-home {
   font-size: 24px;
   font-weight: 500;
   line-height: 1.3;
+}
+
+/* Small note beside a section title, e.g. "Comes on the same delivery charge" */
+.class-section__title-note {
+  margin-left: 10px;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+@media (max-width: 575.98px) {
+  .class-section__title-note {
+    display: block;
+    margin-left: 0;
+    font-size: 13px;
+  }
 }
 
 .class-section__controls {
@@ -674,12 +730,11 @@ body.gos-home {
   scrollbar-width: none;
 }
 
-/* Every card layout (sliders, class list, course grids) sits in a thin purple frame */
+/* Every card layout (sliders, class list, course grids): a little space around the cards (no frame) */
 .class-section__track,
 .lesson-grid,
 .course-grid {
   padding: 12px;
-  border: 1px solid var(--gos-card-frame, #c21cf0);
 }
 
 /* Snapping slides line up inside the frame's padding, not under its edge */
@@ -731,7 +786,7 @@ body.gos-home {
   flex-direction: column;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  border: 1px solid var(--gos-border);
+  border: 1px solid #787676;
   border-radius: var(--gos-radius);
   transition: border-color var(--gos-transition);
 }
@@ -2434,45 +2489,6 @@ a.gos-footer__app:hover {
   height: auto;
 }
 
-.gos-footer__social {
-  display: flex;
-  gap: 10px;
-}
-
-.gos-footer__social a {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--gos-white);
-  border: 1px solid var(--gos-footer-border);
-  border-radius: var(--gos-radius);
-  font-size: 16px;
-  transition: background-color var(--gos-transition), border-color var(--gos-transition);
-}
-
-.gos-footer__social a:hover {
-  background-color: var(--gos-orange);
-  border-color: var(--gos-orange);
-}
-
-/* Brand colours for Facebook and YouTube */
-.gos-footer__social a.gos-footer__social--facebook {
-  background-color: #1877f2;
-  border-color: #1877f2;
-}
-
-.gos-footer__social a.gos-footer__social--youtube {
-  background-color: #ff0000;
-  border-color: #ff0000;
-  font-size: 18px;
-}
-
-.gos-footer__social a.gos-footer__social--facebook:hover,
-.gos-footer__social a.gos-footer__social--youtube:hover {
-  opacity: 0.85;
-}
-
 .gos-footer__title {
   margin-bottom: 16px;
   color: var(--gos-white);
@@ -2524,6 +2540,89 @@ a.gos-footer__app:hover {
   color: var(--gos-white);
   font-weight: 500;
   word-break: break-word;
+}
+
+/* Book card (store, book page, checkout, wishlist): subject card + price.
+   Kept here, not in the partial, so cards loaded later by JS are styled too. */
+.subject-card.book-card { height: 100%; aspect-ratio: auto; color: inherit; text-decoration: none; background: #fff; border: 1px solid #787676; }
+.subject-card.book-card:hover { border-color: var(--gos-navy, #00365f); }
+.book-card .subject-card__cover { aspect-ratio: 1 / 1; flex: none; }
+.book-card .subject-card__name { display: block; -webkit-line-clamp: unset; }
+.book-card__price { display: block; margin-top: 4px; }
+.book-card__price strong { color: var(--gos-orange, #d04412); font-weight: 600; }
+.book-card__price del { margin-left: 6px; color: var(--gos-text-muted, #5d6b78); font-size: .88em; }
+.book-card__off { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 2px 10px; border-radius: 20px; background: var(--gos-orange, #d04412); color: #fff; font-size: .8rem; }
+
+/* Wishlist: header heart next to the cart, and the button on the book page */
+.gos-header .wish-link + .cart-link {
+  margin-left: 8px;
+}
+
+.course-buy__wish.is-wished,
+.course-buy__wish.is-wished:hover {
+  color: #c01048;
+  background-color: #fff1f3;
+  border-color: #c01048;
+}
+
+.course-buy__wish i {
+  transition: transform 0.2s ease;
+}
+
+.course-buy__wish.is-wished i {
+  color: #e31b54;
+}
+
+/* Checkout: account note beside the password (a class, not d-flex, so [hidden] still hides it) */
+.checkout-account-note {
+  display: flex;
+  align-items: flex-end;
+}
+
+/* Footer social links: same brand look as the header topbar icons */
+.gos-footer__social {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.gos-footer__social > * {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: #fff;
+  font-size: 14px;
+  transition: opacity 0.2s ease;
+}
+
+.gos-footer__social a:hover {
+  opacity: 0.85;
+}
+
+.gos-footer .gos-footer__social .gos-footer__social--facebook {
+  border-radius: 50%;
+  background: #1877f2;
+  color: #fff;
+}
+
+.gos-footer .gos-footer__social .gos-footer__social--instagram,
+.gos-footer .gos-footer__social .gos-footer__social--twitter {
+  border-radius: 50%;
+  color: #fff;
+}
+
+/* Box hugs the wider YouTube glyph, so the 12px gap stays equal between all icons */
+.gos-footer .gos-footer__social .gos-footer__social--youtube {
+  width: auto;
+  color: #ff0000;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.gos-footer__social--youtube i {
+  background: linear-gradient(#fff, #fff) center / 40% 40% no-repeat;
 }
 
 .gos-footer__bottom {

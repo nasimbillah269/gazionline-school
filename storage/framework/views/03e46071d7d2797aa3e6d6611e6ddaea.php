@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <link rel="stylesheet" href="<?php echo e(asset('frontend/css/app.css')); ?>?v=22">
     
-    <link rel="stylesheet" href="<?php echo e(asset('frontend/gos/css/style.css')); ?>?v=34">
+    <link rel="stylesheet" href="<?php echo e(asset('frontend/gos/css/style.css')); ?>?v=47">
 
     <style>
        .gos-home .class-section__see-all {
@@ -73,6 +73,7 @@
         window.TBD = {
             routes: {
                 cart: <?php echo json_encode(route('cart'), 15, 512) ?>,
+                wishlist: <?php echo json_encode(route('wishlist'), 15, 512) ?>,
                 checkout: <?php echo json_encode(route('checkout'), 15, 512) ?>,
                 checkoutPlace: <?php echo json_encode(route('checkout.place'), 15, 512) ?>,
                 cartSync: <?php echo json_encode(route('cart.sync'), 15, 512) ?>,
@@ -81,7 +82,7 @@
             csrf: <?php echo json_encode(csrf_token(), 15, 512) ?>
         };
     </script>
-    <script src="<?php echo e(asset('frontend/js/app.js')); ?>?v=14"></script>
+    <script src="<?php echo e(asset('frontend/js/app.js')); ?>?v=18"></script>
     <script src="<?php echo e(asset('frontend/gos/js/main.js')); ?>?v=16"></script>
     <?php echo $__env->yieldPushContent('js'); ?>
 </body>

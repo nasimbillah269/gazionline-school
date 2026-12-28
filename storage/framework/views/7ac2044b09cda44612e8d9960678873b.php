@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('title', 'Checkout | ' . \App\Support\Storefront::site()['name']); ?>
 <?php $__env->startSection('body_class', 'page-checkout'); ?>
 
@@ -53,14 +51,14 @@
                             </div>
                             <div class="invalid-feedback">Please enter your full name.</div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-mobile-col>
                             <label class="form-label" for="ckMobile">Mobile number <span class="req">*</span></label>
                             <div class="input-icon"><i class="bi bi-phone"></i>
                                 <input type="tel" class="form-control" id="ckMobile" name="mobile" value="<?php echo e($customer->mobile ?? ''); ?>" placeholder="01XXXXXXXXX" required pattern="^(\+?88)?01[3-9][0-9]{8}$" autocomplete="tel">
                             </div>
                             <div class="invalid-feedback">Enter a valid Bangladeshi mobile number (01XXXXXXXXX).</div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-email-block>
                             <label class="form-label" for="ckEmail">Email address <span class="req">*</span></label>
                             <div class="input-icon"><i class="bi bi-envelope"></i>
                                 <input type="email" class="form-control" id="ckEmail" name="email" value="<?php echo e($customer->email ?? ''); ?>" placeholder="you@example.com" required autocomplete="email">
@@ -76,7 +74,7 @@
                                 </div>
                                 <div class="invalid-feedback">Password must be at least 6 characters.</div>
                             </div>
-                            <div class="col-md-6 d-flex align-items-end" data-account-only>
+                            <div class="col-md-6 checkout-account-note" data-account-only>
                                 <p class="form-text mb-2"><i class="bi bi-shield-check"></i> Log in later with your mobile number and this password to see your courses.</p>
                             </div>
                         <?php endif; ?>
@@ -92,8 +90,6 @@
 
                 
                 <div class="panel checkout-block" data-shipping-block hidden>
-                    <h2 class="checkout-choice__title">Shipping method</h2>
-                    <p class="checkout-choice__hint">Pick your district to see the delivery charge</p>
                     <div class="mb-3">
                         <label class="form-label" for="ckDistrict">জেলা <span class="req">*</span></label>
                         <select class="form-select" id="ckDistrict" name="district" data-district-select>
@@ -125,18 +121,19 @@
 
                     
                     <div class="checkout-choices" role="radiogroup" aria-label="Payment method">
+                        
                         <label class="checkout-choice">
-                            <input type="radio" name="pay_type" value="online" data-pay-type checked>
-                            <span class="checkout-choice__label">Online Payment</span>
-                        </label>
-                        <label class="checkout-choice">
-                            <input type="radio" name="pay_type" value="cod" data-pay-type>
+                            <input type="radio" name="pay_type" value="cod" data-pay-type checked>
                             <span class="checkout-choice__label">Cash on Delivery</span>
                         </label>
+                        <label class="checkout-choice">
+                            <input type="radio" name="pay_type" value="online" data-pay-type>
+                            <span class="checkout-choice__label">Online Payment</span>
+                        </label>
                     </div>
-                    <p class="checkout-choice__hint mt-2 mb-0" data-cod-note hidden><i class="bi bi-cash-coin"></i> <span data-cod-text>অর্ডার কনফার্ম হলে আমাদের টিম আপনার সাথে যোগাযোগ করবে।</span></p>
+                    <p class="checkout-choice__hint mt-2 mb-0" data-cod-note><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i> <span data-cod-text>অর্ডার কনফার্ম হলে আমাদের টিম আপনার সাথে যোগাযোগ করবে।</span></p>
 
-                    <div data-online-block>
+                    <div data-online-block hidden>
                     <p class="checkout-choice__hint mt-3">Send the total amount manually, then enter your payment details below.</p>
                     <div class="pay-options" role="radiogroup" aria-label="Online payment method">
                         <?php $__currentLoopData = $paymentMethods; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $i => $pm): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -214,14 +211,8 @@
                         <div class="summary-lines__total"><dt>Total</dt><dd data-sum-total>৳0</dd></div>
                     </dl>
 
-                    <div class="form-check terms-check">
-                        <input class="form-check-input" type="checkbox" id="ckTerms" name="terms" required>
-                        <label class="form-check-label" for="ckTerms">I confirm the payment details are correct and agree to the <a href="#">Terms</a> &amp; <a href="#">Refund Policy</a>.</label>
-                        <div class="invalid-feedback">Please confirm to continue.</div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-lg w-100" data-place-order>
-                        <i class="bi bi-lock-fill"></i> Place Order
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-3" data-place-order>
+                        <i class="bi bi-lock-fill"></i> অর্ডার কনফার্ম করুন
                     </button>
 
                     <div class="summary-info">
@@ -253,7 +244,7 @@
     <section class="class-section checkout-books" aria-labelledby="checkout-books-title">
         <div class="container">
             <header class="class-section__header">
-                <h2 class="class-section__title" id="checkout-books-title" data-i18n="moreBooks" data-i18n-en="More books">আরও বই</h2>
+                <h2 class="class-section__title" id="checkout-books-title">Buy this book too <span class="class-section__title-note">Comes on the same delivery charge</span></h2>
                 <div class="class-section__controls">
                     <a class="class-section__see-all" href="<?php echo e(route('store')); ?>" data-i18n="seeAll">সব দেখুন</a>
                     <button class="class-section__arrow class-section__arrow--previous" type="button" aria-label="আগের বই" data-i18n-label="previous">

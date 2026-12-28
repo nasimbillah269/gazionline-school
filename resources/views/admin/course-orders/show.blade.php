@@ -138,7 +138,7 @@
                 <div class="d-flex flex-wrap" style="gap:.5rem">
                     <a href="tel:{{ $order->mobile }}" class="adm-btn adm-btn--sm"><i class="fa-solid fa-phone"></i> {{ $order->mobile }}</a>
                     <a href="https://wa.me/{{ preg_replace('/^0/', '880', preg_replace('/\D/', '', $order->mobile)) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--sm"><i class="fa-brands fa-whatsapp" style="color:#25D366"></i> WhatsApp</a>
-                    <a href="mailto:{{ $order->email }}?subject={{ rawurlencode('Your Gazi Online School order #' . $order->invoice) }}" class="adm-btn adm-btn--sm"><i class="fa-regular fa-envelope"></i> Email</a>
+                    @if($order->email)<a href="mailto:{{ $order->email }}?subject={{ rawurlencode('Your Gazi Online School order #' . $order->invoice) }}" class="adm-btn adm-btn--sm"><i class="fa-regular fa-envelope"></i> Email</a>@endif
                 </div>
             </div>
         </div>

@@ -4,6 +4,7 @@
     $footerLogo = general()->footer_logo ? assetPath(general()->footer_logo) : general()->logo();
     $footerMenu = \App\Support\Storefront::menu('Header Menus');
     $footerClasses = \App\Support\Storefront::categories()->where('courses_count', '>', 0)->take(6);
+    $socialIcons = ['facebook' => 'fa-facebook-f', 'youtube' => 'fa-youtube', 'linkedin' => 'fa-linkedin-in', 'instagram' => 'fa-instagram', 'twitter' => 'fa-x-twitter'];
     $year = date('Y');
     // Google Play link of the mobile app; while empty the badge is shown without a link
     $playStoreUrl = '';
@@ -56,7 +57,7 @@
 
             
             <div class="gos-footer__links">
-                <h2 class="gos-footer__title" data-i18n="footerCourses">কোর্স</h2>
+                <h2 class="gos-footer__title" data-i18n="footerCourses" data-i18n-en="Courses &amp; Account">কোর্স ও অ্যাকাউন্ট</h2>
                 <ul class="gos-footer__list">
                     <li><a href="<?php echo e(route('courses.index')); ?>" data-i18n="allCourses">সকল কোর্স</a></li>
                     <li><a href="<?php echo e(route('courses.free')); ?>" data-i18n="freeCourses">ফ্রি কোর্স</a></li>
@@ -68,7 +69,7 @@
 
             
             <div class="gos-footer__contact">
-                <h2 class="gos-footer__title" data-i18n="footerContact">আমাদের যোগাযোগ মাধ্যম</h2>
+                <h2 class="gos-footer__title" data-i18n="footerContact" data-i18n-en="Contact">যোগাযোগ</h2>
                 <?php if($site['phone']): ?>
                     <a class="gos-footer__contact-link" href="tel:<?php echo e($tel); ?>">
                         <i class="fa-solid fa-phone" aria-hidden="true"></i>
@@ -86,6 +87,18 @@
                             <span class="gos-footer__contact-value"><?php echo e($site['email']); ?></span>
                         </span>
                     </a>
+                <?php endif; ?>
+                
+                <?php if($site['social_icons']): ?>
+                    <div class="gos-footer__social">
+                        <?php $__currentLoopData = $site['social_icons']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $net => $link): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <?php if($link): ?>
+                                <a href="<?php echo e($link); ?>" class="gos-footer__social--<?php echo e($net); ?>" target="_blank" rel="noopener" aria-label="<?php echo e($net === 'twitter' ? 'X (Twitter)' : ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net] ?? 'fa-' . $net); ?>" aria-hidden="true"></i></a>
+                            <?php else: ?>
+                                <span class="gos-footer__social--<?php echo e($net); ?>" title="<?php echo e($net === 'twitter' ? 'X (Twitter)' : ucfirst($net)); ?>"><i class="fa-brands <?php echo e($socialIcons[$net] ?? 'fa-' . $net); ?>" aria-hidden="true"></i></span>
+                            <?php endif; ?>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>

@@ -2,7 +2,7 @@
     $site = \App\Support\Storefront::site();
     $tel  = \App\Support\Storefront::tel();
     $student = auth()->check() && !auth()->user()->admin;
-    $socialIcons = ['facebook' => 'fa-facebook-f', 'youtube' => 'fa-youtube', 'linkedin' => 'fa-linkedin-in', 'instagram' => 'fa-instagram'];
+    $socialIcons = ['facebook' => 'fa-facebook-f', 'youtube' => 'fa-youtube', 'linkedin' => 'fa-linkedin-in', 'instagram' => 'fa-instagram', 'twitter' => 'fa-x-twitter'];
 
     // Header menu from Admin → Menus Setting ("Header Menus" location), with a sensible fallback
     $menu = \App\Support\Storefront::menu('Header Menus');
@@ -33,10 +33,14 @@
                 <span></span>
             @endif
             <div class="site-topbar__actions">
-                @if($site['social'])
+                @if($site['social_icons'])
                     <div class="site-topbar__social">
-                        @foreach($site['social'] as $net => $link)
-                            <a href="{{ $link }}" class="site-topbar__social--{{ $net }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($net) }}"><i class="fa-brands {{ $socialIcons[$net] }}" aria-hidden="true"></i></a>
+                        @foreach($site['social_icons'] as $net => $link)
+                            @if($link)
+                                <a href="{{ $link }}" class="site-topbar__social--{{ $net }}" target="_blank" rel="noopener" aria-label="{{ $net === 'twitter' ? 'X (Twitter)' : ucfirst($net) }}"><i class="fa-brands {{ $socialIcons[$net] }}" aria-hidden="true"></i></a>
+                            @else
+                                <span class="site-topbar__social--{{ $net }}" title="{{ $net === 'twitter' ? 'X (Twitter)' : ucfirst($net) }}"><i class="fa-brands {{ $socialIcons[$net] }}" aria-hidden="true"></i></span>
+                            @endif
                         @endforeach
                     </div>
                 @endif
@@ -97,6 +101,10 @@
                         </button>
                     </form>
                     <div class="main-navigation__buttons d-flex align-items-center">
+                        <a class="cart-link wish-link" href="{{ route('wishlist') }}" aria-label="উইশলিস্ট" title="উইশলিস্ট">
+                            <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                            <span class="cart-count" data-wish-count hidden>0</span>
+                        </a>
                         <a class="cart-link" href="{{ route('cart') }}" aria-label="কার্ট" data-i18n-label="cart">
                             <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
                             <span class="cart-count" data-cart-count hidden>0</span>

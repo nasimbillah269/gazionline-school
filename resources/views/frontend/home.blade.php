@@ -16,7 +16,12 @@
             <div class="col-lg-7">
                 <div class="hero-section__text">
                     <h1 class="hero-section__title" data-i18n="heroTitle" data-i18n-en="{{ $hero['title_en'] }}">{{ $hero['title'] }}</h1>
-                    <p class="hero-section__body" data-i18n="heroText" data-i18n-en="{{ $hero['text_en'] }}">{{ $hero['text'] }}</p>
+                    {{-- Each line of the text is a paragraph; line N of the English text is its English --}}
+                    @php($heroParagraphs = preg_split('/\R+/u', trim($hero['text'])))
+                    @php($heroParagraphsEn = preg_split('/\R+/u', trim($hero['text_en'])))
+                    @foreach($heroParagraphs as $i => $paragraph)
+                        <p class="hero-section__body {{ $loop->last ? '' : 'hero-section__body--more' }}" data-i18n="heroText" data-i18n-en="{{ $heroParagraphsEn[$i] ?? $paragraph }}">{{ $paragraph }}</p>
+                    @endforeach
                     @if($hero['show_button'])
                         <a class="hero-section__button" href="{{ $hero['button_link'] ?: ($classes->isNotEmpty() ? '#class-' . $classes->first()->slug : route('courses.index')) }}">
                             <span data-i18n="heroButton" data-i18n-en="{{ $hero['button_en'] }}">{{ $hero['button'] }}</span>
@@ -43,13 +48,16 @@
 
             <div class="student-message__letter">
                 <h2 class="student-message__greeting" data-i18n="messageGreeting">প্রিয় শিক্ষার্থী,</h2>
-                <p class="student-message__text student-message__text--lead"><span data-i18n="messageIntro">শিক্ষাজীবনের প্রতিটি ধাপে ভালো ফলাফল অর্জন এবং প্রতিযোগিতামূলক পরীক্ষায় সফল হওয়ার জন্য প্রয়োজন সঠিক দিকনির্দেশনা, মানসম্মত শিক্ষা ও কার্যকর প্রস্তুতি। তুমি কি ষষ্ঠ থেকে দশম শ্রেণি, SSC, HSC কিংবা Degree (Pass/Honours)-এর শিক্ষার্থী? অথবা তোমার লক্ষ্য কি ক্যাডেট কলেজে ভর্তি, দেশের সেরা শিক্ষাপ্রতিষ্ঠানে ভর্তি কিংবা একটি সম্মানজনক চাকরি অর্জন? তোমার লক্ষ্য যেটিই হোক, প্রস্তুতির সঠিক সঙ্গী হতে পারে Gazi Online School.</span> <span data-i18n="messageMission">আমাদের লক্ষ্য শুধু পাঠদান নয়; বরং শিক্ষার্থীদের মেধা, দক্ষতা ও আত্মবিশ্বাস বৃদ্ধি করে কাঙ্ক্ষিত সাফল্য অর্জনে সহযোগিতা করা।</span> <span data-i18n="messageReminder">মনে রাখবে, সঠিক প্রস্তুতি ও পরিশ্রমই সাফল্যের অন্যতম চাবিকাঠি।</span></p>
+                <p class="student-message__text student-message__text--lead" data-i18n="messageIntro" data-i18n-en="From Class Six to Ten, SSC, HSC and Degree (Pass/Honours) to cadet college and university admission, medical admission, BCS, NTRCA, primary teacher recruitment and bank recruitment exams, Gazi Online School is a dependable study partner for every kind of competitive exam preparation.">ষষ্ঠ থেকে দশম শ্রেণি, SSC, HSC ও Degree (Pass/Honours) থেকে শুরু করে ক্যাডেট কলেজ ও বিশ্ববিদ্যালয় ভর্তি, মেডিকেল ভর্তি, BCS, NTRCA, প্রাথমিক শিক্ষক নিয়োগ এবং ব্যাংক নিয়োগ পরীক্ষাসহ বিভিন্ন প্রতিযোগিতামূলক পরীক্ষার প্রস্তুতির নির্ভরযোগ্য শিক্ষাসঙ্গী Gazi Online School।</p>
+                <p class="student-message__text" data-i18n="messageMission" data-i18n-en="Build your own knowledge, skills and confidence through the right guidance, quality teaching and well-planned preparation. We are with you on the journey to your goal.">সঠিক দিকনির্দেশনা, মানসম্মত পাঠদান ও পরিকল্পিত প্রস্তুতির মাধ্যমে গড়ে তুলুন নিজের জ্ঞান, দক্ষতা ও আত্মবিশ্বাস। আপনার লক্ষ্যপূরণের যাত্রায় আমরা আছি আপনার পাশে।</p>
 
                 <div class="student-message__signature">
                     <img class="student-message__avatar" src="{{ asset('frontend/gos/images/message-avatar.webp') }}" alt="গাজী শরীফ" width="64" height="64" loading="lazy">
                     <span>
                         <span class="student-message__wishes" data-i18n="messageWishes">শুভ কামনায়-</span>
                         <span class="student-message__name" data-i18n="messageName">গাজী শরীফ</span>
+                        <span class="student-message__role">Founder &amp; Director</span>
+                        <span class="student-message__role">Gazi Online School</span>
                     </span>
                 </div>
             </div>

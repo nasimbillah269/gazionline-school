@@ -130,7 +130,7 @@
                         @else
                             <div><span>1</span><p><strong>We verify your payment</strong>Our team matches your {{ $order->methodName() }} transaction with this order.</p></div>
                         @endif
-                        <div><span>2</span><p><strong>We contact you</strong>You'll get a call or message on {{ $order->mobile }} and an email at {{ $order->email }}.</p></div>
+                        <div><span>2</span><p><strong>We contact you</strong>You'll get a call or message on {{ $order->mobile }}@if($order->email) and an email at {{ $order->email }}@endif.</p></div>
                         <div><span>3</span><p><strong>Start learning</strong>You'll receive course access and join the private support group.</p></div>
                     </div>
                     @if(!$order->transaction_id && !$cod)
@@ -165,7 +165,7 @@
                     <dl class="summary-lines mt-3 mb-0">
                         <div><dt>Name</dt><dd>{{ $order->name }}</dd></div>
                         <div><dt>Mobile</dt><dd>{{ $order->mobile }}</dd></div>
-                        <div><dt>Email</dt><dd class="text-break">{{ $order->email }}</dd></div>
+                        @if($order->email)<div><dt>Email</dt><dd class="text-break">{{ $order->email }}</dd></div>@endif
                     </dl>
 
                     <div class="d-grid gap-2 mt-4">

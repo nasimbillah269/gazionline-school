@@ -37,6 +37,12 @@
     .book-facts { margin-bottom: 16px; }
     .book-accordion__text { color: var(--gos-text, #33414e); }
     .course-buy__cover img { object-fit: contain; }
+    /* Delivery promises in the buy card: icon on the left, bold title, muted text */
+    .book-promise { display: grid; gap: 16px; margin: 20px 0 0; padding: 0; list-style: none; }
+    .book-promise li { display: flex; align-items: flex-start; gap: 14px; }
+    .book-promise i { flex-shrink: 0; width: 24px; margin-top: 3px; color: var(--gos-navy, #00365f); font-size: 20px; text-align: center; }
+    .book-promise__title { display: block; color: var(--gos-text, #1d2939); font-size: 16px; font-weight: 600; line-height: 1.5; }
+    .book-promise__text { display: block; margin-top: 2px; color: var(--gos-text-muted, #5d6b78); font-size: 14px; line-height: 1.6; }
 
     /* Collapsible cards: separate rounded boxes, blue chevron on the left (as in the design) */
     .book-accordion { display: grid; gap: 16px; --bs-accordion-btn-focus-box-shadow: none; --bs-accordion-active-bg: #fff; --bs-accordion-active-color: var(--gos-navy, #00365f); }
@@ -97,18 +103,31 @@
                         @endif
                     </p>
                     <button class="gos-button course-buy__main" type="button" data-buy-now='@json($cartData)'>
-                        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>এখনই অর্ডার করুন</span>
+                        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span data-i18n="buyBook" data-i18n-en="Buy this book">বইটি কিনুন</span>
                     </button>
-                    <button class="gos-button gos-button--outline course-buy__main" type="button" data-add-to-cart='@json($cartData)' data-cart-bn>
+                    <button class="gos-button gos-button--outline course-buy__main" type="button" data-add-to-cart='@json($cartData)' data-cart-bn data-cart-keep-label>
                         <i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>কার্টে যোগ করুন</span>
                     </button>
+                    <button class="gos-button gos-button--outline course-buy__main course-buy__wish" type="button" data-wish="{{ \App\Models\Book::CART_PREFIX . $book->id }}" data-wish-title="{{ $book->title }}" aria-pressed="false">
+                        <i class="fa-regular fa-heart" aria-hidden="true"></i><span>উইশলিস্টে যোগ করুন</span>
+                    </button>
 
-                    <h2 class="course-buy__title">অর্ডার করার নিয়ম</h2>
-                    <ul class="course-buy__list">
-                        <li><i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>বই কার্টে যোগ করে চেকআউট করুন</span></li>
-                        <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>চেকআউটে ডেলিভারির ঠিকানা দিন</span></li>
-                        <li><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>বিকাশ, নগদ বা ব্যাংকে পেমেন্ট করুন</span></li>
-                        <li><i class="fa-solid fa-truck" aria-hidden="true"></i><span>পেমেন্ট যাচাইয়ের পর বই পাঠানো হবে</span></li>
+                    {{-- Delivery promises: cash on delivery and checking the book on delivery --}}
+                    <ul class="book-promise">
+                        <li>
+                            <i class="fa-solid fa-truck" aria-hidden="true"></i>
+                            <span>
+                                <strong class="book-promise__title">সারাদেশে ক্যাশ অন ডেলিভারি!!</strong>
+                                <span class="book-promise__text">১ টাকাও অগ্রিম ছাড়া অর্ডার করুন!!</span>
+                            </span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-check" aria-hidden="true"></i>
+                            <span>
+                                <strong class="book-promise__title">চেক করে নেয়ার সুবিধা!</strong>
+                                <span class="book-promise__text">ডেলিভারি ম্যানের সামনে চেক করে নেয়ার সুবিধা! প্রোডাক্ট যেমন দেখেছেন সেইম না পেলে রিটার্ন করে দিতে পারবেন।</span>
+                            </span>
+                        </li>
                     </ul>
                 </div>
                 @if($site['phone'])
@@ -201,7 +220,7 @@
     <section class="class-section" aria-labelledby="related-title">
         <div class="container">
             <header class="class-section__header">
-                <h2 class="class-section__title" id="related-title">আরও বই</h2>
+                <h2 class="class-section__title" id="related-title">Buy this book too <span class="class-section__title-note">Comes on the same delivery charge</span></h2>
                 <div class="class-section__controls">
                     <a class="class-section__see-all" href="{{ route('store') }}">সব দেখুন</a>
                     <button class="class-section__arrow class-section__arrow--previous" type="button" aria-label="আগের বই">

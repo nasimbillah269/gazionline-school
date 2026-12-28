@@ -4,6 +4,7 @@
     $footerLogo = general()->footer_logo ? assetPath(general()->footer_logo) : general()->logo();
     $footerMenu = \App\Support\Storefront::menu('Header Menus');
     $footerClasses = \App\Support\Storefront::categories()->where('courses_count', '>', 0)->take(6);
+    $socialIcons = ['facebook' => 'fa-facebook-f', 'youtube' => 'fa-youtube', 'linkedin' => 'fa-linkedin-in', 'instagram' => 'fa-instagram', 'twitter' => 'fa-x-twitter'];
     $year = date('Y');
     // Google Play link of the mobile app; while empty the badge is shown without a link
     $playStoreUrl = '';
@@ -56,7 +57,7 @@
 
             {{-- Courses --}}
             <div class="gos-footer__links">
-                <h2 class="gos-footer__title" data-i18n="footerCourses">কোর্স</h2>
+                <h2 class="gos-footer__title" data-i18n="footerCourses" data-i18n-en="Courses &amp; Account">কোর্স ও অ্যাকাউন্ট</h2>
                 <ul class="gos-footer__list">
                     <li><a href="{{ route('courses.index') }}" data-i18n="allCourses">সকল কোর্স</a></li>
                     <li><a href="{{ route('courses.free') }}" data-i18n="freeCourses">ফ্রি কোর্স</a></li>
@@ -68,7 +69,7 @@
 
             {{-- Contact --}}
             <div class="gos-footer__contact">
-                <h2 class="gos-footer__title" data-i18n="footerContact">আমাদের যোগাযোগ মাধ্যম</h2>
+                <h2 class="gos-footer__title" data-i18n="footerContact" data-i18n-en="Contact">যোগাযোগ</h2>
                 @if($site['phone'])
                     <a class="gos-footer__contact-link" href="tel:{{ $tel }}">
                         <i class="fa-solid fa-phone" aria-hidden="true"></i>
@@ -86,6 +87,18 @@
                             <span class="gos-footer__contact-value">{{ $site['email'] }}</span>
                         </span>
                     </a>
+                @endif
+                {{-- Same social links as the header topbar --}}
+                @if($site['social_icons'])
+                    <div class="gos-footer__social">
+                        @foreach($site['social_icons'] as $net => $link)
+                            @if($link)
+                                <a href="{{ $link }}" class="gos-footer__social--{{ $net }}" target="_blank" rel="noopener" aria-label="{{ $net === 'twitter' ? 'X (Twitter)' : ucfirst($net) }}"><i class="fa-brands {{ $socialIcons[$net] ?? 'fa-' . $net }}" aria-hidden="true"></i></a>
+                            @else
+                                <span class="gos-footer__social--{{ $net }}" title="{{ $net === 'twitter' ? 'X (Twitter)' : ucfirst($net) }}"><i class="fa-brands {{ $socialIcons[$net] ?? 'fa-' . $net }}" aria-hidden="true"></i></span>
+                            @endif
+                        @endforeach
+                    </div>
                 @endif
             </div>
         </div>

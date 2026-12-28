@@ -31,9 +31,21 @@ class Storefront
                 'social'  => array_filter([
                     'facebook'  => trim((string) $g->facebook_link),
                     'youtube'   => trim((string) $g->youtube_link),
-                    'linkedin'  => trim((string) $g->linkedin_link),
                     'instagram' => trim((string) $g->instagram_link),
+                    'twitter'   => trim((string) $g->twitter_link),
+                    'linkedin'  => trim((string) $g->linkedin_link),
                 ], fn ($link) => $link !== '' && $link !== '#'),
+                // Header/footer icons: these four always show (a plain icon when the link is empty)
+                'social_icons' => array_merge(
+                    ['facebook' => '', 'youtube' => '', 'instagram' => '', 'twitter' => ''],
+                    array_filter([
+                        'facebook'  => trim((string) $g->facebook_link),
+                        'youtube'   => trim((string) $g->youtube_link),
+                        'instagram' => trim((string) $g->instagram_link),
+                        'twitter'   => trim((string) $g->twitter_link),
+                        'linkedin'  => trim((string) $g->linkedin_link),
+                    ], fn ($link) => $link !== '' && $link !== '#')
+                ),
             ];
         })();
     }
@@ -42,10 +54,11 @@ class Storefront
     public const HERO_DEFAULTS = [
         'title'       => 'Welcome to Gazi Online School',
         'title_en'    => '',
-        'text'        => "VI, VII, VIII, IX, X, SSC, HSC, Degree (Pass/Hons), ক্যাডেট কলেজ ভর্তি, দেশসেরা শিক্ষা প্রতিষ্ঠানে ভর্তি, মেডিকেল ভর্তি, BCS, শিক্ষক নিবন্ধন (NTRCA), প্রাথমিক শিক্ষক নিয়োগ এবং ব্যাংক নিয়োগ পরীক্ষাসহ সকল প্রকার প্রতিযোগিতামূলক পরীক্ষায় ভালো ফলাফল অর্জন করে সাফল্যের পথে এক ধাপ এগিয়ে যেতে আজই যুক্ত হোন Gazi Online School-\u{2060}এর সঙ্গে।",
-        'text_en'     => "VI, VII, VIII, IX, X, SSC, HSC, Degree (Pass/Hons), Cadet College admission, admission to the country's top institutions, medical admission, BCS, Teacher Registration (NTRCA), primary teacher recruitment and bank recruitment: to do well in every competitive exam and move one step closer to success, join Gazi Online School today.",
-        'button'      => 'আমাদের কোর্সগুলো ঘুরে দেখুন',
-        'button_en'   => 'Explore our courses',
+        // One paragraph per line
+        'text'        => "শিক্ষাজীবনের প্রতিটি ধাপে এগিয়ে যেতে প্রয়োজন সঠিক দিকনির্দেশনা, মানসম্মত শিক্ষা এবং পরিকল্পিত প্রস্তুতি। তুমি ষষ্ঠ থেকে দশম শ্রেণি, SSC, HSC কিংবা ডিগ্রি (পাস/অনার্স)-এর শিক্ষার্থী হও, অথবা ক্যাডেট কলেজে ভর্তি, বিশ্ববিদ্যালয়ে উচ্চশিক্ষা কিংবা চাকরির প্রতিযোগিতামূলক পরীক্ষার প্রস্তুতি নাও—তোমার লক্ষ্য অর্জনের পথে পাশে থাকতে চায় Gazi Online School।\nআমাদের লক্ষ্য শুধু পাঠদান নয়; বরং তোমার জ্ঞান, দক্ষতা ও আত্মবিশ্বাস গড়ে তোলা, যাতে তুমি নিজের যোগ্যতায় কাঙ্ক্ষিত সাফল্যের দিকে এগিয়ে যেতে পারো।\nমনে রেখো, সাফল্য আসে সঠিক পরিকল্পনা, নিয়মিত অনুশীলন ও অধ্যবসায়ের সমন্বয়ে।",
+        'text_en'     => "Moving ahead at every stage of student life takes the right guidance, quality education and well-planned preparation. Whether you are a student of Class Six to Ten, SSC, HSC or Degree (Pass/Honours), or preparing for cadet college admission, university studies or competitive job exams, Gazi Online School wants to stand by you on the way to your goal.\nOur aim is not just to teach, but to build your knowledge, skills and confidence, so that you can move towards the success you want on your own merit.\nRemember, success comes from the right plan, regular practice and perseverance working together.",
+        'button'      => 'আমাদের কোর্সসমূহ দেখুন',
+        'button_en'   => 'See our courses',
         'button_link' => '',
         'show_button' => true,
         'image'       => 'frontend/gos/images/hero-photo-group.webp',

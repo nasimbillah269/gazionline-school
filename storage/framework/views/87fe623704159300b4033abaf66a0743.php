@@ -20,19 +20,4 @@
         </span>
     </span>
 </a>
-
-<?php if (! $__env->hasRenderedOnce('248c5607-341c-44c2-a735-d75de90b41fe')): $__env->markAsRenderedOnce('248c5607-341c-44c2-a735-d75de90b41fe'); ?>
-    <?php $__env->startPush('css'); ?>
-    <style>
-        /* Book card = subject card + price; square cover plus name and price below */
-        .subject-card.book-card { height: 100%; aspect-ratio: auto; color: inherit; text-decoration: none; background: #fff; }
-        .book-card .subject-card__cover { aspect-ratio: 1 / 1; flex: none; }
-        .book-card .subject-card__name { display: block; -webkit-line-clamp: unset; }
-        .book-card__price { display: block; margin-top: 4px; }
-        .book-card__price strong { color: var(--gos-orange, #d04412); font-weight: 600; }
-        .book-card__price del { margin-left: 6px; color: var(--gos-text-muted, #5d6b78); font-size: .88em; }
-        .book-card__off { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 2px 10px; border-radius: 20px; background: var(--gos-orange, #d04412); color: #fff; font-size: .8rem; }
-    </style>
-    <?php $__env->stopPush(); ?>
-<?php endif; ?>
 <?php /**PATH D:\xampp\htdocs\gazionline-school\resources\views/frontend/partials/book-card.blade.php ENDPATH**/ ?>
