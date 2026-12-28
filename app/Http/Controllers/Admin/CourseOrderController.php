@@ -154,8 +154,15 @@ class CourseOrderController extends Controller
 
     public function destroy(CourseOrder $order)
     {
-        $order->delete();
-        return redirect()->route('admin.course-orders.index')->with('success', 'Order deleted');
+        $invoice = $order->invoice;
+        $order->delete(); // its items go with it (cascade)
+
+        $previous = url()->previous();
+        $toList = str_starts_with($previous, route('admin.course-orders.index'))
+            && !str_starts_with($previous, route('admin.course-orders.show', $order));
+
+        return ($toList ? redirect()->to($previous) : redirect()->route('admin.course-orders.index'))
+            ->with('success', 'Order #' . $invoice . ' deleted');
     }
 
     /** Students = unique customers taken from orders (no student accounts). */

@@ -69,6 +69,7 @@
                                     <form method="post" action="{{ route('admin.course-orders.quick', $o) }}">@csrf<input type="hidden" name="action" value="confirm"><button class="adm-btn adm-btn--sm adm-btn--success" title="Payment verified, confirm order" data-confirm="Confirm order #{{ $o->invoice }}? This marks the payment ({{ $o->transaction_id }}) as verified."><i class="fa-solid fa-check"></i> Confirm</button></form>
                                 @endif
                                 <a href="{{ route('admin.course-orders.show', $o) }}" class="adm-btn adm-btn--sm adm-btn--icon" title="Open"><i class="fa-solid fa-arrow-right"></i></a>
+                                <form method="post" action="{{ route('admin.course-orders.destroy', $o) }}">@csrf<button class="adm-btn adm-btn--sm adm-btn--icon adm-btn--danger" title="Delete order" data-confirm="Delete order #{{ $o->invoice }} permanently?{{ $o->status === 'confirmed' ? ' The student will lose access to the courses in it.' : '' }} This cannot be undone."><i class="fa-regular fa-trash-can"></i></button></form>
                             </td>
                         </tr>
                     @endforeach

@@ -175,7 +175,7 @@
                     @if($order->verified_at)<li><b>Payment verified</b><small>{{ $order->verified_at->format('d M Y, h:i A') }} by {{ $order->verifier->name ?? 'admin' }}</small></li>@endif
                     @if($order->updated_at->gt($order->created_at))<li><b>Last updated</b><small>{{ $order->updated_at->format('d M Y, h:i A') }}</small></li>@endif
                 </ul>
-                <form method="post" action="{{ route('admin.course-orders.destroy', $order) }}" class="mt-2">@csrf<button class="adm-btn adm-btn--sm adm-btn--danger" data-confirm="Delete this order permanently?"><i class="fa-regular fa-trash-can"></i> Delete order</button></form>
+                <form method="post" action="{{ route('admin.course-orders.destroy', $order) }}" class="mt-2">@csrf<button class="adm-btn adm-btn--sm adm-btn--danger" data-confirm="Delete order #{{ $order->invoice }} permanently?{{ $order->status === 'confirmed' ? ' The student will lose access to the courses in it.' : '' }} This cannot be undone."><i class="fa-regular fa-trash-can"></i> Delete order</button></form>
             </div>
         </div>
     </div>
