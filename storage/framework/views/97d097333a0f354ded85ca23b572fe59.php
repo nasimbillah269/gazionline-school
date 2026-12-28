@@ -1,5 +1,3 @@
-
-
 <?php $site = \App\Support\Storefront::site(); ?>
 
 <?php $__env->startSection('title', $site['name'] . ' | Online Educational Platform'); ?>
@@ -48,13 +46,13 @@
 
             <div class="student-message__letter">
                 <h2 class="student-message__greeting" data-i18n="messageGreeting">প্রিয় শিক্ষার্থী,</h2>
-                <p class="student-message__text student-message__text--lead" data-i18n="messageIntro" data-i18n-en="From Class Six to Ten, SSC, HSC and Degree (Pass/Honours) to cadet college and university admission, medical admission, BCS, NTRCA, primary teacher recruitment and bank recruitment exams, Gazi Online School is a dependable study partner for every kind of competitive exam preparation.">ষষ্ঠ থেকে দশম শ্রেণি, SSC, HSC ও Degree (Pass/Honours) থেকে শুরু করে ক্যাডেট কলেজ ও বিশ্ববিদ্যালয় ভর্তি, মেডিকেল ভর্তি, BCS, NTRCA, প্রাথমিক শিক্ষক নিয়োগ এবং ব্যাংক নিয়োগ পরীক্ষাসহ বিভিন্ন প্রতিযোগিতামূলক পরীক্ষার প্রস্তুতির নির্ভরযোগ্য শিক্ষাসঙ্গী Gazi Online School।</p>
-                <p class="student-message__text" data-i18n="messageMission" data-i18n-en="Build your own knowledge, skills and confidence through the right guidance, quality teaching and well-planned preparation. We are with you on the journey to your goal.">সঠিক দিকনির্দেশনা, মানসম্মত পাঠদান ও পরিকল্পিত প্রস্তুতির মাধ্যমে গড়ে তুলুন নিজের জ্ঞান, দক্ষতা ও আত্মবিশ্বাস। আপনার লক্ষ্যপূরণের যাত্রায় আমরা আছি আপনার পাশে।</p>
+                <p class="student-message__text student-message__text--lead" data-i18n="messageIntro" data-i18n-en="However big your goal, you can move towards it with the right guidance, regular practice and perseverance. At every step of learning, our aim is to build your confidence along with your knowledge and skills.">তোমার লক্ষ্য যত বড়ই হোক, সঠিক দিকনির্দেশনা, নিয়মিত অনুশীলন ও অধ্যবসায়ের মাধ্যমে সেই লক্ষ্যের পথে এগিয়ে যাওয়া সম্ভব। শিক্ষার প্রতিটি ধাপে জ্ঞান ও দক্ষতা অর্জনের পাশাপাশি আত্মবিশ্বাস গড়ে তোলাই আমাদের উদ্দেশ্য।</p>
+                <p class="student-message__text" data-i18n="messageMission" data-i18n-en="At Gazi Online School we try to make your learning easier, better planned and more rewarding. Believe in yourself, keep learning regularly and keep moving towards your goal. We are with you on the journey to a bright future.">Gazi Online School-এ আমরা চেষ্টা করি তোমার শেখার পথকে আরও সহজ, পরিকল্পিত ও ফলপ্রসূ করতে। নিজের সামর্থ্যের ওপর বিশ্বাস রাখো, নিয়মিত শেখো এবং লক্ষ্যপূরণে এগিয়ে চলো। তোমার সুন্দর ভবিষ্যৎ গড়ার যাত্রায় আমরা আছি তোমার পাশে।</p>
 
                 <div class="student-message__signature">
                     <img class="student-message__avatar" src="<?php echo e(asset('frontend/gos/images/message-avatar.webp')); ?>" alt="গাজী শরীফ" width="64" height="64" loading="lazy">
                     <span>
-                        <span class="student-message__wishes" data-i18n="messageWishes">শুভ কামনায়-</span>
+                        <span class="student-message__wishes" data-i18n="messageWishes">শুভকামনায়—</span>
                         <span class="student-message__name" data-i18n="messageName">গাজী শরীফ</span>
                         <span class="student-message__role">Founder &amp; Director</span>
                         <span class="student-message__role">Gazi Online School</span>

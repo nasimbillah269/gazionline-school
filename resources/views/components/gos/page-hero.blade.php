@@ -5,7 +5,8 @@
 
     <x-gos.page-hero :crumbs="[['label' => 'কার্ট', 'en' => 'Cart']]" title="কার্ট" title-en="Cart" />
     Each crumb: label, en (English, optional), url (optional; the last crumb is the current page).
-    photo-src: another photo instead of the default group photo of students.
+    photo-src: another photo instead of the default group photo of students
+    (give photo-width / photo-height when its size differs from 1200x758).
 --}}
 @props([
     'crumbs'  => [],
@@ -17,6 +18,9 @@
     'badgeEn' => null,
     'photo'   => true,
     'photoSrc' => 'frontend/gos/images/hero-photo-group-page.webp',
+    // Size of photo-src (for layout before it loads)
+    'photoWidth'  => 1200,
+    'photoHeight' => 758,
 ])
 
 <section {{ $attributes->merge(['class' => 'page-hero-gos']) }}>
@@ -50,7 +54,7 @@
             @if($photo)
                 <div class="col-lg-4 align-self-end d-none d-lg-block">
                     <figure class="page-hero-gos__photo page-hero-gos__photo--group">
-                        <img src="{{ asset($photoSrc) }}" width="1200" height="758" alt="" loading="eager">
+                        <img src="{{ asset($photoSrc) }}" width="{{ $photoWidth }}" height="{{ $photoHeight }}" alt="" loading="eager">
                     </figure>
                 </div>
             @endif

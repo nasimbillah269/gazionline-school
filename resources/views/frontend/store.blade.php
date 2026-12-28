@@ -11,6 +11,7 @@
     .store-jump a { padding: 8px 18px; border: 1px solid var(--gos-border, #dde3e8); border-radius: 30px; color: var(--gos-navy, #00365f); font-weight: 500; text-decoration: none; transition: border-color .2s ease, background-color .2s ease; }
     .store-jump a:hover { border-color: var(--gos-navy, #00365f); background: var(--gos-sky, #e6eff6); }
     .store-group { scroll-margin-top: 90px; }
+    .store-books-anchor { scroll-margin-top: 90px; }
     /* Category headings on this page: plain black text, no coloured bar */
     .store-group .class-section__title { padding: 0; color: #000; background: none; border-radius: 0; font-weight: 600; }
 </style>
@@ -18,8 +19,16 @@
 
 @section('content')
 <x-gos.page-hero :crumbs="[['label' => 'বুক স্টোর', 'en' => 'Book Store']]" title="বুক স্টোর" title-en="Book Store"
-    text="পছন্দের বই বেছে নিন, বিস্তারিত দেখে কার্টে যোগ করে অর্ডার করুন।"
-    text-en="Pick a book, see the details, add it to your cart and order." />
+    photo-src="frontend/gos/images/hero-photo-store.webp" photo-width="1200" photo-height="606"
+    text="আপনার পছন্দের বই খুঁজে নিন, বিস্তারিত দেখে সহজেই অর্ডার করুন। আপনার শেখার যাত্রায় প্রয়োজনীয় বই এখন হাতের নাগালে।"
+    text-en="Find the books you like, see the details and order with ease. The books you need for your learning journey are now within reach.">
+    @if($groups->isNotEmpty())
+        <a class="hero-section__button store-hero__button" href="#store-books">
+            <span data-i18n="storeSeeBooks" data-i18n-en="See the books">বইগুলো দেখুন</span>
+            <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+        </a>
+    @endif
+</x-gos.page-hero>
 
 @if($groups->isEmpty())
     <section class="class-section">
@@ -28,6 +37,7 @@
         </div>
     </section>
 @else
+    <div id="store-books" class="store-books-anchor"></div>
     @if($groups->count() > 1)
         <div class="container">
             <nav class="store-jump" aria-label="ক্যাটাগরি">
