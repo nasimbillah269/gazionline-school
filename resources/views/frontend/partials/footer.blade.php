@@ -1,6 +1,8 @@
 @php
     $site = \App\Support\Storefront::site();
     $tel  = \App\Support\Storefront::tel();
+    // Ad banner above the footer; null when it is off or has no image
+    $footerAd = \App\Support\Storefront::footerAd();
     $footerLogo = general()->footer_logo ? assetPath(general()->footer_logo) : general()->logo();
     $footerMenu = \App\Support\Storefront::menu('Header Menus');
     $footerClasses = \App\Support\Storefront::categories()->where('courses_count', '>', 0)->take(6);
@@ -10,6 +12,30 @@
     $playStoreUrl = '';
     $banglaYear = strtr($year, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
 @endphp
+@if($footerAd)
+    {{-- Ad (Admin → Website → Footer Ad): a banner image, or ad code such as Google AdSense --}}
+    <section class="footer-ad {{ $footerAd['type'] === 'code' ? 'footer-ad--code' : '' }}" aria-label="বিজ্ঞাপন">
+        <div class="container">
+            @if($footerAd['type'] === 'code')
+                {{-- Light frame so the space reads as an ad, even before (or without) an ad loading --}}
+                <div class="footer-ad__box">
+                    <span class="footer-ad__label">বিজ্ঞাপন</span>
+                    <div class="footer-ad__slot">
+                        <span class="footer-ad__placeholder" aria-hidden="true"><i class="fa-solid fa-rectangle-ad"></i> বিজ্ঞাপনের জায়গা</span>
+                        {!! $footerAd['code'] !!}
+                    </div>
+                </div>
+            @else
+            @if($footerAd['link'])<a class="footer-ad__link" href="{{ $footerAd['link'] }}" @if($footerAd['new_tab']) target="_blank" rel="noopener sponsored" @endif>@endif
+                <picture>
+                    @if($footerAd['image_mobile'])<source media="(max-width: 767.98px)" srcset="{{ asset($footerAd['image_mobile']) }}">@endif
+                    <img class="footer-ad__image" src="{{ asset($footerAd['image']) }}" alt="{{ $footerAd['alt'] ?: 'বিজ্ঞাপন' }}" loading="lazy" decoding="async">
+                </picture>
+            @if($footerAd['link'])</a>@endif
+            @endif
+        </div>
+    </section>
+@endif
 <footer class="gos-footer" id="contact">
     <div class="container">
         <div class="gos-footer__main">

@@ -134,6 +134,8 @@ Route::get('/payment-settings', [CourseOrderController::class, 'paymentSettings'
 Route::post('/payment-settings', [CourseOrderController::class, 'paymentSettingsSave'])->name('payment-settings.save');
 Route::get('/home-hero', [HomeSettingController::class, 'hero'])->name('home-hero');
 Route::post('/home-hero', [HomeSettingController::class, 'heroSave'])->name('home-hero.save');
+Route::get('/footer-ad', [HomeSettingController::class, 'footerAd'])->name('footer-ad');
+Route::post('/footer-ad', [HomeSettingController::class, 'footerAdSave'])->name('footer-ad.save');
 Route::any('/my-profile',[AdminController::class,'myProfile'])->name('myProfile');
 
 // Medias Library Route

@@ -2579,6 +2579,81 @@ a.gos-footer__app:hover {
   align-items: flex-end;
 }
 
+/* Ad banner above the footer (Admin → Website → Footer Ad) */
+.footer-ad {
+  padding: 8px 0 40px;
+}
+
+.footer-ad__link {
+  display: block;
+  transition: opacity 0.2s ease;
+}
+
+.footer-ad__link:hover {
+  opacity: 0.92;
+}
+
+/* Ad code (AdSense): a soft frame with a small label; the placeholder shows until an ad covers it */
+.footer-ad__box {
+  padding: 8px 12px 12px;
+  background-color: #f4f6f9;
+  border: 1px dashed #c9d2dc;
+  border-radius: var(--gos-radius);
+}
+
+.footer-ad__label {
+  display: block;
+  margin-bottom: 6px;
+  color: #8a96a3;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.footer-ad__slot {
+  position: relative;
+  min-height: 110px;
+}
+
+.footer-ad__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #aab4bf;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.footer-ad__placeholder i {
+  font-size: 22px;
+}
+
+/* The ad sits above the placeholder and hides it once it loads */
+.footer-ad__slot > ins {
+  position: relative;
+  z-index: 1;
+}
+
+.footer-ad__slot > ins[data-ad-status="filled"] {
+  background-color: #f4f6f9;
+}
+
+.footer-ad__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--gos-radius);
+}
+
+@media (max-width: 767.98px) {
+  .footer-ad {
+    padding-bottom: 28px;
+  }
+}
+
 /* Footer social links: same brand look as the header topbar icons */
 .gos-footer__social {
   display: flex;

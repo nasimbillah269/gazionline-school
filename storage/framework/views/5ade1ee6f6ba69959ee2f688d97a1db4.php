@@ -1,6 +1,8 @@
 <?php
     $site = \App\Support\Storefront::site();
     $tel  = \App\Support\Storefront::tel();
+    // Ad banner above the footer; null when it is off or has no image
+    $footerAd = \App\Support\Storefront::footerAd();
     $footerLogo = general()->footer_logo ? assetPath(general()->footer_logo) : general()->logo();
     $footerMenu = \App\Support\Storefront::menu('Header Menus');
     $footerClasses = \App\Support\Storefront::categories()->where('courses_count', '>', 0)->take(6);
@@ -10,6 +12,31 @@
     $playStoreUrl = '';
     $banglaYear = strtr($year, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
 ?>
+<?php if($footerAd): ?>
+    
+    <section class="footer-ad <?php echo e($footerAd['type'] === 'code' ? 'footer-ad--code' : ''); ?>" aria-label="বিজ্ঞাপন">
+        <div class="container">
+            <?php if($footerAd['type'] === 'code'): ?>
+                
+                <div class="footer-ad__box">
+                    <span class="footer-ad__label">বিজ্ঞাপন</span>
+                    <div class="footer-ad__slot">
+                        <span class="footer-ad__placeholder" aria-hidden="true"><i class="fa-solid fa-rectangle-ad"></i> বিজ্ঞাপনের জায়গা</span>
+                        <?php echo $footerAd['code']; ?>
+
+                    </div>
+                </div>
+            <?php else: ?>
+            <?php if($footerAd['link']): ?><a class="footer-ad__link" href="<?php echo e($footerAd['link']); ?>" <?php if($footerAd['new_tab']): ?> target="_blank" rel="noopener sponsored" <?php endif; ?>><?php endif; ?>
+                <picture>
+                    <?php if($footerAd['image_mobile']): ?><source media="(max-width: 767.98px)" srcset="<?php echo e(asset($footerAd['image_mobile'])); ?>"><?php endif; ?>
+                    <img class="footer-ad__image" src="<?php echo e(asset($footerAd['image'])); ?>" alt="<?php echo e($footerAd['alt'] ?: 'বিজ্ঞাপন'); ?>" loading="lazy" decoding="async">
+                </picture>
+            <?php if($footerAd['link']): ?></a><?php endif; ?>
+            <?php endif; ?>
+        </div>
+    </section>
+<?php endif; ?>
 <footer class="gos-footer" id="contact">
     <div class="container">
         <div class="gos-footer__main">

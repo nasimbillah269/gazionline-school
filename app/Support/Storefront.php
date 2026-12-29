@@ -88,6 +88,23 @@ class Storefront
         })();
     }
 
+    /**
+     * Ad above the footer (Admin → Website → Footer Ad): a banner image or ad code (Google AdSense...).
+     * Shown only when it is switched on and has its image / code.
+     */
+    public static function footerAd(): ?array
+    {
+        return self::$cache['footerAd'] ??= (function () {
+            $ad = json_decode(general()->footer_ad ?? '', true) ?: [];
+            $ad += ['show' => false, 'type' => 'image', 'code' => '', 'image' => '', 'image_mobile' => '', 'link' => '', 'new_tab' => false, 'alt' => ''];
+            $ready = $ad['type'] === 'code' ? trim($ad['code']) !== '' : $ad['image'] !== '';
+            if (!$ad['show'] || !$ready) {
+                return false;
+            }
+            return $ad;
+        })() ?: null;
+    }
+
     public static function tel(): string
     {
         return preg_replace('/[^0-9+]/', '', self::site()['phone']);

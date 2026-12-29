@@ -8,7 +8,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
-/** Admin → Website → Home Hero: the title, text, button and photo at the top of the home page. */
+/**
+ * Admin → Website → Home Hero: the title, text, button and photo at the top of the home page.
+ * Admin → Website → Footer Ad: the ad banner above the footer.
+ */
 class HomeSettingController extends Controller
 {
     public function hero()
@@ -78,6 +81,73 @@ class HomeSettingController extends Controller
         $g->save();
 
         return back()->with('success', 'Home hero saved');
+    }
+
+    /** Admin → Website → Footer Ad: one banner shown above the footer on every page. */
+    public function footerAd()
+    {
+        $ad = (json_decode(general()->footer_ad ?? '', true) ?: [])
+            + ['show' => false, 'type' => 'image', 'code' => '', 'image' => '', 'image_mobile' => '', 'link' => '', 'new_tab' => false, 'alt' => ''];
+
+        return view('admin.home.footer-ad', compact('ad'));
+    }
+
+    public function footerAdSave(Request $r)
+    {
+        $r->validate([
+            'image'        => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:4096',
+            'image_mobile' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:4096',
+            'link'         => ['nullable', 'string', 'max:255', 'regex:/^(https?:\/\/|\/|#)/i'],
+            'alt'          => 'nullable|string|max:150',
+            'type'         => 'required|in:image,code',
+            // Pasted as-is from the ad network (admins only); shown without escaping
+            'code'         => 'nullable|string|max:20000',
+        ], [
+            'link.regex' => 'The link must start with http://, https://, / or #.',
+        ]);
+
+        $g = general();
+        $saved = json_decode($g->footer_ad ?? '', true) ?: [];
+
+        $ad = [
+            'show'         => $r->boolean('show'),
+            'type'         => $r->type,
+            'code'         => trim((string) $r->code),
+            'link'         => trim((string) $r->link),
+            'new_tab'      => $r->boolean('new_tab'),
+            'alt'          => trim((string) $r->alt),
+            'image'        => $saved['image'] ?? '',
+            'image_mobile' => $saved['image_mobile'] ?? '',
+        ];
+
+        foreach (['image', 'image_mobile'] as $key) {
+            if (($r->boolean('remove_' . $key) || $r->hasFile($key)) && $ad[$key] !== '') {
+                $this->deleteUploaded($ad[$key]);
+                $ad[$key] = '';
+            }
+            if ($r->hasFile($key)) {
+                // Saved as uploaded (no resize or re-encode), so a GIF keeps its animation
+                $file = $r->file($key);
+                $dir = 'medies/home/' . now()->format('Y-m');
+                File::ensureDirectoryExists(public_path($dir));
+                $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+                $name = 'ad-' . Str::random(8) . '.' . $ext;
+                $file->move(public_path($dir), $name);
+                $ad[$key] = $dir . '/' . $name;
+            }
+        }
+
+        if ($ad['show'] && $ad['type'] === 'image' && $ad['image'] === '') {
+            return back()->withInput()->withErrors(['image' => 'Upload a banner image to show the ad.']);
+        }
+        if ($ad['show'] && $ad['type'] === 'code' && $ad['code'] === '') {
+            return back()->withInput()->withErrors(['code' => 'Paste the ad code to show the ad.']);
+        }
+
+        $g->footer_ad = json_encode($ad, JSON_UNESCAPED_UNICODE);
+        $g->save();
+
+        return back()->with('success', $ad['show'] ? 'Footer ad saved and shown on the site' : 'Footer ad saved (hidden on the site)');
     }
 
     /** Only delete files this page uploaded, never the bundled default photo. */
