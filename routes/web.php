@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Frontend\SiteController;
+use App\Http\Controllers\Frontend\SeoController;
 use App\Http\Controllers\Frontend\AccountController;
 use App\Http\Controllers\Welcome\WelcomeController;
 use App\Http\Controllers\Auth\AuthController;
@@ -22,6 +23,8 @@ use App\Http\Controllers\Admin\HomeSettingController;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [SiteController::class, 'home'])->name('index');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/courses', [SiteController::class, 'courses'])->name('courses.index');
 Route::get('/courses/category/{slug}', [SiteController::class, 'coursesCategory'])->name('courses.category');
 Route::get('/free-courses', [SiteController::class, 'freeCourses'])->name('courses.free');
