@@ -106,10 +106,11 @@
                 <div class="panel checkout-block">
                     <h2 class="checkout-choice__title">Payment method</h2>
 
-                    {{-- Online payment (bKash, Nagad, bank) or cash on delivery: both always offered --}}
+                    {{-- Online payment (bKash, Nagad, bank) or cash on delivery.
+                         A cart with a course or class: online only, bKash / Nagad (no COD, no bank) --}}
                     <div class="checkout-choices" role="radiogroup" aria-label="Payment method">
                         {{-- Cash on delivery first and selected by default --}}
-                        <label class="checkout-choice">
+                        <label class="checkout-choice" data-cod-choice>
                             <input type="radio" name="pay_type" value="cod" data-pay-type checked>
                             <span class="checkout-choice__label">Cash on Delivery</span>
                         </label>
@@ -124,7 +125,7 @@
                     <p class="checkout-choice__hint mt-3">Send the total amount manually, then enter your payment details below.</p>
                     <div class="pay-options" role="radiogroup" aria-label="Online payment method">
                         @foreach($paymentMethods as $i => $pm)
-                            <label class="pay-option" style="--pm: {{ $pm['color'] }}">
+                            <label class="pay-option" style="--pm: {{ $pm['color'] }}" data-pay-key="{{ $pm['key'] }}">
                                 <input type="radio" name="payment_method" value="{{ $pm['key'] }}" {{ $i === 0 ? 'checked' : '' }} data-pay-radio>
                                 <span class="pay-option__mark">
                                     @if($pm['key'] === 'bank')<i class="bi bi-bank"></i>@else{{ mb_substr($pm['name'], 0, 1) }}@endif

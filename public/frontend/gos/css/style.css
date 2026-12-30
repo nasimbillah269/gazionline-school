@@ -4477,3 +4477,13 @@ h1, h2, h3, h4, h5, h6,
   flex: none;
   aspect-ratio: 6 / 5;
 }
+
+/* Course checkout: cash on delivery and bank transfer are hidden (bKash / Nagad only) */
+.checkout-choice[hidden],
+.pay-option[hidden] {
+  display: none !important;
+}
+
+.pay-options:has(.pay-option[hidden]) {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}

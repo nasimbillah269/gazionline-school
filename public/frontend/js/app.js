@@ -562,6 +562,26 @@
         var codText = $('[data-cod-text]');
         if (codText && hasBooks) { codText.textContent = 'বই হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিন।'; }
         var payFieldsRequired = !!($('#ckTrx') && $('#ckTrx').required);
+        // Course / class in the cart: no cash on delivery and no bank transfer, only bKash / Nagad
+        if (needsAccount) {
+            var codChoice = $('[data-cod-choice]');
+            if (codChoice) {
+                codChoice.hidden = true;
+                $('input', codChoice).disabled = true;
+                var online = $('[data-pay-type][value="online"]');
+                if (online) { online.checked = true; }
+            }
+            $$('[data-pay-key="bank"]').forEach(function (label) {
+                var input = $('input', label);
+                label.hidden = true;
+                input.disabled = true;
+                if (input.checked) {
+                    input.checked = false;
+                    var first = $('.pay-option:not([hidden]) [data-pay-radio]');
+                    if (first) { first.checked = true; }
+                }
+            });
+        }
         var isCod = function () { return (($('[data-pay-type]:checked') || {}).value) === 'cod'; };
         var showPayType = function () {
             var cod = isCod();

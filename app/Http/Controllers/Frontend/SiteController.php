@@ -238,6 +238,10 @@ class SiteController extends Controller
         if ($v->fails()) {
             return response()->json(['success' => false, 'errors' => $v->errors()], 422);
         }
+        // Courses and classes are paid online by bKash / Nagad only (no cash on delivery, no bank)
+        if ($needsAccount && in_array($r->payment_method, ['cod', 'bank'], true)) {
+            return response()->json(['success' => false, 'errors' => ['payment_method' => ['কোর্স কিনতে বিকাশ বা নগদে পেমেন্ট করুন।']]], 422);
+        }
 
         [$courseIds, $bookIds, $lessonIds] = Book::splitCartIds(array_map('strval', (array) $r->items));
         $courses = Course::active()->where('type', 'paid')->whereIn('id', $courseIds)->get();
