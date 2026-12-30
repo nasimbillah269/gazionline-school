@@ -120,6 +120,11 @@ class CourseAdminController extends Controller
             'requirements'     => 'nullable|string|max:5000',
             'includes_points'  => 'nullable|string|max:5000',
             'why_text'         => 'nullable|string|max:5000',
+            'faqs'             => 'nullable|array|max:30',
+            'faqs.*.q'         => 'nullable|string|max:300',
+            'faqs.*.a'         => 'nullable|string|max:2000',
+            'page_titles'      => 'nullable|array',
+            'page_titles.*'    => 'nullable|string|max:150',
             'status'           => 'required|in:active,draft',
             'meta_title'       => 'nullable|string|max:200',
             'meta_description' => 'nullable|string|max:300',
@@ -168,6 +173,14 @@ class CourseAdminController extends Controller
             'requirements'     => $lines($data['requirements'] ?? ''),
             'includes_points'  => $lines($data['includes_points'] ?? ''),
             'why_text'         => trim((string) ($data['why_text'] ?? '')) ?: null,
+            // FAQ rows with both a question and an answer; none = the standard questions
+            'faqs'             => collect($data['faqs'] ?? [])
+                ->map(fn ($f) => ['q' => trim((string) ($f['q'] ?? '')), 'a' => trim((string) ($f['a'] ?? ''))])
+                ->filter(fn ($f) => $f['q'] !== '' && $f['a'] !== '')->values()->all() ?: null,
+            // Section headings: only the ones changed from the standard text are kept
+            'page_titles'      => collect(Course::PAGE_TITLES)
+                ->map(fn ($std, $key) => trim((string) (($data['page_titles'] ?? [])[$key] ?? '')))
+                ->filter(fn ($t, $key) => $t !== '' && $t !== Course::PAGE_TITLES[$key])->all() ?: null,
             'featured'         => $r->boolean('featured'),
             'status'           => $data['status'],
             'meta_title'       => $data['meta_title'] ?? null,

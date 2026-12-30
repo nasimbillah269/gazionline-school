@@ -42,26 +42,19 @@
             'initials' => 'GS',
         ]]);
 
-    $learnPoints = $course->learn_points ?: [
-        $course->title . ' বিষয়ের প্রতিটি পাঠ সহজ ভাষায় ধাপে ধাপে বুঝবে',
-        'পাঠ্যবইয়ের সব গুরুত্বপূর্ণ বিষয় ও প্রশ্নের ধরন জানবে',
-        'নিয়মিত অনুশীলনের মাধ্যমে দুর্বলতা দূর করবে',
-        'মডেল টেস্ট দিয়ে পরীক্ষার পূর্ণ প্রস্তুতি নেবে',
-    ];
-    $admission = str_ends_with((string) ($class->name ?? ''), ')');
-    $requirements = $course->requirements ?: ($admission
-        ? ['ভর্তি পরীক্ষায় অংশ নিতে আগ্রহী শিক্ষার্থী', 'যারা অল্প সময়ে গোছানো প্রস্তুতি নিতে চায়', 'মোবাইল, ট্যাবলেট বা কম্পিউটার ও ইন্টারনেট সংযোগ']
-        : [($class ? $class->name . 'র' : 'এই শ্রেণির') . ' যেকোনো শিক্ষার্থী', 'যারা ঘরে বসে নিয়মিত পড়াশোনা করে ভালো ফলাফল করতে চায়', 'মোবাইল, ট্যাবলেট বা কম্পিউটার ও ইন্টারনেট সংযোগ']);
-
-    // "এই কোর্সে যা যা থাকছে" and "কেন এই কোর্সটি করবেন?" (Admin → course → Course details page)
-    $coursePoints = $course->includes_points ?: [];
-    $whyParagraphs = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $course->why_text))));
-    if (!$whyParagraphs) {
-        $whyParagraphs = [
-            'আমাদের মূল লক্ষ্য শুধু মুখস্থ করানো নয়; বরং শিক্ষার্থীদের প্রতিটি বিষয় বুঝিয়ে দেওয়া এবং সঠিক জায়গায় তার প্রয়োগ শেখানো।',
-            'আমরা বিশ্বাস করি, সঠিক নিয়ম জানা, নিয়মের প্রয়োগ বোঝা এবং পর্যাপ্ত অনুশীলনই ভালো ফলাফলের অন্যতম চাবিকাঠি।',
-        ];
-    }
+    // All texts below come from Admin → Courses → "Course details page" (standard text when left empty)
+    $learnPoints   = $course->learnList();
+    $requirements  = $course->audienceList();
+    $coursePoints  = $course->includes_points ?: [];
+    $whyParagraphs = $course->whyList();
+    $faqs          = $course->faqList();
+    // Section heading: the one written in Admin, else the standard one (which also switches to English)
+    $heading = function (string $key, string $i18n, ?string $en = null) use ($course) {
+        $custom = $course->customTitle($key);
+        return $custom !== null
+            ? e($custom)
+            : '<span data-i18n="' . $i18n . '"' . ($en ? ' data-i18n-en="' . e($en) . '"' : '') . '>' . e(\App\Models\Course::PAGE_TITLES[$key]) . '</span>';
+    };
 
     $includes = array_values(array_filter([
         ['fa-circle-play', $bn($lessons->count()) . 'টি রেকর্ডেড ভিডিও ক্লাস'],
@@ -73,13 +66,6 @@
         ['fa-brands fa-facebook', 'ফেসবুক সাপোর্ট গ্রুপ'],
     ]));
 
-    $faqs = [
-        ['কোর্সে কীভাবে ভর্তি হব?', '"কোর্সটি কিনুন" বাটনে ক্লিক করে নাম, মোবাইল নম্বর ও ইমেইল দিয়ে চেকআউট করো। এরপর বিকাশ, নগদ বা ব্যাংকের মাধ্যমে পেমেন্ট করে ট্রানজেকশন আইডি জমা দাও।'],
-        ['পেমেন্টের পর ক্লাস কোথায় দেখব?', 'আমাদের টিম পেমেন্ট যাচাই করার পর তোমার অ্যাকাউন্টে কোর্সটি চালু হবে। তখন লগইন করে "আমার কোর্স" ড্যাশবোর্ড থেকে সব ক্লাসের ভিডিও দেখতে পারবে।'],
-        ['ক্লাসগুলো কি লাইভ নাকি রেকর্ডেড?', 'ক্লাসগুলো রেকর্ড করা ভিডিও। রুটিন অনুযায়ী নতুন ক্লাস যুক্ত হয়, আর তুমি নিজের সুবিধামতো সময়ে যতবার খুশি দেখতে পারবে।'],
-        ['মোবাইল দিয়ে কি ক্লাস করা যাবে?', 'হ্যাঁ, মোবাইল, ট্যাবলেট বা কম্পিউটার, যেকোনো ডিভাইস থেকে ইন্টারনেট সংযোগ থাকলেই ক্লাস করা যাবে।'],
-        ['কোনো সমস্যা হলে কার সাথে যোগাযোগ করব?', 'যেকোনো প্রশ্ন বা সমস্যায় ' . ($site['phone'] ?: 'আমাদের হেল্পলাইন') . ' নম্বরে কল করো অথবা আমাদের ফেসবুক পেজে মেসেজ দাও।'],
-    ];
 
     $tabs = array_values(array_filter([
         ['teachers', 'ইন্সট্রাক্টর', 'Instructor'],
@@ -233,7 +219,7 @@
 
             {{-- Instructor --}}
             <section class="course-block" id="teachers">
-                <h2 class="course-block__title" data-i18n="teachersTitle">কোর্স ইন্সট্রাক্টর</h2>
+                <h2 class="course-block__title">{!! $heading('teachers', 'teachersTitle') !!}</h2>
                 <div class="teacher-grid {{ $teachers->count() === 1 ? 'teacher-grid--single' : '' }}">
                     @foreach($teachers as $t)
                         <div class="teacher-card">
@@ -258,7 +244,7 @@
 
             {{-- Curriculum: chapters and classes (no videos on this page) --}}
             <section class="course-block" id="curriculum">
-                <h2 class="course-block__title" data-i18n="curriculumTitle" data-i18n-en="How the course is arranged">কোর্সটি যেভাবে সাজানো হয়েছে</h2>
+                <h2 class="course-block__title">{!! $heading('curriculum', 'curriculumTitle', 'How the course is arranged') !!}</h2>
                 @if($modules->isEmpty())
                     <p class="class-section__empty" data-i18n="noLessons">এই বিষয়ের ক্লাস শীঘ্রই যুক্ত করা হবে।</p>
                 @else
@@ -296,7 +282,7 @@
 
             {{-- What you will learn --}}
             <section class="course-block" id="learn">
-                <h2 class="course-block__title" data-i18n="learnTitle">কোর্সটি করে যা শিখবে</h2>
+                <h2 class="course-block__title">{!! $heading('learn', 'learnTitle') !!}</h2>
                 <ul class="check-grid">
                     @foreach($learnPoints as $point)
                         <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ $point }}</span></li>
@@ -307,7 +293,7 @@
             {{-- What is included (only when written for this course) --}}
             @if($coursePoints)
                 <section class="course-block" id="includes">
-                    <h2 class="course-block__title" data-i18n="includesTitle" data-i18n-en="What this course includes">এই কোর্সে যা যা থাকছে</h2>
+                    <h2 class="course-block__title">{!! $heading('includes', 'includesTitle', 'What this course includes') !!}</h2>
                     <ul class="check-grid check-grid--single">
                         @foreach($coursePoints as $item)
                             <li><i class="fa-solid fa-square-check" aria-hidden="true"></i><span>{{ $item }}</span></li>
@@ -318,7 +304,7 @@
 
             {{-- Who is it for --}}
             <section class="course-block" id="audience">
-                <h2 class="course-block__title" data-i18n="audienceTitle" data-i18n-en="Who is this course for?">কাদের জন্য এই কোর্সটি?</h2>
+                <h2 class="course-block__title">{!! $heading('audience', 'audienceTitle', 'Who is this course for?') !!}</h2>
                 <ul class="check-grid check-grid--single">
                     @foreach($requirements as $item)
                         <li><i class="fa-solid fa-user-graduate" aria-hidden="true"></i><span>{{ $item }}</span></li>
@@ -328,7 +314,7 @@
 
             {{-- Why this course --}}
             <section class="course-block" id="why">
-                <h2 class="course-block__title" data-i18n="whyTitle" data-i18n-en="Why take this course at Gazi Online School?">কেন Gazi Online School-এর এই কোর্সটি করবেন?</h2>
+                <h2 class="course-block__title">{!! $heading('why', 'whyTitle', 'Why take this course at Gazi Online School?') !!}</h2>
                 <div class="course-why">
                     <i class="fa-solid fa-star course-why__icon" aria-hidden="true"></i>
                     <div class="course-block__text">
@@ -348,9 +334,9 @@
 
             {{-- FAQ --}}
             <section class="course-block" id="faq">
-                <h2 class="course-block__title" data-i18n="faqTitle">সচরাচর জিজ্ঞাসা</h2>
+                <h2 class="course-block__title">{!! $heading('faq', 'faqTitle') !!}</h2>
                 <div class="accordion course-accordion course-accordion--faq" id="faqAccordion">
-                    @foreach($faqs as $fi => [$q, $a])
+                    @foreach($faqs as $fi => ['q' => $q, 'a' => $a])
                         <div class="accordion-item">
                             <h3 class="accordion-header">
                                 <button class="accordion-button {{ $fi ? 'collapsed' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#faq-{{ $fi }}" aria-expanded="{{ $fi ? 'false' : 'true' }}">{{ $q }}</button>

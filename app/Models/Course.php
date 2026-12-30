@@ -13,6 +13,8 @@ class Course extends Model
         'learn_points' => 'array',
         'requirements' => 'array',
         'includes_points' => 'array',
+        'faqs'         => 'array',
+        'page_titles'  => 'array',
         'featured'     => 'boolean',
         'price'        => 'float',
         'old_price'    => 'float',
@@ -165,5 +167,81 @@ class Course extends Model
             $slug = $base . '-' . $i++;
         }
         return $slug;
+    }
+
+    /* ---------- Course details page (Admin → Courses → "Course details page") ---------- */
+
+    /** Section headings of the details page; Admin can write its own for each course. */
+    public const PAGE_TITLES = [
+        'teachers'   => 'কোর্স ইন্সট্রাক্টর',
+        'curriculum' => 'কোর্সটি যেভাবে সাজানো হয়েছে',
+        'learn'      => 'কোর্সটি করে যা শিখবে',
+        'includes'   => 'এই কোর্সে যা যা থাকছে',
+        'audience'   => 'কাদের জন্য এই কোর্সটি?',
+        'why'        => 'কেন Gazi Online School-এর এই কোর্সটি করবেন?',
+        'faq'        => 'সচরাচর জিজ্ঞাসা',
+    ];
+
+    /** The heading Admin wrote for this section, or null for the standard one. */
+    public function customTitle(string $key): ?string
+    {
+        $title = trim((string) (($this->page_titles ?? [])[$key] ?? ''));
+        return $title !== '' ? $title : null;
+    }
+
+    public function pageTitle(string $key): string
+    {
+        return $this->customTitle($key) ?? (self::PAGE_TITLES[$key] ?? '');
+    }
+
+    /** "কোর্সটি করে যা শিখবে": saved points, else the standard ones for this subject. */
+    public function learnList(): array
+    {
+        return $this->learn_points ?: [
+            $this->title . ' বিষয়ের প্রতিটি পাঠ সহজ ভাষায় ধাপে ধাপে বুঝবে',
+            'পাঠ্যবইয়ের সব গুরুত্বপূর্ণ বিষয় ও প্রশ্নের ধরন জানবে',
+            'নিয়মিত অনুশীলনের মাধ্যমে দুর্বলতা দূর করবে',
+            'মডেল টেস্ট দিয়ে পরীক্ষার পূর্ণ প্রস্তুতি নেবে',
+        ];
+    }
+
+    /** "কাদের জন্য এই কোর্সটি?": saved points, else the standard ones (admission tests have their own). */
+    public function audienceList(): array
+    {
+        if ($this->requirements) {
+            return $this->requirements;
+        }
+        $class = $this->category;
+        if (str_ends_with((string) ($class->name ?? ''), ')')) {
+            return ['ভর্তি পরীক্ষায় অংশ নিতে আগ্রহী শিক্ষার্থী', 'যারা অল্প সময়ে গোছানো প্রস্তুতি নিতে চায়', 'মোবাইল, ট্যাবলেট বা কম্পিউটার ও ইন্টারনেট সংযোগ'];
+        }
+        return [($class ? $class->name . 'র' : 'এই শ্রেণির') . ' যেকোনো শিক্ষার্থী', 'যারা ঘরে বসে নিয়মিত পড়াশোনা করে ভালো ফলাফল করতে চায়', 'মোবাইল, ট্যাবলেট বা কম্পিউটার ও ইন্টারনেট সংযোগ'];
+    }
+
+    /** "কেন ... করবেন?": one paragraph per line. */
+    public function whyList(): array
+    {
+        $saved = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $this->why_text))));
+        return $saved ?: [
+            'আমাদের মূল লক্ষ্য শুধু মুখস্থ করানো নয়; বরং শিক্ষার্থীদের প্রতিটি বিষয় বুঝিয়ে দেওয়া এবং সঠিক জায়গায় তার প্রয়োগ শেখানো।',
+            'আমরা বিশ্বাস করি, সঠিক নিয়ম জানা, নিয়মের প্রয়োগ বোঝা এবং পর্যাপ্ত অনুশীলনই ভালো ফলাফলের অন্যতম চাবিকাঠি।',
+        ];
+    }
+
+    /** "সচরাচর জিজ্ঞাসা": [['q' => ..., 'a' => ...]]; saved for this course, else the standard questions. */
+    public function faqList(): array
+    {
+        $saved = array_values(array_filter((array) ($this->faqs ?? []), fn ($f) => trim((string) ($f['q'] ?? '')) !== '' && trim((string) ($f['a'] ?? '')) !== ''));
+        if ($saved) {
+            return $saved;
+        }
+        $phone = \App\Support\Storefront::site()['phone'] ?? '';
+        return array_map(fn ($f) => ['q' => $f[0], 'a' => $f[1]], [
+            ['কোর্সে কীভাবে ভর্তি হব?', '"কোর্সটি কিনুন" বাটনে ক্লিক করে নাম ও মোবাইল নম্বর দিয়ে চেকআউট করো। এরপর বিকাশ, নগদ বা রকেটে পেমেন্ট করে অর্ডার কনফার্ম করো।'],
+            ['পেমেন্টের পর ক্লাস কোথায় দেখব?', 'আমাদের টিম পেমেন্ট যাচাই করার পর তোমার অ্যাকাউন্টে কোর্সটি চালু হবে। তখন লগইন করে "আমার কোর্স" ড্যাশবোর্ড থেকে সব ক্লাসের ভিডিও দেখতে পারবে।'],
+            ['ক্লাসগুলো কি লাইভ নাকি রেকর্ডেড?', 'ক্লাসগুলো রেকর্ড করা ভিডিও। রুটিন অনুযায়ী নতুন ক্লাস যুক্ত হয়, আর তুমি নিজের সুবিধামতো সময়ে যতবার খুশি দেখতে পারবে।'],
+            ['মোবাইল দিয়ে কি ক্লাস করা যাবে?', 'হ্যাঁ, মোবাইল, ট্যাবলেট বা কম্পিউটার, যেকোনো ডিভাইস থেকে ইন্টারনেট সংযোগ থাকলেই ক্লাস করা যাবে।'],
+            ['কোনো সমস্যা হলে কার সাথে যোগাযোগ করব?', 'যেকোনো প্রশ্ন বা সমস্যায় ' . ($phone ?: 'আমাদের হেল্পলাইন') . ' নম্বরে কল করো অথবা আমাদের ফেসবুক পেজে মেসেজ দাও।'],
+        ]);
     }
 }

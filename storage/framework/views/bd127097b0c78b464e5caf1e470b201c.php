@@ -23,6 +23,11 @@
     .adm-lesson__img input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .adm-lesson__img img { width: 100%; height: 100%; object-fit: cover; }
     .adm-lesson__img img[hidden], .adm-lesson__img span[hidden], .adm-lesson [hidden] { display: none !important; }
+    /* Course details page: FAQ rows */
+    .adm-faq { display: grid; gap: .6rem; }
+    .adm-faq__row { display: flex; gap: .5rem; align-items: flex-start; padding: .6rem; border: 1px solid var(--a-border, #EAECF0); border-radius: 10px; background: var(--a-bg, #F9FAFB); }
+    .adm-faq__fields { flex: 1; display: grid; gap: .4rem; min-width: 0; }
+    .adm-faq__remove { flex: none; }
     @media (max-width: 767.98px) {
         .adm-lesson__sell { grid-template-columns: 1fr 1fr; padding-left: 0; }
         .adm-lesson__sell-label { grid-column: 1 / -1; }
@@ -99,32 +104,75 @@ unset($__errorArgs, $__bag); ?>
                 </div>
             </div>
 
+            
+            <?php ($faqRows = old('faqs', $course->faqList())); ?>
             <div class="adm-card">
                 <div class="adm-card__head"><h3 class="adm-card__title"><i class="fa-solid fa-list-check"></i> Course details page</h3></div>
                 <div class="adm-card__body">
+                    <p class="adm-hint mt-0 mb-3">প্রতিটা অংশের প্রথম ছোট বক্সটা পেজে ওই অংশের শিরোনাম, তার নিচে লেখা। বক্স খালি করে সেভ করলে আগের লেখা ফিরে আসবে।</p>
                     <div class="row">
                         <div class="col-md-6 adm-field">
+                            <label class="adm-label">ইন্সট্রাক্টর অংশের শিরোনাম</label>
+                            <?php echo $__env->make('admin.courses._title-box', ['key' => 'teachers'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                        </div>
+                        <div class="col-md-6 adm-field">
+                            <label class="adm-label">ক্লাসের তালিকার শিরোনাম (কোর্সটি যেভাবে সাজানো হয়েছে)</label>
+                            <?php echo $__env->make('admin.courses._title-box', ['key' => 'curriculum'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                        </div>
+                        <div class="col-md-6 adm-field">
                             <label class="adm-label" for="learn_points">কোর্সটি করে যা শিখবে</label>
-                            <textarea class="adm-textarea" id="learn_points" name="learn_points" rows="7" placeholder="Right Form of Verbs-এর প্রতিটি Rule সহজে বুঝতে পারবে।"><?php echo e(old('learn_points', implode("\n", $course->learn_points ?? []))); ?></textarea>
+                            <?php echo $__env->make('admin.courses._title-box', ['key' => 'learn'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                            <textarea class="adm-textarea" id="learn_points" name="learn_points" rows="7"><?php echo e(old('learn_points', implode("\n", $course->exists ? $course->learnList() : []))); ?></textarea>
                             <div class="adm-hint">One point per line. Shown as a checklist.</div>
                         </div>
                         <div class="col-md-6 adm-field">
                             <label class="adm-label" for="includes_points">এই কোর্সে যা যা থাকছে</label>
+                            <?php echo $__env->make('admin.courses._title-box', ['key' => 'includes'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
                             <textarea class="adm-textarea" id="includes_points" name="includes_points" rows="7" placeholder="Rule 1 থেকে 20 পর্যন্ত বিস্তারিত আলোচনা।"><?php echo e(old('includes_points', implode("\n", $course->includes_points ?? []))); ?></textarea>
                             <div class="adm-hint">One point per line. Leave empty to hide this part.</div>
                         </div>
                         <div class="col-md-6 adm-field">
                             <label class="adm-label" for="requirements">কাদের জন্য এই কোর্সটি?</label>
-                            <textarea class="adm-textarea" id="requirements" name="requirements" rows="7" placeholder="SSC পরীক্ষার্থীদের জন্য।"><?php echo e(old('requirements', implode("\n", $course->requirements ?? []))); ?></textarea>
+                            <?php echo $__env->make('admin.courses._title-box', ['key' => 'audience'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                            <textarea class="adm-textarea" id="requirements" name="requirements" rows="7"><?php echo e(old('requirements', implode("\n", $course->exists ? $course->audienceList() : []))); ?></textarea>
                             <div class="adm-hint">One point per line.</div>
                         </div>
                         <div class="col-md-6 adm-field">
                             <label class="adm-label" for="why_text">কেন Gazi Online School-এর এই কোর্সটি করবেন?</label>
-                            <textarea class="adm-textarea" id="why_text" name="why_text" rows="7" maxlength="5000"><?php echo e(old('why_text', $course->why_text)); ?></textarea>
-                            <div class="adm-hint">Each line is a paragraph. Leave empty to show the standard text.</div>
+                            <?php echo $__env->make('admin.courses._title-box', ['key' => 'why'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                            <textarea class="adm-textarea" id="why_text" name="why_text" rows="7" maxlength="5000"><?php echo e(old('why_text', implode("\n", $course->whyList()))); ?></textarea>
+                            <div class="adm-hint">Each line is a paragraph.</div>
                         </div>
                     </div>
-                    <div class="adm-hint m-0">Bullets or ✅ pasted at the start of a line are removed automatically.</div>
+                    <div class="adm-hint mb-3">Bullets or ✅ pasted at the start of a line are removed automatically.</div>
+
+                    
+                    <div class="adm-field mb-0">
+                        <label class="adm-label">সচরাচর জিজ্ঞাসা</label>
+                        <?php echo $__env->make('admin.courses._title-box', ['key' => 'faq'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                        <div class="adm-faq" data-faq-list>
+                            <?php $__currentLoopData = $faqRows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $fi => $f): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <div class="adm-faq__row" data-faq-row>
+                                    <div class="adm-faq__fields">
+                                        <input type="text" class="adm-input adm-input--sm" name="faqs[<?php echo e($fi); ?>][q]" value="<?php echo e($f['q'] ?? ''); ?>" maxlength="300" placeholder="Question">
+                                        <textarea class="adm-textarea" name="faqs[<?php echo e($fi); ?>][a]" rows="2" maxlength="2000" placeholder="Answer"><?php echo e($f['a'] ?? ''); ?></textarea>
+                                    </div>
+                                    <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm adm-faq__remove" data-faq-remove title="Remove"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                        <template data-faq-template>
+                            <div class="adm-faq__row" data-faq-row>
+                                <div class="adm-faq__fields">
+                                    <input type="text" class="adm-input adm-input--sm" data-name="q" maxlength="300" placeholder="Question">
+                                    <textarea class="adm-textarea" data-name="a" rows="2" maxlength="2000" placeholder="Answer"></textarea>
+                                </div>
+                                <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm adm-faq__remove" data-faq-remove title="Remove"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </template>
+                        <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm mt-2" data-faq-add><i class="fa-solid fa-plus"></i> Add question</button>
+                        <div class="adm-hint">Rows without both a question and an answer are skipped. Remove all rows to show the standard questions.</div>
+                    </div>
                 </div>
             </div>
 
@@ -518,6 +566,27 @@ unset($__errorArgs, $__bag); ?>
     });
 
     // Thumbnail preview
+    // Course details page: add / remove FAQ rows
+    (function () {
+        var list = document.querySelector('[data-faq-list]');
+        var tpl = document.querySelector('[data-faq-template]');
+        var add = document.querySelector('[data-faq-add]');
+        if (!list || !tpl || !add) { return; }
+        var next = list.querySelectorAll('[data-faq-row]').length;
+        add.addEventListener('click', function () {
+            if (list.querySelectorAll('[data-faq-row]').length >= 30) { return; }
+            var row = tpl.content.firstElementChild.cloneNode(true);
+            row.querySelectorAll('[data-name]').forEach(function (el) { el.name = 'faqs[' + next + '][' + el.getAttribute('data-name') + ']'; });
+            next++;
+            list.appendChild(row);
+            row.querySelector('input').focus();
+        });
+        list.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-faq-remove]');
+            if (btn) { btn.closest('[data-faq-row]').remove(); }
+        });
+    })();
+
     $('#thumbInput').on('change', function () {
         var f = this.files && this.files[0];
         if (!f) { return; }
