@@ -3,12 +3,14 @@
 <html lang="@yield('html_lang', 'en')">
 <head>
     <meta charset="utf-8">
-    {{-- Google Tag Manager (every frontend page) --}}
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P4TSHTMG"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N6BYMRZYNM"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+
+      gtag('config', 'G-N6BYMRZYNM');
     </script>
     <script>document.documentElement.classList.add('js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
