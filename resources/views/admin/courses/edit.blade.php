@@ -201,7 +201,7 @@
                             <span class="adm-upload__change"><i class="fa-solid fa-camera"></i> Change</span>
                         @else
                             <img src="" alt="" id="thumbPreview" hidden>
-                            <span class="adm-upload__empty" id="thumbEmpty"><i class="fa-solid fa-cloud-arrow-up"></i><b>Click to upload</b>JPG, PNG or WebP, up to 4MB.<br>Resized to 1200×750 automatically.</span>
+                            <span class="adm-upload__empty" id="thumbEmpty"><i class="fa-solid fa-cloud-arrow-up"></i><b>Click to upload</b>JPG, PNG or WebP, up to 4MB.<br>Best size 1200×1000 (it fills the whole course card); other sizes are cropped to it.</span>
                         @endif
                     </label>
                     @error('thumbnail')<div class="adm-error">{{ $message }}</div>@enderror

@@ -82,6 +82,25 @@ class Course extends Model
         return route('course.classes', $this->slug);
     }
 
+    /**
+     * True when the cover is a full picture (landscape or square, e.g. 1200x1000): the card shows it
+     * edge to edge. A tall book cover (portrait) is shown whole on the tinted background instead.
+     */
+    public function coverIsFull(): bool
+    {
+        static $sizes = [];
+        $path = $this->thumbnail;
+        if (!$path || Str::startsWith($path, ['http://', 'https://'])) {
+            return false;
+        }
+        if (!array_key_exists($path, $sizes)) {
+            $file = public_path($path);
+            $sizes[$path] = is_file($file) ? @getimagesize($file) : false;
+        }
+        $size = $sizes[$path];
+        return $size && $size[0] >= $size[1];
+    }
+
     public function thumbnailUrl(): ?string
     {
         if (!$this->thumbnail) {

@@ -828,6 +828,14 @@ body.gos-home {
   object-fit: contain;
 }
 
+/* Full picture (1200x1000): fills the whole cover edge to edge, no tinted frame */
+.subject-card__cover--full img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .subject-card__cover img,
 .subject-card__cover i {
   transition: transform var(--gos-transition);

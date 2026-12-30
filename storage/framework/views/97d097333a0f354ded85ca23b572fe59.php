@@ -97,7 +97,7 @@
                 <?php $__currentLoopData = $class->courses; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $i => $course): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                     <li class="class-section__slide">
                         <a class="subject-card subject-card--<?php echo e(\App\Support\GosText::subjectColor($course->title, $i)); ?> <?php echo e($course->thumbnailUrl() ? 'is-skeleton' : ''); ?>" href="<?php echo e(route('course.classes', $course->slug)); ?>" title="<?php echo e($course->title); ?>">
-                            <span class="subject-card__cover">
+                            <span class="subject-card__cover <?php echo e($course->coverIsFull() ? 'subject-card__cover--full' : ''); ?>">
                                 <?php if($course->thumbnailUrl()): ?>
                                     <img class="gos-lazy" data-src="<?php echo e($course->thumbnailUrl()); ?>" alt="<?php echo e($course->thumbnail_alt ?: ''); ?>" width="480" height="620" decoding="async"><noscript><img src="<?php echo e($course->thumbnailUrl()); ?>" alt=""></noscript>
                                 <?php else: ?>

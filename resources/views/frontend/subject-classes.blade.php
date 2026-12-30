@@ -83,7 +83,7 @@
                     @php $number++; @endphp
                     <li class="class-section__slide">
                         <a class="subject-card lesson-card subject-card--{{ $color }} {{ $locked ? 'lesson-card--locked' : '' }} {{ $cover ? 'is-skeleton' : '' }}" href="{{ $classLink($lesson) }}" title="ক্লাস {{ $bn($number) }}: {{ $lesson->title }}">
-                            <span class="subject-card__cover">
+                            <span class="subject-card__cover {{ $course->coverIsFull() ? 'subject-card__cover--full' : '' }}">
                                 @if($cover)
                                     <img class="gos-lazy" data-src="{{ $cover }}" alt="" width="480" height="620" decoding="async"><noscript><img src="{{ $cover }}" alt=""></noscript>
                                 @else

@@ -172,7 +172,7 @@ class CourseAdminController extends Controller
 
         if ($r->hasFile('thumbnail')) {
             $old = $course->thumbnail;
-            $course->thumbnail = $this->storeImage($r->file('thumbnail'), 'courses', 1200, 750);
+            $course->thumbnail = $this->storeImage($r->file('thumbnail'), 'courses', 1200, 1000);
             if ($old && Str::startsWith($old, 'medies/courses/') && $old !== $course->thumbnail) {
                 File::delete(public_path($old));
             }

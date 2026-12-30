@@ -99,7 +99,7 @@
                 @foreach($class->courses as $i => $course)
                     <li class="class-section__slide">
                         <a class="subject-card subject-card--{{ \App\Support\GosText::subjectColor($course->title, $i) }} {{ $course->thumbnailUrl() ? 'is-skeleton' : '' }}" href="{{ route('course.classes', $course->slug) }}" title="{{ $course->title }}">
-                            <span class="subject-card__cover">
+                            <span class="subject-card__cover {{ $course->coverIsFull() ? 'subject-card__cover--full' : '' }}">
                                 @if($course->thumbnailUrl())
                                     <img class="gos-lazy" data-src="{{ $course->thumbnailUrl() }}" alt="{{ $course->thumbnail_alt ?: '' }}" width="480" height="620" decoding="async"><noscript><img src="{{ $course->thumbnailUrl() }}" alt=""></noscript>
                                 @else

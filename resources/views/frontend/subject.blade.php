@@ -353,7 +353,7 @@
                     @php $otherEn = \App\Support\GosText::english($other->title); @endphp
                     <li class="class-section__slide">
                         <a class="subject-card subject-card--{{ \App\Support\GosText::subjectColor($other->title, $i) }} {{ $other->thumbnailUrl() ? 'is-skeleton' : '' }}" href="{{ route('course.classes', $other->slug) }}" title="{{ $other->title }}">
-                            <span class="subject-card__cover">
+                            <span class="subject-card__cover {{ $other->coverIsFull() ? 'subject-card__cover--full' : '' }}">
                                 @if($other->thumbnailUrl())
                                     <img class="gos-lazy" data-src="{{ $other->thumbnailUrl() }}" alt="{{ $other->thumbnail_alt ?: '' }}" width="480" height="620" decoding="async"><noscript><img src="{{ $other->thumbnailUrl() }}" alt=""></noscript>
                                 @else
