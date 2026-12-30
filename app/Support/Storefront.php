@@ -144,7 +144,7 @@ class Storefront
     {
         $raw = general()->payment_methods ?? null;
         $list = is_array($raw) ? $raw : (json_decode($raw ?: '[]', true) ?: []);
-        $colors = ['bkash' => '#E2136E', 'nagad' => '#F15A22', 'bank' => '#1E40AF'];
+        $colors = ['bkash' => '#E2136E', 'nagad' => '#F15A22', 'rocket' => '#8C3494', 'bank' => '#1E40AF'];
         foreach ($list as &$m) {
             $m['color'] = $colors[$m['key']] ?? '#4F46E5';
             $m['step_list'] = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', $m['steps'] ?? ''))));

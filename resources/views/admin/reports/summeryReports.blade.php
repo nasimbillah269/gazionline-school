@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 @section('title')<title>Summary Report | {{ general()->title }} Admin</title>@endsection
-@php use App\Support\Storefront; $methodNames = ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank Transfer']; @endphp
+@php use App\Support\Storefront; $methodNames = ['bkash' => 'bKash', 'nagad' => 'Nagad', 'rocket' => 'Rocket', 'bank' => 'Bank Transfer']; @endphp
 
 @section('contents')
 <div class="adm-page-head">

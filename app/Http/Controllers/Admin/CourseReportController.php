@@ -187,7 +187,7 @@ class CourseReportController extends Controller
         $query = $this->applyRange(CourseOrder::query(), $from, $to)
             ->when(array_key_exists($r->status, CourseOrder::STATUSES), fn ($q) => $q->where('status', $r->status))
             ->when(array_key_exists($r->payment, CourseOrder::PAYMENT_STATUSES), fn ($q) => $q->where('payment_status', $r->payment))
-            ->when(in_array($r->method, ['bkash', 'nagad', 'bank']), fn ($q) => $q->where('payment_method', $r->method))
+            ->when(in_array($r->method, ['bkash', 'nagad', 'rocket', 'bank']), fn ($q) => $q->where('payment_method', $r->method))
             ->when($r->search, function ($q) use ($r) {
                 $s = trim($r->search);
                 $q->where(fn ($qq) => $qq->where('invoice', 'like', "%$s%")->orWhere('name', 'like', "%$s%")

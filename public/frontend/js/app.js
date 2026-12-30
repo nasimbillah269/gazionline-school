@@ -512,13 +512,13 @@
         $$('[data-account-only]').forEach(function (el) { el.hidden = !needsAccount; });
         var passwordInput = $('#ckPassword');
         if (passwordInput) { passwordInput.disabled = !needsAccount; }
-        // Book-only order: just name, mobile, address and district (no email)
-        var emailBlock = $('[data-email-block]');
-        if (emailBlock) {
-            emailBlock.hidden = !needsAccount;
-            $('#ckEmail').disabled = !needsAccount;
-            var mobileCol = $('[data-mobile-col]');
-            if (mobileCol) { mobileCol.classList.toggle('col-md-6', needsAccount); mobileCol.classList.toggle('col-12', !needsAccount); }
+        // No email is asked: the mobile number shares its row with the password (new student account),
+        // otherwise it takes the full row
+        var mobileCol = $('[data-mobile-col]');
+        if (mobileCol) {
+            var withPassword = needsAccount && !!passwordInput;
+            mobileCol.classList.toggle('col-md-6', withPassword);
+            mobileCol.classList.toggle('col-12', !withPassword);
         }
 
         // Delivery area for books: its charge is added to the total
@@ -561,7 +561,6 @@
         var onlineBlock = $('[data-online-block]');
         var codText = $('[data-cod-text]');
         if (codText && hasBooks) { codText.textContent = 'বই হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিন।'; }
-        var payFieldsRequired = !!($('#ckTrx') && $('#ckTrx').required);
         // Course / class in the cart: no cash on delivery and no bank transfer, only bKash / Nagad
         if (needsAccount) {
             var codChoice = $('[data-cod-choice]');
@@ -571,6 +570,11 @@
                 var online = $('[data-pay-type][value="online"]');
                 if (online) { online.checked = true; }
             }
+            // Only one way left, so the "Online Payment" box itself is not shown
+            var typeBlock = $('[data-pay-type-block]');
+            if (typeBlock) { typeBlock.hidden = true; }
+            var hint = $('[data-online-hint]');
+            if (hint) { hint.classList.remove('mt-3'); }
             $$('[data-pay-key="bank"]').forEach(function (label) {
                 var input = $('input', label);
                 label.hidden = true;
@@ -588,22 +592,13 @@
             if (onlineBlock) { onlineBlock.hidden = cod; }
             var codNote = $('[data-cod-note]');
             if (codNote) { codNote.hidden = !cod; }
-            // The online fields are not needed (or checked) for cash on delivery
-            ['#ckSender', '#ckTrx'].forEach(function (sel) {
-                var input = $(sel);
-                if (input) { input.disabled = cod; input.required = !cod && payFieldsRequired; }
-            });
         };
         $$('[data-pay-type]').forEach(function (r) { r.addEventListener('change', showPayType); });
         showPayType();
 
-        var senderLabel = $('[data-sender-label]');
-        var sender = $('#ckSender');
         var showPanel = function () {
             var key = ($('[data-pay-radio]:checked') || {}).value;
             $$('[data-pay-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-pay-panel') !== key; });
-            if (key === 'bank') { senderLabel.textContent = 'Sender account number'; sender.placeholder = 'Account you transferred from'; }
-            else { senderLabel.textContent = 'Sender number'; sender.placeholder = '01XXXXXXXXX'; }
         };
         $$('[data-pay-radio]').forEach(function (r) { r.addEventListener('change', showPanel); });
         showPanel();
@@ -623,10 +618,9 @@
 
             var data = new FormData(form);
             var payload = {
-                name: data.get('name'), mobile: data.get('mobile'), email: data.get('email'),
+                name: data.get('name'), mobile: data.get('mobile'),
                 payment_method: isCod() ? 'cod' : data.get('payment_method'),
-                sender_number: isCod() ? null : data.get('sender_number'),
-                transaction_id: isCod() ? null : data.get('transaction_id'), note: data.get('note'),
+                sender_number: null, transaction_id: null, note: null,
                 address: Cart.hasBooks() ? data.get('address') : null,
                 shipping_zone: Cart.hasBooks() ? data.get('shipping_zone') : null,
                 district: Cart.hasBooks() ? data.get('district') : null,

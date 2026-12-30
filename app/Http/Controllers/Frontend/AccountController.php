@@ -197,13 +197,13 @@ class AccountController extends Controller
 
         $r->merge([
             'mobile' => self::normalizeMobile($r->mobile),
-            'email'  => strtolower(trim((string) $r->email)),
+            'email'  => strtolower(trim((string) $r->email)) ?: null,
         ]);
 
         $data = $r->validateWithBag('profile', [
             'name'         => 'required|string|max:100',
             'mobile'       => ['required', 'regex:/^01[3-9][0-9]{8}$/', 'unique:users,mobile,' . $user->id],
-            'email'        => 'required|email|max:100|unique:users,email,' . $user->id,
+            'email'        => 'nullable|email|max:100|unique:users,email,' . $user->id,
             'address_line1' => 'nullable|string|max:500',
         ], [
             'name.required'   => 'তোমার নাম লেখো।',

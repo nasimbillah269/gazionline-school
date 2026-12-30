@@ -4479,6 +4479,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* Course checkout: cash on delivery and bank transfer are hidden (bKash / Nagad only) */
+.checkout-choices[hidden],
 .checkout-choice[hidden],
 .pay-option[hidden] {
   display: none !important;
@@ -4486,4 +4487,11 @@ h1, h2, h3, h4, h5, h6,
 
 .pay-options:has(.pay-option[hidden]) {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+/* Checkout: "নিচের নাম্বারে Send Money কর- (Personal)" as written (no capitals) */
+.pay-instructions__label--bn {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 15px;
 }

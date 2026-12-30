@@ -45,13 +45,6 @@
                             </div>
                             <div class="invalid-feedback">Enter a valid Bangladeshi mobile number (01XXXXXXXXX).</div>
                         </div>
-                        <div class="col-md-6" data-email-block>
-                            <label class="form-label" for="ckEmail">Email address <span class="req">*</span></label>
-                            <div class="input-icon"><i class="bi bi-envelope"></i>
-                                <input type="email" class="form-control" id="ckEmail" name="email" value="{{ $customer->email ?? '' }}" placeholder="you@example.com" required autocomplete="email">
-                            </div>
-                            <div class="invalid-feedback">Please enter a valid email address.</div>
-                        </div>
                         @unless($customer)
                             {{-- Only when the cart has a course: a book order needs no account --}}
                             <div class="col-md-6" data-account-only>
@@ -108,7 +101,7 @@
 
                     {{-- Online payment (bKash, Nagad, bank) or cash on delivery.
                          A cart with a course or class: online only, bKash / Nagad (no COD, no bank) --}}
-                    <div class="checkout-choices" role="radiogroup" aria-label="Payment method">
+                    <div class="checkout-choices" role="radiogroup" aria-label="Payment method" data-pay-type-block>
                         {{-- Cash on delivery first and selected by default --}}
                         <label class="checkout-choice" data-cod-choice>
                             <input type="radio" name="pay_type" value="cod" data-pay-type checked>
@@ -122,7 +115,7 @@
                     <p class="checkout-choice__hint mt-2 mb-0" data-cod-note><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i> <span data-cod-text>অর্ডার কনফার্ম হলে আমাদের টিম আপনার সাথে যোগাযোগ করবে।</span></p>
 
                     <div data-online-block hidden>
-                    <p class="checkout-choice__hint mt-3">Send the total amount manually, then enter your payment details below.</p>
+                    <p class="checkout-choice__hint mt-3" data-online-hint>নিচের যে কোন একটি মাধ্যম সিলেক্ট কর-</p>
                     <div class="pay-options" role="radiogroup" aria-label="Online payment method">
                         @foreach($paymentMethods as $i => $pm)
                             <label class="pay-option" style="--pm: {{ $pm['color'] }}" data-pay-key="{{ $pm['key'] }}">
@@ -140,10 +133,10 @@
                         <div class="pay-instructions" data-pay-panel="{{ $pm['key'] }}" style="--pm: {{ $pm['color'] }}" @if($i !== 0) hidden @endif>
                             <div class="pay-instructions__top">
                                 <div>
-                                    <span class="pay-instructions__label">{{ $pm['type'] }}</span>
+                                    {{-- bKash / Nagad / Rocket: one Bangla line; the bank keeps its account name --}}
+                                    <span class="pay-instructions__label pay-instructions__label--bn">{{ $pm['key'] === 'bank' ? $pm['type'] : 'নিচের নাম্বারে Send Money কর- (Personal)' }}</span>
                                     <div class="pay-instructions__account">
                                         <span>{{ $pm['account'] }}</span>
-                                        <button type="button" class="copy-btn" data-copy="{{ $pm['account'] }}"><i class="bi bi-copy"></i> Copy</button>
                                     </div>
                                     @if(!empty($pm['details']))<small class="d-block mt-1">{{ $pm['details'] }}</small>@endif
                                 </div>
@@ -152,38 +145,10 @@
                                     <strong data-sum-total>৳0</strong>
                                 </div>
                             </div>
-                            <ol class="pay-steps">
-                                @foreach($pm['step_list'] as $s)
-                                    <li>{{ $s }}</li>
-                                @endforeach
-                            </ol>
                         </div>
                     @endforeach
 
-                    @php($payReq = config('school.payment_fields_required'))
-                    <div class="row g-3 mt-1">
-                        <div class="col-md-6">
-                            <label class="form-label" for="ckSender"><span data-sender-label>Sender number</span> @if($payReq)<span class="req">*</span>@else<span class="text-muted fw-normal">(optional)</span>@endif</label>
-                            <div class="input-icon"><i class="bi bi-phone-vibrate"></i>
-                                <input type="text" class="form-control" id="ckSender" name="sender_number" placeholder="Number you paid from" @if($payReq) required @endif maxlength="30">
-                            </div>
-                            <div class="invalid-feedback">Please enter the number / account you paid from.</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="ckTrx">Transaction ID @if($payReq)<span class="req">*</span>@else<span class="text-muted fw-normal">(optional)</span>@endif</label>
-                            <div class="input-icon"><i class="bi bi-receipt"></i>
-                                <input type="text" class="form-control text-uppercase" id="ckTrx" name="transaction_id" placeholder="e.g. 8N7A6D5E4F" @if($payReq) required minlength="6" @endif maxlength="40">
-                            </div>
-                            <div class="invalid-feedback">Please enter the transaction ID from your payment.</div>
-                        </div>
-                    </div>
                     </div>{{-- /online --}}
-                    <div class="row g-3 mt-1">
-                        <div class="col-12">
-                            <label class="form-label" for="ckNote">Note <span class="text-muted fw-normal">(optional)</span></label>
-                            <textarea class="form-control" id="ckNote" name="note" rows="2" placeholder="Anything we should know about your order?" maxlength="500"></textarea>
-                        </div>
-                    </div>
                 </div>
             </div>
 

@@ -27,7 +27,7 @@
         </div>
 
         <label for="pEmail" data-i18n="email">ইমেইল</label>
-        <input type="email" id="pEmail" name="email" value="{{ old('email', $user->email) }}" required autocomplete="email" class="@error('email', 'profile') is-invalid @enderror">
+        <input type="email" id="pEmail" name="email" value="{{ old('email', $user->email) }}" autocomplete="email" class="@error('email', 'profile') is-invalid @enderror">
         @error('email', 'profile')<small class="dash-form__error">{{ $message }}</small>@enderror
 
         <label for="pAddress" data-i18n="fieldAddress">ঠিকানা (ঐচ্ছিক)</label>

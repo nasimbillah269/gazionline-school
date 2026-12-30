@@ -209,7 +209,8 @@ class SiteController extends Controller
         $zones = collect(Storefront::shippingZones())->keyBy('key');
         // Cash on delivery: nothing is sent online, so the payment fields are not asked for
         $isCod = $r->payment_method === 'cod';
-        $payFields = !$isCod && config('school.payment_fields_required');
+        // No sender number / transaction ID is asked at checkout any more: the team checks the payment by the mobile number
+        $payFields = false;
         // Only an order with a course makes a student account (to open the course later);
         // a guest buying only books gives no password and gets no account
         [$cartCourseIds, , $cartLessonIds] = Book::splitCartIds(array_map('strval', array_filter((array) $r->items, 'is_scalar')));
@@ -218,8 +219,8 @@ class SiteController extends Controller
         $v = Validator::make($r->all(), [
             'name'           => 'required|string|max:100',
             'mobile'         => ['required', 'regex:/^(\+?88)?01[3-9][0-9]{8}$/'],
-            // Book-only orders give no email (only name, mobile, address and district)
-            'email'          => ($needsAccount ? 'required' : 'nullable') . '|email|max:150',
+            // No email is asked at checkout (the student logs in with the mobile number)
+            'email'          => 'nullable|email|max:150',
             'payment_method' => 'required|in:' . implode(',', array_merge($methods, ['cod'])),
             'sender_number'  => ($payFields ? 'required' : 'nullable') . '|string|max:60',
             'transaction_id' => $payFields ? 'required|string|min:6|max:80' : 'nullable|string|max:80',
@@ -269,13 +270,13 @@ class SiteController extends Controller
         $needsAccount = $courses->isNotEmpty() || $lessons->isNotEmpty();
         $customer = $this->checkoutCustomer();
         $mobile = AccountController::normalizeMobile($r->mobile);
-        $email = strtolower(trim((string) $r->email));
+        $email = strtolower(trim((string) ($r->email ?: ($customer->email ?? ''))));
         if (!$customer && $needsAccount) {
             $taken = [];
             if (User::where('mobile', $mobile)->exists()) {
                 $taken['mobile'] = ['An account with this mobile number already exists. Please log in first.'];
             }
-            if (User::where('email', $email)->exists()) {
+            if ($email !== '' && User::where('email', $email)->exists()) {
                 $taken['email'] = ['An account with this email already exists. Please log in first.'];
             }
             if ($taken) {
@@ -293,7 +294,7 @@ class SiteController extends Controller
             if ($newAccount) {
                 $customer = User::create([
                     'name'     => trim($r->name),
-                    'email'    => $email,
+                    'email'    => $email !== '' ? $email : null,
                     'password' => Hash::make($r->password),
                 ]);
                 $customer->forceFill(['mobile' => $mobile, 'customer' => true, 'admin' => false, 'status' => 1, 'country' => 1])->save();

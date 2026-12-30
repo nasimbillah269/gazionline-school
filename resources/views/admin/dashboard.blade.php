@@ -151,8 +151,8 @@
             <div class="adm-card__body">
                 @php($totalM = max(1, $methodSplit->sum('c')))
                 @forelse($methodSplit as $m)
-                    @php($label = ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank Transfer'][$m->payment_method] ?? $m->payment_method)
-                    @php($color = ['bkash' => '#E2136E', 'nagad' => '#F15A22', 'bank' => '#1E40AF'][$m->payment_method] ?? '#003080')
+                    @php($label = ['bkash' => 'bKash', 'nagad' => 'Nagad', 'rocket' => 'Rocket', 'bank' => 'Bank Transfer'][$m->payment_method] ?? $m->payment_method)
+                    @php($color = ['bkash' => '#E2136E', 'nagad' => '#F15A22', 'rocket' => '#8C3494', 'bank' => '#1E40AF'][$m->payment_method] ?? '#003080')
                     <div class="mb-3">
                         <div class="d-flex justify-content-between"><strong class="text-dark" style="font-size:.88rem">{{ $label }}</strong><small class="text-muted">{{ $m->c }} orders &middot; {{ Storefront::money($m->amount) }}</small></div>
                         <div class="adm-progress"><span style="width: {{ $m->c / $totalM * 100 }}%; background: {{ $color }}"></span></div>

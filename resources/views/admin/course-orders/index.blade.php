@@ -29,6 +29,7 @@
             <option value="">All methods</option>
             <option value="bkash" @selected(request('method') === 'bkash')>bKash</option>
             <option value="nagad" @selected(request('method') === 'nagad')>Nagad</option>
+            <option value="rocket" @selected(request('method') === 'rocket')>Rocket</option>
             <option value="bank" @selected(request('method') === 'bank')>Bank</option>
         </select>
         <input type="date" name="from" value="{{ request('from') }}" class="adm-input adm-input--sm" style="width:150px" title="From date" onchange="this.form.submit()">

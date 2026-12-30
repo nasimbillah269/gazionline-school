@@ -58,13 +58,6 @@
                             </div>
                             <div class="invalid-feedback">Enter a valid Bangladeshi mobile number (01XXXXXXXXX).</div>
                         </div>
-                        <div class="col-md-6" data-email-block>
-                            <label class="form-label" for="ckEmail">Email address <span class="req">*</span></label>
-                            <div class="input-icon"><i class="bi bi-envelope"></i>
-                                <input type="email" class="form-control" id="ckEmail" name="email" value="<?php echo e($customer->email ?? ''); ?>" placeholder="you@example.com" required autocomplete="email">
-                            </div>
-                            <div class="invalid-feedback">Please enter a valid email address.</div>
-                        </div>
                         <?php if (! ($customer)): ?>
                             
                             <div class="col-md-6" data-account-only>
@@ -120,7 +113,7 @@
                     <h2 class="checkout-choice__title">Payment method</h2>
 
                     
-                    <div class="checkout-choices" role="radiogroup" aria-label="Payment method">
+                    <div class="checkout-choices" role="radiogroup" aria-label="Payment method" data-pay-type-block>
                         
                         <label class="checkout-choice" data-cod-choice>
                             <input type="radio" name="pay_type" value="cod" data-pay-type checked>
@@ -134,7 +127,7 @@
                     <p class="checkout-choice__hint mt-2 mb-0" data-cod-note><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i> <span data-cod-text>অর্ডার কনফার্ম হলে আমাদের টিম আপনার সাথে যোগাযোগ করবে।</span></p>
 
                     <div data-online-block hidden>
-                    <p class="checkout-choice__hint mt-3">Send the total amount manually, then enter your payment details below.</p>
+                    <p class="checkout-choice__hint mt-3" data-online-hint>নিচের যে কোন একটি মাধ্যম সিলেক্ট কর-</p>
                     <div class="pay-options" role="radiogroup" aria-label="Online payment method">
                         <?php $__currentLoopData = $paymentMethods; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $i => $pm): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                             <label class="pay-option" style="--pm: <?php echo e($pm['color']); ?>" data-pay-key="<?php echo e($pm['key']); ?>">
@@ -152,10 +145,10 @@
                         <div class="pay-instructions" data-pay-panel="<?php echo e($pm['key']); ?>" style="--pm: <?php echo e($pm['color']); ?>" <?php if($i !== 0): ?> hidden <?php endif; ?>>
                             <div class="pay-instructions__top">
                                 <div>
-                                    <span class="pay-instructions__label"><?php echo e($pm['type']); ?></span>
+                                    
+                                    <span class="pay-instructions__label pay-instructions__label--bn"><?php echo e($pm['key'] === 'bank' ? $pm['type'] : 'নিচের নাম্বারে Send Money কর- (Personal)'); ?></span>
                                     <div class="pay-instructions__account">
                                         <span><?php echo e($pm['account']); ?></span>
-                                        <button type="button" class="copy-btn" data-copy="<?php echo e($pm['account']); ?>"><i class="bi bi-copy"></i> Copy</button>
                                     </div>
                                     <?php if(!empty($pm['details'])): ?><small class="d-block mt-1"><?php echo e($pm['details']); ?></small><?php endif; ?>
                                 </div>
@@ -164,37 +157,9 @@
                                     <strong data-sum-total>৳0</strong>
                                 </div>
                             </div>
-                            <ol class="pay-steps">
-                                <?php $__currentLoopData = $pm['step_list']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $s): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <li><?php echo e($s); ?></li>
-                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                            </ol>
                         </div>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 
-                    <?php ($payReq = config('school.payment_fields_required')); ?>
-                    <div class="row g-3 mt-1">
-                        <div class="col-md-6">
-                            <label class="form-label" for="ckSender"><span data-sender-label>Sender number</span> <?php if($payReq): ?><span class="req">*</span><?php else: ?><span class="text-muted fw-normal">(optional)</span><?php endif; ?></label>
-                            <div class="input-icon"><i class="bi bi-phone-vibrate"></i>
-                                <input type="text" class="form-control" id="ckSender" name="sender_number" placeholder="Number you paid from" <?php if($payReq): ?> required <?php endif; ?> maxlength="30">
-                            </div>
-                            <div class="invalid-feedback">Please enter the number / account you paid from.</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="ckTrx">Transaction ID <?php if($payReq): ?><span class="req">*</span><?php else: ?><span class="text-muted fw-normal">(optional)</span><?php endif; ?></label>
-                            <div class="input-icon"><i class="bi bi-receipt"></i>
-                                <input type="text" class="form-control text-uppercase" id="ckTrx" name="transaction_id" placeholder="e.g. 8N7A6D5E4F" <?php if($payReq): ?> required minlength="6" <?php endif; ?> maxlength="40">
-                            </div>
-                            <div class="invalid-feedback">Please enter the transaction ID from your payment.</div>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="row g-3 mt-1">
-                        <div class="col-12">
-                            <label class="form-label" for="ckNote">Note <span class="text-muted fw-normal">(optional)</span></label>
-                            <textarea class="form-control" id="ckNote" name="note" rows="2" placeholder="Anything we should know about your order?" maxlength="500"></textarea>
-                        </div>
                     </div>
                 </div>
             </div>

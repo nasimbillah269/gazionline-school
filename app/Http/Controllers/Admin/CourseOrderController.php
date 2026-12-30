@@ -84,7 +84,7 @@ class CourseOrderController extends Controller
         $orders = CourseOrder::withCount('items')
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($r->payment === 'unverified', fn ($q) => $q->where('payment_status', 'unverified'))
-            ->when(in_array($r->method, ['bkash', 'nagad', 'bank']), fn ($q) => $q->where('payment_method', $r->method))
+            ->when(in_array($r->method, ['bkash', 'nagad', 'rocket', 'bank']), fn ($q) => $q->where('payment_method', $r->method))
             ->when($r->q, function ($q) use ($r) {
                 $s = trim($r->q);
                 $q->where(fn ($qq) => $qq->where('invoice', 'like', "%$s%")->orWhere('name', 'like', "%$s%")
@@ -209,7 +209,7 @@ class CourseOrderController extends Controller
     {
         $r->validate([
             'methods'             => 'required|array',
-            'methods.*.key'       => 'required|in:bkash,nagad,bank',
+            'methods.*.key'       => 'required|in:bkash,nagad,rocket,bank',
             'methods.*.name'      => 'required|string|max:50',
             'methods.*.type'      => 'nullable|string|max:120',
             'methods.*.account'   => 'required|string|max:80',

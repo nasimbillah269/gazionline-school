@@ -20,7 +20,7 @@
 
     <div class="row">
         @foreach($methods as $i => $m)
-            @php($logo = ['bkash' => ['#E2136E', 'b'], 'nagad' => ['#F15A22', 'N'], 'bank' => ['#1E40AF', null]][$m['key']] ?? ['#003080', '?'])
+            @php($logo = ['bkash' => ['#E2136E', 'b'], 'nagad' => ['#F15A22', 'N'], 'rocket' => ['#8C3494', 'R'], 'bank' => ['#1E40AF', null]][$m['key']] ?? ['#003080', '?'])
             <div class="col-xl-4 col-lg-6">
                 <div class="adm-card">
                     <div class="adm-card__head">
