@@ -17,15 +17,7 @@
     <section class="footer-ad <?php echo e($footerAd['type'] === 'code' ? 'footer-ad--code' : ''); ?>" aria-label="বিজ্ঞাপন">
         <div class="container">
             <?php if($footerAd['type'] === 'code'): ?>
-                
-                <div class="footer-ad__box">
-                    <span class="footer-ad__label">বিজ্ঞাপন</span>
-                    <div class="footer-ad__slot">
-                        <span class="footer-ad__placeholder" aria-hidden="true"><i class="fa-solid fa-rectangle-ad"></i> বিজ্ঞাপনের জায়গা</span>
-                        <?php echo $footerAd['code']; ?>
-
-                    </div>
-                </div>
+                <?php echo $__env->make('frontend.partials.ad-box', ['code' => $footerAd['code']], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
             <?php else: ?>
             <?php if($footerAd['link']): ?><a class="footer-ad__link" href="<?php echo e($footerAd['link']); ?>" <?php if($footerAd['new_tab']): ?> target="_blank" rel="noopener sponsored" <?php endif; ?>><?php endif; ?>
                 <picture>

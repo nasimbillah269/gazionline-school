@@ -211,6 +211,16 @@ body.gos-home {
   height: auto;
 }
 
+/* Mobile: hero photo centred in the space between the logo and the menu button */
+.main-navigation__photo {
+  width: auto;
+  height: 80px;
+  max-width: 34vw;
+  margin: 0 auto;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
 .main-navigation__toggler {
   padding: 6px 10px;
   color: var(--gos-navy);
@@ -2593,52 +2603,25 @@ a.gos-footer__app:hover {
   opacity: 0.92;
 }
 
-/* Ad code (AdSense): a soft frame with a small label; the placeholder shows until an ad covers it */
+/* Home page ads (Admin → Website → Home Ads) */
+.home-ad {
+  padding: 16px 0;
+}
+
+.home-ad--hero {
+  padding-top: 40px;
+}
+
+/* Ad code (AdSense): a plain light box, the same height in every spot (it grows if an ad is taller) */
 .footer-ad__box {
-  padding: 8px 12px 12px;
+  padding: 12px;
   background-color: #f4f6f9;
   border: 1px dashed #c9d2dc;
   border-radius: var(--gos-radius);
 }
 
-.footer-ad__label {
-  display: block;
-  margin-bottom: 6px;
-  color: #8a96a3;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-
 .footer-ad__slot {
-  position: relative;
-  min-height: 110px;
-}
-
-.footer-ad__placeholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #aab4bf;
-  font-size: 15px;
-  pointer-events: none;
-}
-
-.footer-ad__placeholder i {
-  font-size: 22px;
-}
-
-/* The ad sits above the placeholder and hides it once it loads */
-.footer-ad__slot > ins {
-  position: relative;
-  z-index: 1;
-}
-
-.footer-ad__slot > ins[data-ad-status="filled"] {
-  background-color: #f4f6f9;
+  min-height: 130px;
 }
 
 .footer-ad__image {

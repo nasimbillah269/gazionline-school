@@ -105,6 +105,35 @@ class Storefront
         })() ?: null;
     }
 
+    /** Saved home page ads (Admin → Website → Home Ads), with defaults for anything missing. */
+    public static function homeAdsSaved(): array
+    {
+        $saved = json_decode(general()->home_ads ?? '', true) ?: [];
+        return [
+            'hero' => ($saved['hero'] ?? []) + ['show' => false, 'code' => ''],
+            'rows' => ($saved['rows'] ?? []) + ['show' => false, 'code' => '', 'after' => [2, 6]],
+        ];
+    }
+
+    /**
+     * Home page ads to show: 'hero' = code below the hero (or null),
+     * 'rows' = [row number => code] for the ads after those class rows.
+     */
+    public static function homeAds(): array
+    {
+        return self::$cache['homeAds'] ??= (function () {
+            $ads = self::homeAdsSaved();
+            $hero = $ads['hero']['show'] && trim($ads['hero']['code']) !== '' ? $ads['hero']['code'] : null;
+            $rows = [];
+            if ($ads['rows']['show'] && trim($ads['rows']['code']) !== '') {
+                foreach ((array) $ads['rows']['after'] as $n) {
+                    $rows[(int) $n] = $ads['rows']['code'];
+                }
+            }
+            return ['hero' => $hero, 'rows' => $rows];
+        })();
+    }
+
     public static function tel(): string
     {
         return preg_replace('/[^0-9+]/', '', self::site()['phone']);

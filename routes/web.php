@@ -136,6 +136,8 @@ Route::get('/home-hero', [HomeSettingController::class, 'hero'])->name('home-her
 Route::post('/home-hero', [HomeSettingController::class, 'heroSave'])->name('home-hero.save');
 Route::get('/footer-ad', [HomeSettingController::class, 'footerAd'])->name('footer-ad');
 Route::post('/footer-ad', [HomeSettingController::class, 'footerAdSave'])->name('footer-ad.save');
+Route::get('/home-ads', [HomeSettingController::class, 'homeAds'])->name('home-ads');
+Route::post('/home-ads', [HomeSettingController::class, 'homeAdsSave'])->name('home-ads.save');
 Route::any('/my-profile',[AdminController::class,'myProfile'])->name('myProfile');
 
 // Medias Library Route

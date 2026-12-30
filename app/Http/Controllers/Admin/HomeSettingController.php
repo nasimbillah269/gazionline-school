@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 /**
  * Admin → Website → Home Hero: the title, text, button and photo at the top of the home page.
  * Admin → Website → Footer Ad: the ad banner above the footer.
+ * Admin → Website → Home Ads: ad code on the home page.
  */
 class HomeSettingController extends Controller
 {
@@ -148,6 +149,57 @@ class HomeSettingController extends Controller
         $g->save();
 
         return back()->with('success', $ad['show'] ? 'Footer ad saved and shown on the site' : 'Footer ad saved (hidden on the site)');
+    }
+
+    /** Admin → Website → Home Ads: ad code below the hero and between the class rows. */
+    public function homeAds()
+    {
+        $classes = \App\Models\CourseCategory::active()
+            ->whereHas('courses', fn ($q) => $q->where('status', 'active'))
+            ->pluck('name')->values();
+
+        return view('admin.home.home-ads', ['ads' => Storefront::homeAdsSaved(), 'classes' => $classes]);
+    }
+
+    public function homeAdsSave(Request $r)
+    {
+        $r->validate([
+            // Pasted as-is from the ad network (admins only); shown without escaping
+            'hero_code'  => 'nullable|string|max:20000',
+            'rows_code'  => 'nullable|string|max:20000',
+            'rows_after' => ['nullable', 'string', 'max:60', 'regex:/^[\d\s,]*$/'],
+        ], [
+            'rows_after.regex' => 'Use row numbers separated by commas, e.g. 2, 6',
+        ]);
+
+        // "2, 6" -> [2, 6]: unique, sorted, 1-50
+        $after = collect(preg_split('/[\s,]+/', (string) $r->rows_after, -1, PREG_SPLIT_NO_EMPTY))
+            ->map(fn ($n) => (int) $n)->filter(fn ($n) => $n >= 1 && $n <= 50)->unique()->sort()->values()->all();
+
+        $ads = [
+            'hero' => ['show' => $r->boolean('hero_show'), 'code' => trim((string) $r->hero_code)],
+            'rows' => ['show' => $r->boolean('rows_show'), 'code' => trim((string) $r->rows_code), 'after' => $after],
+        ];
+
+        $errors = [];
+        if ($ads['hero']['show'] && $ads['hero']['code'] === '') {
+            $errors['hero_code'] = 'Paste the ad code to show this ad.';
+        }
+        if ($ads['rows']['show'] && $ads['rows']['code'] === '') {
+            $errors['rows_code'] = 'Paste the ad code to show these ads.';
+        }
+        if ($ads['rows']['show'] && !$after) {
+            $errors['rows_after'] = 'Give at least one row number, e.g. 2, 6';
+        }
+        if ($errors) {
+            return back()->withInput()->withErrors($errors);
+        }
+
+        $g = general();
+        $g->home_ads = json_encode($ads, JSON_UNESCAPED_UNICODE);
+        $g->save();
+
+        return back()->with('success', 'Home ads saved');
     }
 
     /** Only delete files this page uploaded, never the bundled default photo. */

@@ -8,8 +8,10 @@
     </form>
 
     <div class="adm-topbar__right">
+        
+        <a href="<?php echo e(route('index')); ?>" target="_blank" rel="noopener" class="adm-btn adm-btn--sm d-none d-md-inline-flex" title="View website"><i class="fa-solid fa-globe"></i> View website <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:.75em;opacity:.6"></i></a>
+        <a href="<?php echo e(route('index')); ?>" target="_blank" rel="noopener" class="adm-icon-btn d-md-none" title="View website"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         <a href="<?php echo e(route('admin.courses.create')); ?>" class="adm-btn adm-btn--primary adm-btn--sm d-none d-md-inline-flex"><i class="fa-solid fa-plus"></i> New Course</a>
-        <a href="<?php echo e(route('index')); ?>" target="_blank" class="adm-icon-btn" title="View website"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         <?php ($pendingOrders = \App\Models\CourseOrder::where('status', 'pending')->count()); ?>
         <a href="<?php echo e(route('admin.course-orders.index', ['status' => 'pending'])); ?>" class="adm-icon-btn" title="Pending orders">
             <i class="fa-regular fa-bell"></i>

@@ -58,6 +58,9 @@
             <a class="navbar-brand p-0" href="{{ route('index') }}">
                 <img class="main-navigation__logo" src="{{ asset(general()->logo()) }}" width="217" height="95" alt="{{ $site['name'] }}">
             </a>
+            {{-- Mobile only: the home hero photo (Admin → Website → Home Hero) sits beside the logo
+                 instead of in the hero. Lazy, so desktop (where it is hidden) never downloads it. --}}
+            <img class="main-navigation__photo d-lg-none" src="{{ asset(\App\Support\Storefront::hero()['image']) }}" alt="" loading="lazy" decoding="async">
             <button class="navbar-toggler main-navigation__toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#main-menu" aria-controls="main-menu" aria-label="Menu">
                 <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>

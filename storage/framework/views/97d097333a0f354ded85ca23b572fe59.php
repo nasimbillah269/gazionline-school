@@ -28,7 +28,8 @@
                     <?php endif; ?>
                 </div>
             </div>
-            <div class="col-lg-5 align-self-end">
+            
+            <div class="col-lg-5 align-self-end d-none d-lg-block">
                 <figure class="hero-section__photo hero-section__photo--group">
                     <img src="<?php echo e(asset($hero['image'])); ?>" width="1536" height="1024" alt="<?php echo e($site['name']); ?>-এর শিক্ষার্থীরা" fetchpriority="high">
                 </figure>
@@ -36,6 +37,14 @@
         </div>
     </div>
 </section>
+
+
+<?php ($homeAds = \App\Support\Storefront::homeAds()); ?>
+<?php if($homeAds['hero']): ?>
+    <section class="home-ad home-ad--hero" aria-label="বিজ্ঞাপন">
+        <div class="container"><?php echo $__env->make('frontend.partials.ad-box', ['code' => $homeAds['hero']], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?></div>
+    </section>
+<?php endif; ?>
 
 
 <section class="student-message">
@@ -102,6 +111,12 @@
             </ul>
         </div>
     </section>
+    
+    <?php if(isset($homeAds['rows'][$loop->iteration]) && !$loop->last): ?>
+        <section class="home-ad" aria-label="বিজ্ঞাপন">
+            <div class="container"><?php echo $__env->make('frontend.partials.ad-box', ['code' => $homeAds['rows'][$loop->iteration]], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?></div>
+        </section>
+    <?php endif; ?>
 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
     <section class="class-section">
         <div class="container">

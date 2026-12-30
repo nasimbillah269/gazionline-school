@@ -58,6 +58,8 @@
             <a class="navbar-brand p-0" href="<?php echo e(route('index')); ?>">
                 <img class="main-navigation__logo" src="<?php echo e(asset(general()->logo())); ?>" width="217" height="95" alt="<?php echo e($site['name']); ?>">
             </a>
+            
+            <img class="main-navigation__photo d-lg-none" src="<?php echo e(asset(\App\Support\Storefront::hero()['image'])); ?>" alt="" loading="lazy" decoding="async">
             <button class="navbar-toggler main-navigation__toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#main-menu" aria-controls="main-menu" aria-label="Menu">
                 <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>

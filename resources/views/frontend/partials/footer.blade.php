@@ -17,14 +17,7 @@
     <section class="footer-ad {{ $footerAd['type'] === 'code' ? 'footer-ad--code' : '' }}" aria-label="বিজ্ঞাপন">
         <div class="container">
             @if($footerAd['type'] === 'code')
-                {{-- Light frame so the space reads as an ad, even before (or without) an ad loading --}}
-                <div class="footer-ad__box">
-                    <span class="footer-ad__label">বিজ্ঞাপন</span>
-                    <div class="footer-ad__slot">
-                        <span class="footer-ad__placeholder" aria-hidden="true"><i class="fa-solid fa-rectangle-ad"></i> বিজ্ঞাপনের জায়গা</span>
-                        {!! $footerAd['code'] !!}
-                    </div>
-                </div>
+                @include('frontend.partials.ad-box', ['code' => $footerAd['code']])
             @else
             @if($footerAd['link'])<a class="footer-ad__link" href="{{ $footerAd['link'] }}" @if($footerAd['new_tab']) target="_blank" rel="noopener sponsored" @endif>@endif
                 <picture>

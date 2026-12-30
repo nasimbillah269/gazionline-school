@@ -30,7 +30,8 @@
                     @endif
                 </div>
             </div>
-            <div class="col-lg-5 align-self-end">
+            {{-- Desktop only; on phones the photo is in the header beside the logo --}}
+            <div class="col-lg-5 align-self-end d-none d-lg-block">
                 <figure class="hero-section__photo hero-section__photo--group">
                     <img src="{{ asset($hero['image']) }}" width="1536" height="1024" alt="{{ $site['name'] }}-এর শিক্ষার্থীরা" fetchpriority="high">
                 </figure>
@@ -38,6 +39,14 @@
         </div>
     </div>
 </section>
+
+{{-- Ad below the hero (Admin → Website → Home Ads) --}}
+@php($homeAds = \App\Support\Storefront::homeAds())
+@if($homeAds['hero'])
+    <section class="home-ad home-ad--hero" aria-label="বিজ্ঞাপন">
+        <div class="container">@include('frontend.partials.ad-box', ['code' => $homeAds['hero']])</div>
+    </section>
+@endif
 
 {{-- Message to students --}}
 <section class="student-message">
@@ -104,6 +113,12 @@
             </ul>
         </div>
     </section>
+    {{-- Ad after this class row (Admin → Website → Home Ads → "Show after class rows"); not after the last row --}}
+    @if(isset($homeAds['rows'][$loop->iteration]) && !$loop->last)
+        <section class="home-ad" aria-label="বিজ্ঞাপন">
+            <div class="container">@include('frontend.partials.ad-box', ['code' => $homeAds['rows'][$loop->iteration]])</div>
+        </section>
+    @endif
 @empty
     <section class="class-section">
         <div class="container">

@@ -70,6 +70,7 @@
         ],
         'Website' => [
             ['Home Hero', 'fa-solid fa-house', route('admin.home-hero'), request()->routeIs('admin.home-hero*'), $can('appsSetting', 'general'), null],
+            ['Ads Space', 'fa-solid fa-rectangle-ad', route('admin.home-ads'), request()->routeIs('admin.home-ads*'), $can('appsSetting', 'general'), null],
             ['Footer Ad', 'fa-solid fa-rectangle-ad', route('admin.footer-ad'), request()->routeIs('admin.footer-ad*'), $can('appsSetting', 'general'), null],
             ['Clients', 'fa-solid fa-handshake', route('admin.clients'), $is('admin/clients*'), $can('clients'), null],
             ['Brands', 'fa-solid fa-copyright', route('admin.brands'), $is('admin/brands*'), $can('brands'), null],
