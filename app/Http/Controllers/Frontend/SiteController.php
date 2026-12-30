@@ -93,8 +93,9 @@ class SiteController extends Controller
 
     protected function subjectCourse(string $slug): Course
     {
+        // Full instructor (with the bio lines), not the short one the cards load
         return Course::active()->forCards()
-            ->with(['modules' => fn ($q) => $q->orderBy('sort')->orderBy('id'), 'modules.lessons'])
+            ->with(['instructor', 'modules' => fn ($q) => $q->orderBy('sort')->orderBy('id'), 'modules.lessons'])
             ->where('slug', $slug)->firstOrFail();
     }
 
