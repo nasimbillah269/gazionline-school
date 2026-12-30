@@ -121,11 +121,13 @@
                                 @php
                                     $position++;
                                     $isCurrent = $lesson->id === $current->id;
+                                    // Only some classes bought: the others link to their public page to buy them
+                                    $isLocked = isset($openLessons) && $openLessons !== null && !in_array($lesson->id, $openLessons, true);
                                 @endphp
                                 <li>
-                                    <a class="class-list__item {{ $isCurrent ? 'is-current' : '' }}" href="{{ $classUrl($lesson) }}" @if($isCurrent) aria-current="page" @endif>
+                                    <a class="class-list__item {{ $isCurrent ? 'is-current' : '' }} {{ $isLocked ? 'is-locked' : '' }}" href="{{ $isLocked ? route('course.class', [$course->slug, $lesson->id]) : $classUrl($lesson) }}" @if($isCurrent) aria-current="page" @endif @if($isLocked) title="এই ক্লাসটি কেনা হয়নি" @endif>
                                         <span class="class-list__icon">
-                                            <i class="fa-solid {{ $isCurrent ? 'fa-circle-play' : ($lesson->videoId() ? 'fa-play' : 'fa-hourglass-half') }}" aria-hidden="true"></i>
+                                            <i class="fa-solid {{ $isLocked ? 'fa-lock' : ($isCurrent ? 'fa-circle-play' : ($lesson->videoId() ? 'fa-play' : 'fa-hourglass-half')) }}" aria-hidden="true"></i>
                                         </span>
                                         <span class="class-list__text">
                                             <span class="class-list__number" data-i18n="lessonNo" data-i18n-en="Class {{ $position }}">ক্লাস {{ $bn($position) }}</span>

@@ -6,15 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Attribute;
 use App\Models\Book;
 use App\Models\Course;
+use App\Models\CourseLesson;
 use App\Models\CourseOrder;
 use App\Models\CourseReview;
 use App\Models\User;
+use App\Support\CourseAccess;
 use App\Support\Storefront;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class SiteController extends Controller
 {
@@ -39,8 +42,9 @@ class SiteController extends Controller
     {
         $course = $this->subjectCourse($slug);
         $enrolled = $this->isEnrolled($course);
+        $boughtLessons = $enrolled ? [] : CourseAccess::lessonIds(Auth::id(), $course);
 
-        return view('frontend.subject-classes', compact('course', 'enrolled'));
+        return view('frontend.subject-classes', compact('course', 'enrolled', 'boughtLessons'));
     }
 
     /** Course details (sales) page of a subject: price, enrolment, routine, instructor, FAQ. */
@@ -80,7 +84,11 @@ class SiteController extends Controller
             ->select('id', 'category_id', 'title', 'slug', 'thumbnail', 'thumbnail_alt')
             ->orderByDesc('featured')->orderBy('sort')->orderBy('id')->get();
 
-        return ['course' => $course, 'enrolled' => $this->isEnrolled($course), 'related' => $related];
+        $enrolled = $this->isEnrolled($course);
+        // Classes bought on their own (watched in the dashboard, like a bought course)
+        $boughtLessons = $enrolled ? [] : CourseAccess::lessonIds(Auth::id(), $course);
+
+        return ['course' => $course, 'enrolled' => $enrolled, 'boughtLessons' => $boughtLessons, 'related' => $related];
     }
 
     protected function subjectCourse(string $slug): Course
@@ -92,8 +100,19 @@ class SiteController extends Controller
 
     protected function isEnrolled(Course $course): bool
     {
-        return Auth::check() && CourseOrder::where('user_id', Auth::id())->where('status', 'confirmed')
-            ->whereHas('items', fn ($q) => $q->where('course_id', $course->id))->exists();
+        return CourseAccess::hasCourse(Auth::id(), $course);
+    }
+
+    /** Classes in the cart that can be bought on their own (priced, in an active paid course). */
+    protected function saleLessons(array $ids)
+    {
+        if (!$ids) {
+            return collect();
+        }
+        return CourseLesson::with(['course' => fn ($q) => $q->forCards()->with('category:id,name')])
+            ->whereIn('id', $ids)->where('price', '>', 0)
+            ->whereHas('course', fn ($q) => $q->active()->where('type', 'paid'))
+            ->get();
     }
 
     public function course(string $slug)
@@ -163,10 +182,11 @@ class SiteController extends Controller
     public function cartSync(Request $r)
     {
         $ids = collect($r->input('ids', []))->filter(fn ($id) => is_scalar($id))->map(fn ($id) => (string) $id)->unique()->take(50)->values();
-        [$courseIds, $bookIds] = Book::splitCartIds($ids->all());
+        [$courseIds, $bookIds, $lessonIds] = Book::splitCartIds($ids->all());
 
         $items = Course::active()->forCards()->where('type', 'paid')->whereIn('id', $courseIds)->get()->map->cartData()
             ->concat(Book::active()->whereIn('id', $bookIds)->get()->map->cartData())
+            ->concat($this->saleLessons($lessonIds)->map->cartData())
             ->sortBy(fn ($i) => $ids->search((string) $i['id']))->values();
 
         return response()->json(['items' => $items]);
@@ -192,8 +212,8 @@ class SiteController extends Controller
         $payFields = !$isCod && config('school.payment_fields_required');
         // Only an order with a course makes a student account (to open the course later);
         // a guest buying only books gives no password and gets no account
-        [$cartCourseIds] = Book::splitCartIds(array_map('strval', array_filter((array) $r->items, 'is_scalar')));
-        $needsAccount = !empty($cartCourseIds);
+        [$cartCourseIds, , $cartLessonIds] = Book::splitCartIds(array_map('strval', array_filter((array) $r->items, 'is_scalar')));
+        $needsAccount = !empty($cartCourseIds) || !empty($cartLessonIds);
 
         $v = Validator::make($r->all(), [
             'name'           => 'required|string|max:100',
@@ -207,7 +227,7 @@ class SiteController extends Controller
             'district'       => 'nullable|string|max:50',
             'note'           => 'nullable|string|max:500',
             'items'          => 'required|array|min:1|max:50',
-            'items.*'        => ['regex:/^(book-)?[0-9]{1,10}$/'],
+            'items.*'        => ['regex:/^((book|lesson)-)?[0-9]{1,10}$/'],
             'address'        => 'nullable|string|max:500',
             'password'       => ($this->checkoutCustomer() || !$needsAccount) ? 'nullable' : 'required|string|min:6|max:100',
         ], [
@@ -219,10 +239,12 @@ class SiteController extends Controller
             return response()->json(['success' => false, 'errors' => $v->errors()], 422);
         }
 
-        [$courseIds, $bookIds] = Book::splitCartIds(array_map('strval', (array) $r->items));
+        [$courseIds, $bookIds, $lessonIds] = Book::splitCartIds(array_map('strval', (array) $r->items));
         $courses = Course::active()->where('type', 'paid')->whereIn('id', $courseIds)->get();
         $books = Book::active()->whereIn('id', $bookIds)->get();
-        if ($courses->isEmpty() && $books->isEmpty()) {
+        // A single class is not charged again when its whole course is in the same order
+        $lessons = $this->saleLessons($lessonIds)->reject(fn ($l) => $courses->contains('id', $l->course_id))->values();
+        if ($courses->isEmpty() && $books->isEmpty() && $lessons->isEmpty()) {
             return response()->json(['success' => false, 'errors' => ['items' => ['These items are no longer available.']]], 422);
         }
         // Books are posted to the buyer, so they need a delivery address
@@ -239,8 +261,8 @@ class SiteController extends Controller
             return response()->json(['success' => false, 'errors' => ['shipping_zone' => ['ডেলিভারি এলাকা বেছে নিন।']]], 422);
         }
 
-        // Guests buying a course get a student account so they can see their courses later; it must not already exist
-        $needsAccount = $courses->isNotEmpty();
+        // Guests buying a course (or a class) get a student account so they can watch it later; it must not already exist
+        $needsAccount = $courses->isNotEmpty() || $lessons->isNotEmpty();
         $customer = $this->checkoutCustomer();
         $mobile = AccountController::normalizeMobile($r->mobile);
         $email = strtolower(trim((string) $r->email));
@@ -263,7 +285,7 @@ class SiteController extends Controller
         }
 
         $newAccount = !$customer && $needsAccount;
-        $order = DB::transaction(function () use ($r, $courses, $books, $trx, $zone, $district, $isCod, $newAccount, &$customer, $mobile, $email) {
+        $order = DB::transaction(function () use ($r, $courses, $books, $lessons, $trx, $zone, $district, $isCod, $newAccount, &$customer, $mobile, $email) {
             if ($newAccount) {
                 $customer = User::create([
                     'name'     => trim($r->name),
@@ -273,7 +295,7 @@ class SiteController extends Controller
                 $customer->forceFill(['mobile' => $mobile, 'customer' => true, 'admin' => false, 'status' => 1, 'country' => 1])->save();
             }
 
-            $lines = $courses->concat($books);
+            $lines = $courses->concat($books)->concat($lessons);
             $subtotal = $lines->sum(fn ($c) => max($c->old_price, $c->price));
             $shipping = $zone ? $zone['charge'] : 0;
             $total = $lines->sum('price') + $shipping;
@@ -304,6 +326,10 @@ class SiteController extends Controller
             }
             foreach ($books as $b) {
                 $order->items()->create(['book_id' => $b->id, 'title' => $b->title, 'price' => $b->price, 'old_price' => $b->old_price]);
+            }
+            // A single class: course_id stays empty, so it never unlocks the whole course
+            foreach ($lessons as $l) {
+                $order->items()->create(['lesson_id' => $l->id, 'title' => Str::limit($l->fullTitle(), 220, ''), 'price' => $l->price, 'old_price' => max((float) $l->old_price, (float) $l->price)]);
             }
             return $order;
         });
@@ -337,7 +363,7 @@ class SiteController extends Controller
     /** Thank-you page after checkout (signed URL, so only the buyer has the link). */
     public function orderSuccess(string $invoice)
     {
-        $order = CourseOrder::with('items.course:id,slug,title,thumbnail,category_id', 'items.course.category:id,name,icon', 'items.book:id,slug,title,image')
+        $order = CourseOrder::with('items.course:id,slug,title,thumbnail,category_id', 'items.course.category:id,name,icon', 'items.book:id,slug,title,image', 'items.lesson.course:id,slug,title,thumbnail,price,old_price')
             ->where('invoice', $invoice)->firstOrFail();
 
         $method = collect(Storefront::allPaymentMethods())->firstWhere('key', $order->payment_method);

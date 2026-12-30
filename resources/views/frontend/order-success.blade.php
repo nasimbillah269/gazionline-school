@@ -99,6 +99,26 @@
                                 </li>
                                 @continue
                             @endif
+                            @if($item->isLesson())
+                                @php($ls = $item->lesson)
+                                @php($lsImg = $ls ? $ls->imageUrl($ls->course) : null)
+                                <li class="cart-item">
+                                    <span class="course-thumb cart-item__thumb {{ $lsImg ? 'course-thumb--img' : '' }}">
+                                        @if($lsImg)<img src="{{ $lsImg }}" alt="" decoding="async" class="is-loaded">@else<i class="bi bi-play-circle course-thumb__icon"></i>@endif
+                                    </span>
+                                    <div class="cart-item__info">
+                                        <h3>{{ $item->title }}</h3>
+                                        <p>ক্লাস</p>
+                                    </div>
+                                    <div class="cart-item__side">
+                                        <div class="price">
+                                            <span class="price__now">{{ Storefront::money($item->price) }}</span>
+                                            @if($item->old_price > $item->price)<span class="price__old">{{ Storefront::money($item->old_price) }}</span>@endif
+                                        </div>
+                                    </div>
+                                </li>
+                                @continue
+                            @endif
                             <li class="cart-item">
                                 <a href="{{ $c ? $c->url() : '#' }}" class="course-thumb cart-item__thumb {{ $c && $c->thumbnailUrl() ? 'course-thumb--img' : '' }}">
                                     @if($c && $c->thumbnailUrl())<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="{{ $c->thumbnailUrl() }}" alt="" class="lazy" decoding="async">@else<i class="bi {{ $c ? $c->icon() : 'bi-journal' }} course-thumb__icon"></i>@endif

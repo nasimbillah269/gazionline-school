@@ -73,18 +73,21 @@ class Book extends Model
         ];
     }
 
-    /** Split cart ids into course ids and book ids. */
+    /** Split cart ids into course ids, book ids ("book-12") and single class ids ("lesson-7"). */
     public static function splitCartIds(array $ids): array
     {
         $courses = [];
         $books = [];
+        $lessons = [];
         foreach ($ids as $id) {
             if (is_int($id) || (is_string($id) && ctype_digit($id))) {
                 $courses[] = (int) $id;
             } elseif (is_string($id) && preg_match('/^' . self::CART_PREFIX . '(\d+)$/', $id, $m)) {
                 $books[] = (int) $m[1];
+            } elseif (is_string($id) && preg_match('/^' . CourseLesson::CART_PREFIX . '(\d+)$/', $id, $m)) {
+                $lessons[] = (int) $m[1];
             }
         }
-        return [array_values(array_unique($courses)), array_values(array_unique($books))];
+        return [array_values(array_unique($courses)), array_values(array_unique($books)), array_values(array_unique($lessons))];
     }
 }

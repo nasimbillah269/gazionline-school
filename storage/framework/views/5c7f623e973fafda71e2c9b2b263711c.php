@@ -14,10 +14,12 @@
     $cartData  = $course->cartData();
     $fullName  = ($class ? $class->name . ' - ' : '') . $course->title;
     // Free courses play on the public page; paid classes are watched in the dashboard after purchase
-    $classLink = fn ($lesson) => $enrolled
+    $boughtLessons = $boughtLessons ?? [];
+    $hasLesson = fn ($lesson) => $enrolled || in_array($lesson->id, $boughtLessons, true);
+    $classLink = fn ($lesson) => $hasLesson($lesson)
         ? route('customer.learn', $course->slug) . '?class=' . $lesson->id
         : route('course.class', [$course->slug, $lesson->id]);
-    $locked    = !($free || $enrolled);
+    $isLocked  = fn ($lesson) => !($free || $hasLesson($lesson));
 
     // Instructor from Admin → Courses; Gazi Sharif when none is set
     // Instructor chosen for the course (Admin → Instructors; each line of the bio is one point),
@@ -93,6 +95,11 @@
     $currentNo = $current ? $index + 1 : null;
     $currentModule = $current ? $modules->firstWhere('id', $current->module_id) : null;
     $openModuleId  = $currentModule->id ?? ($modules->first()->id ?? null);
+
+    // This class sold on its own (price set in Admin → Courses → curriculum)
+    $lessonBought = $current && !$enrolled && in_array($current->id, $boughtLessons, true);
+    $lessonSale   = $current && !$enrolled && !$lessonBought && $current->isForSale($course);
+    $buyCover     = $current ? $current->imageUrl($course) : $cover;
 ?>
 
 <?php $__env->startSection('title', ($current ? 'ক্লাস ' . $bn($currentNo) . ': ' . $current->title . ' | ' : '') . $course->title . ($class ? ' | ' . $class->name : '') . ' | ' . $site['name']); ?>
@@ -170,8 +177,8 @@
         <aside class="course-buy" id="subject-enroll">
             <div class="course-buy__card">
                 <div class="course-buy__cover subject-card--<?php echo e($color); ?>">
-                    <?php if($cover): ?>
-                        <img src="<?php echo e($cover); ?>" alt="<?php echo e($course->thumbnail_alt ?: $course->title); ?>">
+                    <?php if($buyCover): ?>
+                        <img src="<?php echo e($buyCover); ?>" alt="<?php echo e($current ? $current->title : ($course->thumbnail_alt ?: $course->title)); ?>">
                     <?php else: ?>
                         <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                     <?php endif; ?>
@@ -182,6 +189,11 @@
                         <a class="gos-button course-buy__main" href="<?php echo e(route('customer.learn', $course->slug)); ?>">
                             <i class="fa-solid fa-play" aria-hidden="true"></i><span data-i18n="watchInDashboard">ড্যাশবোর্ডে ক্লাস দেখো</span>
                         </a>
+                    <?php elseif($lessonBought): ?>
+                        <p class="course-buy__status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <span>তুমি এই ক্লাসটি কিনেছ। ভিডিও তোমার ড্যাশবোর্ডে দেখতে পাবে।</span></p>
+                        <a class="gos-button course-buy__main" href="<?php echo e(route('customer.learn', $course->slug)); ?>?class=<?php echo e($current->id); ?>">
+                            <i class="fa-solid fa-play" aria-hidden="true"></i><span>ক্লাসটি দেখো</span>
+                        </a>
                     <?php elseif($free): ?>
                         <p class="course-buy__price"><strong data-i18n="free">ফ্রি</strong></p>
                         <?php if($lessons->isNotEmpty()): ?>
@@ -190,6 +202,25 @@
                             </a>
                         <?php endif; ?>
                     <?php else: ?>
+                        <?php if($lessonSale): ?>
+                            
+                            <?php $lessonCart = $current->cartData($course); ?>
+                            <p class="course-buy__label">শুধু এই ক্লাস</p>
+                            <p class="course-buy__price">
+                                <strong><?php echo e($money($current->price)); ?></strong>
+                                <?php if($current->old_price > $current->price): ?>
+                                    <del><?php echo e($money($current->old_price)); ?></del>
+                                    <span class="course-buy__off"><?php echo e($bn($current->discountPercent())); ?>% ছাড়</span>
+                                <?php endif; ?>
+                            </p>
+                            <button class="gos-button course-buy__main" type="button" data-buy-now='<?php echo json_encode($lessonCart, 15, 512) ?>'>
+                                <i class="fa-solid fa-circle-play" aria-hidden="true"></i><span>ক্লাসটি কিনুন</span>
+                            </button>
+                            <button class="gos-button gos-button--outline course-buy__main" type="button" data-add-to-cart='<?php echo json_encode($lessonCart, 15, 512) ?>' data-cart-bn>
+                                <i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>কার্টে যোগ করুন</span>
+                            </button>
+                            <p class="course-buy__or"><span>অথবা পুরো কোর্স (<?php echo e($bn($lessons->count())); ?>টি ক্লাস)</span></p>
+                        <?php endif; ?>
                         <?php if($course->price > 0): ?>
                             <p class="course-buy__price">
                                 <strong><?php echo e($money($course->price)); ?></strong>
@@ -199,12 +230,18 @@
                                 <?php endif; ?>
                             </p>
                         <?php endif; ?>
-                        <button class="gos-button course-buy__main" type="button" data-buy-now='<?php echo json_encode($cartData, 15, 512) ?>'>
-                            <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="enrollNow" data-i18n-en="Buy this course">কোর্সটি কিনুন</span>
-                        </button>
-                        <button class="gos-button gos-button--outline course-buy__main" type="button" data-add-to-cart='<?php echo json_encode($cartData, 15, 512) ?>' data-cart-bn>
-                            <i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>কার্টে যোগ করুন</span>
-                        </button>
+                        <?php if($lessonSale): ?>
+                            <button class="gos-button gos-button--outline course-buy__main" type="button" data-buy-now='<?php echo json_encode($cartData, 15, 512) ?>'>
+                                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>পুরো কোর্স কিনুন</span>
+                            </button>
+                        <?php else: ?>
+                            <button class="gos-button course-buy__main" type="button" data-buy-now='<?php echo json_encode($cartData, 15, 512) ?>'>
+                                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="enrollNow" data-i18n-en="Buy this course">কোর্সটি কিনুন</span>
+                            </button>
+                            <button class="gos-button gos-button--outline course-buy__main" type="button" data-add-to-cart='<?php echo json_encode($cartData, 15, 512) ?>' data-cart-bn>
+                                <i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>কার্টে যোগ করুন</span>
+                            </button>
+                        <?php endif; ?>
                     <?php endif; ?>
 
                     <h2 class="course-buy__title" data-i18n="includesTitle">এই কোর্সে যা থাকছে</h2>
@@ -279,7 +316,7 @@
                                             <?php $isCurrent = $current && $lesson->id === $current->id; ?>
                                             <li <?php if($isCurrent): ?> class="is-current" <?php endif; ?>>
                                                 <a href="<?php echo e($classLink($lesson)); ?>" <?php if($isCurrent): ?> aria-current="page" <?php endif; ?>>
-                                                    <i class="fa-solid <?php echo e($isCurrent ? 'fa-circle-dot' : ($locked ? 'fa-lock' : 'fa-circle-play')); ?>" aria-hidden="true"></i>
+                                                    <i class="fa-solid <?php echo e($isCurrent ? 'fa-circle-dot' : ($isLocked($lesson) ? 'fa-lock' : 'fa-circle-play')); ?>" aria-hidden="true"></i>
                                                     <span class="course-accordion__no">ক্লাস <?php echo e($bn($number)); ?></span>
                                                     <span class="course-accordion__name"><?php echo e($lesson->title); ?></span>
                                                     <?php if($lesson->duration): ?><span class="course-accordion__time"><?php echo e($lesson->duration); ?></span><?php endif; ?>

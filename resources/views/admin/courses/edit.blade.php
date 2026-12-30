@@ -4,7 +4,8 @@
     $curriculum = $course->exists
         ? $course->modules->map(fn ($m) => [
             'id' => $m->id, 'title' => $m->title,
-            'lessons' => $m->lessons->map(fn ($l) => ['id' => $l->id, 'title' => $l->title, 'video' => $l->video, 'duration' => $l->duration, 'is_preview' => (bool) $l->is_preview])->values(),
+            'lessons' => $m->lessons->map(fn ($l) => ['id' => $l->id, 'title' => $l->title, 'video' => $l->video, 'duration' => $l->duration, 'is_preview' => (bool) $l->is_preview,
+                'price' => $l->price ?: '', 'old_price' => $l->old_price ?: '', 'image' => $l->ownImageUrl()])->values(),
         ])->values()
         : collect();
     if (old('curriculum')) { $curriculum = collect(json_decode(old('curriculum'), true) ?: []); }
@@ -12,6 +13,23 @@
     $err = fn ($f) => $errors->has($f) ? 'is-invalid' : '';
 @endphp
 @section('title')<title>{{ $isNew ? 'Add Course' : 'Edit Course' }} | {{ general()->title }} Admin</title>@endsection
+
+@push('css')
+<style>
+    /* "Sell alone" line under each class: price, regular price, image */
+    .adm-lesson__sell { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr) auto auto; gap: .45rem; align-items: center; padding: .1rem 0 .15rem 1.9rem; }
+    .adm-lesson__sell-label { font-size: .74rem; font-weight: 600; color: var(--a-muted); white-space: nowrap; }
+    .adm-lesson__img { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 34px; margin: 0; overflow: hidden; border: 1px dashed #D0D5DD; border-radius: 8px; background: var(--a-bg); color: var(--a-muted); font-size: .72rem; cursor: pointer; }
+    .adm-lesson__img:hover { border-color: var(--a-primary); }
+    .adm-lesson__img input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .adm-lesson__img img { width: 100%; height: 100%; object-fit: cover; }
+    .adm-lesson__img img[hidden], .adm-lesson__img span[hidden], .adm-lesson [hidden] { display: none !important; }
+    @media (max-width: 767.98px) {
+        .adm-lesson__sell { grid-template-columns: 1fr 1fr; padding-left: 0; }
+        .adm-lesson__sell-label { grid-column: 1 / -1; }
+    }
+</style>
+@endpush
 
 @section('contents')
 <form method="post" action="{{ $isNew ? route('admin.courses.store') : route('admin.courses.update', $course) }}" enctype="multipart/form-data" id="courseForm" novalidate>
@@ -110,7 +128,8 @@
                 <div class="adm-card__body">
                     <div class="adm-alert adm-alert--info" id="paidPreviewHint" style="margin-bottom:1rem">
                         <i class="fa-solid fa-lock-open"></i>
-                        <div>For <b>paid</b> courses only lessons marked <b>Preview</b> can be watched on the website. For <b>free</b> courses every lesson with a YouTube link is playable.</div>
+                        <div>For <b>paid</b> courses only lessons marked <b>Preview</b> can be watched on the website. For <b>free</b> courses every lesson with a YouTube link is playable.
+                            <br><b>Sell alone:</b> give a class a price to sell it on its own as well (buying it opens only that class; the whole course still opens every class). Class image: best 1200×1000, empty = the course image.</div>
                     </div>
                     <div class="adm-curr" id="curriculum"></div>
                     <div class="adm-curr-empty" id="currEmpty" hidden>
@@ -309,6 +328,18 @@
         <input type="text" class="adm-input adm-input--sm" data-l="duration" placeholder="10:30" maxlength="20">
         <label class="adm-switch" title="Free preview"><input type="checkbox" data-l="is_preview"><span class="adm-switch__ui"></span> Preview</label>
         <button type="button" class="adm-btn adm-btn--xs adm-btn--icon adm-btn--danger" data-remove-lesson title="Remove lesson"><i class="fa-solid fa-xmark"></i></button>
+        {{-- Sell this class on its own (paid courses): price, regular price and its card image --}}
+        <div class="adm-lesson__sell" data-paid-only>
+            <span class="adm-lesson__sell-label"><i class="fa-solid fa-tag"></i> Sell alone</span>
+            <input type="number" class="adm-input adm-input--sm" data-l="price" placeholder="Price ৳ (empty = not sold alone)" min="0" step="1" title="Price of this class on its own">
+            <input type="number" class="adm-input adm-input--sm" data-l="old_price" placeholder="Regular price ৳" min="0" step="1" title="Regular price (shown crossed out)">
+            <label class="adm-lesson__img" title="Class image, best 1200×1000 (empty = course image)">
+                <input type="file" accept="image/jpeg,image/png,image/webp" data-l-file>
+                <img src="" alt="" data-l-img hidden>
+                <span data-l-img-empty><i class="fa-regular fa-image"></i> Image</span>
+            </label>
+            <label class="adm-switch" data-l-remove-wrap hidden title="Use the course image again"><input type="checkbox" data-l="remove_image"><span class="adm-switch__ui"></span> Remove image</label>
+        </div>
     </li>
 </template>
 @endsection
@@ -320,14 +351,27 @@
     var $wrap = $('#curriculum');
     var ytRe = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})|^([A-Za-z0-9_-]{11})$/;
 
+    var newKey = 0;
     function addLesson($module, l) {
         l = l || {};
         var $l = $($('#lessonTpl').html());
-        $l.attr('data-id', l.id || '');
+        // Key that ties this row's image upload (lesson_image[key]) to the row in the curriculum JSON
+        var key = l.id ? String(l.id) : 'n' + (++newKey);
+        $l.attr('data-id', l.id || '').attr('data-key', key);
         $l.find('[data-l=title]').val(l.title || '');
         $l.find('[data-l=video]').val(l.video || '');
         $l.find('[data-l=duration]').val(l.duration || '');
         $l.find('[data-l=is_preview]').prop('checked', !!l.is_preview);
+        $l.find('[data-l=price]').val(l.price || '');
+        $l.find('[data-l=old_price]').val(l.old_price || '');
+        $l.find('[data-l-file]').attr('name', 'lesson_image[' + key + ']');
+        if (l.image) {
+            $l.find('[data-l-img]').attr('src', l.image).prop('hidden', false);
+            $l.find('[data-l-img-empty]').prop('hidden', true);
+            $l.find('[data-l-remove-wrap]').prop('hidden', false);
+        }
+        // Free courses: no "sell alone" line
+        $l.find('[data-paid-only]').toggle($('input[name=type]:checked').val() !== 'free');
         $module.find('[data-lessons]').append($l);
         return $l;
     }
@@ -379,6 +423,18 @@
         $m.find('[data-lessons], .adm-module__foot').slideToggle(150);
         $(this).find('i').toggleClass('fa-chevron-up fa-chevron-down');
     });
+    // Class image: show the chosen picture right away
+    $wrap.on('change', '[data-l-file]', function () {
+        var file = this.files && this.files[0];
+        var $row = $(this).closest('[data-lesson]');
+        if (!file) { return; }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+            $row.find('[data-l-img]').attr('src', ev.target.result).prop('hidden', false);
+            $row.find('[data-l-img-empty]').prop('hidden', true);
+        };
+        reader.readAsDataURL(file);
+    });
     $wrap.on('blur', '[data-l=video]', function () {
         var v = $.trim(this.value);
         this.classList.toggle('is-invalid', v !== '' && !ytRe.test(v));
@@ -394,7 +450,8 @@
             var lessons = [];
             $m.find('[data-lesson]').each(function () {
                 var $l = $(this);
-                lessons.push({ id: $l.attr('data-id') || null, title: $l.find('[data-l=title]').val(), video: $l.find('[data-l=video]').val(), duration: $l.find('[data-l=duration]').val(), is_preview: $l.find('[data-l=is_preview]').is(':checked') });
+                lessons.push({ id: $l.attr('data-id') || null, key: $l.attr('data-key'), title: $l.find('[data-l=title]').val(), video: $l.find('[data-l=video]').val(), duration: $l.find('[data-l=duration]').val(), is_preview: $l.find('[data-l=is_preview]').is(':checked'),
+                    price: $l.find('[data-l=price]').val(), old_price: $l.find('[data-l=old_price]').val(), remove_image: $l.find('[data-l=remove_image]').is(':checked') });
             });
             out.push({ id: $m.attr('data-id') || null, title: $m.find('[data-module-title]').val(), lessons: lessons });
         });

@@ -91,6 +91,12 @@
                                         <div><strong>{{ $item->title }}</strong>
                                             <small><span class="adm-badge adm-badge--plain">Book</span> @if($item->book)<a href="{{ route('admin.store.books', ['q' => $item->book->title]) }}">Edit book</a>@else Book deleted @endif</small>
                                         </div>
+                                    @elseif($item->isLesson())
+                                        @php($ls = $item->lesson)
+                                        @if($ls && $ls->imageUrl($ls->course))<img src="{{ $ls->imageUrl($ls->course) }}" class="adm-thumb" alt="">@else<span class="adm-thumb"><i class="fa-solid fa-circle-play"></i></span>@endif
+                                        <div><strong>{{ $item->title }}</strong>
+                                            <small><span class="adm-badge adm-badge--plain">Class</span> @if($ls && $ls->course)<a href="{{ route('admin.courses.edit', $ls->course_id) }}">Edit course</a> &middot; <a href="{{ $ls->url($ls->course) }}" target="_blank">View</a>@else Class deleted @endif</small>
+                                        </div>
                                     @else
                                     @if($item->course && $item->course->thumbnailUrl())<img src="{{ $item->course->thumbnailUrl() }}" class="adm-thumb" alt="">@else<span class="adm-thumb"><i class="fa-regular fa-image"></i></span>@endif
                                     <div><strong>{{ $item->title }}</strong>

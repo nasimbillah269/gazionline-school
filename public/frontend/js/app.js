@@ -454,6 +454,9 @@
                     (i.kind === 'book'
                         ? (i.author ? '<p>' + esc(i.author) + '</p>' : '') +
                           '<div class="course-meta"><span><i class="bi bi-book"></i> বই</span></div>'
+                        : i.kind === 'lesson'
+                        ? (i.instructor ? '<p>By ' + esc(i.instructor) + '</p>' : '') +
+                          '<div class="course-meta"><span><i class="bi bi-play-circle"></i> ক্লাস</span>' + (i.duration ? '<span><i class="bi bi-clock"></i> ' + esc(i.duration) + '</span>' : '') + '</div>'
                         : (i.instructor ? '<p>By ' + esc(i.instructor) + '</p>' : '') +
                           '<div class="course-meta"><span><i class="bi bi-play-circle"></i> ' + esc(i.lessons) + ' lessons</span><span><i class="bi bi-clock"></i> ' + esc(i.duration) + '</span></div>') +
                 '</div>' +

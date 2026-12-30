@@ -126,6 +126,12 @@ class CourseAdminController extends Controller
             'meta_keywords'    => 'nullable|string|max:300',
             'sort'             => 'nullable|integer',
             'curriculum'       => 'nullable|json',
+            // Image of a class sold on its own, keyed like the curriculum rows
+            'lesson_image'     => 'nullable|array',
+            'lesson_image.*'   => 'image|mimes:jpeg,png,jpg,webp|max:4096',
+        ], [
+            'lesson_image.*.image' => 'A class image must be a JPG, PNG or WebP picture.',
+            'lesson_image.*.max'   => 'A class image may not be larger than 4MB.',
         ]);
 
         if ($data['preview_video'] ?? null) {
@@ -181,10 +187,10 @@ class CourseAdminController extends Controller
             $course->thumbnail = null;
         }
 
-        DB::transaction(function () use ($course, $data) {
+        DB::transaction(function () use ($course, $data, $r) {
             $course->save();
             if (isset($data['curriculum'])) {
-                $this->syncCurriculum($course, json_decode($data['curriculum'], true) ?: []);
+                $this->syncCurriculum($course, json_decode($data['curriculum'], true) ?: [], $r);
             }
         });
 
@@ -192,8 +198,14 @@ class CourseAdminController extends Controller
     }
 
     /** Replace the module / lesson tree with the editor payload. */
-    protected function syncCurriculum(Course $course, array $modules): void
+    protected function syncCurriculum(Course $course, array $modules, ?Request $r = null): void
     {
+        // Price of a class sold on its own: empty / 0 = not sold separately
+        $money = function ($v) {
+            $v = is_numeric($v) ? round((float) $v, 2) : null;
+            return $v !== null && $v > 0 ? min($v, 9999999) : null;
+        };
+
         $keepModules = [];
         $keepLessons = [];
 
@@ -212,20 +224,50 @@ class CourseAdminController extends Controller
                     continue;
                 }
                 $lesson = (!empty($l['id']) ? CourseLesson::where('course_id', $course->id)->find($l['id']) : null) ?: new CourseLesson(['course_id' => $course->id]);
+                $price = $money($l['price'] ?? null);
                 $lesson->fill([
                     'module_id'  => $module->id,
                     'title'      => Str::limit($lt, 220, ''),
                     'video'      => Str::limit(trim((string) ($l['video'] ?? '')), 200, '') ?: null,
                     'duration'   => Str::limit(trim((string) ($l['duration'] ?? '')), 20, '') ?: null,
                     'is_preview' => !empty($l['is_preview']),
+                    'price'      => $price,
+                    'old_price'  => $price ? $money($l['old_price'] ?? null) : null,
                     'sort'       => $li,
-                ])->save();
+                ]);
+
+                // Its own card image (cropped to the card shape like the course image)
+                $key = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($l['key'] ?? ''));
+                $file = $r && $key !== '' ? $r->file('lesson_image.' . $key) : null;
+                if (($file || !empty($l['remove_image'])) && $lesson->image) {
+                    $this->deleteLessonImage($lesson->image, $lesson->id);
+                    $lesson->image = null;
+                }
+                if ($file) {
+                    $lesson->image = $this->storeImage($file, 'courses/classes', 1200, 1000);
+                }
+                $lesson->save();
                 $keepLessons[] = $lesson->id;
             }
         }
 
-        CourseLesson::where('course_id', $course->id)->whereNotIn('id', $keepLessons ?: [0])->delete();
+        $removed = CourseLesson::where('course_id', $course->id)->whereNotIn('id', $keepLessons ?: [0])->get();
+        foreach ($removed as $gone) {
+            if ($gone->image) {
+                $this->deleteLessonImage($gone->image, $gone->id);
+            }
+            $gone->delete();
+        }
         CourseModule::where('course_id', $course->id)->whereNotIn('id', $keepModules ?: [0])->delete();
+    }
+
+    /** Delete a class image this panel uploaded, unless another class (a duplicated course) still uses it. */
+    protected function deleteLessonImage(string $path, ?int $lessonId): void
+    {
+        if (Str::startsWith($path, 'medies/courses/')
+            && !CourseLesson::where('image', $path)->when($lessonId, fn ($q) => $q->where('id', '!=', $lessonId))->exists()) {
+            File::delete(public_path($path));
+        }
     }
 
     public function destroy(Course $course)
@@ -248,7 +290,7 @@ class CourseAdminController extends Controller
         foreach ($course->modules as $m) {
             $nm = $copy->modules()->create(['title' => $m->title, 'sort' => $m->sort]);
             foreach ($m->lessons as $l) {
-                $nm->lessons()->create($l->only(['title', 'video', 'duration', 'is_preview', 'sort']) + ['course_id' => $copy->id]);
+                $nm->lessons()->create($l->only(['title', 'video', 'duration', 'is_preview', 'price', 'old_price', 'image', 'sort']) + ['course_id' => $copy->id]);
             }
         }
         return redirect()->route('admin.courses.edit', $copy)->with('success', 'Course duplicated as a draft');

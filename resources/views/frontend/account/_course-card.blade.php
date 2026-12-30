@@ -1,4 +1,5 @@
-{{-- One bought course in the dashboard. $row = ['course', 'order', 'enrolled'], $i = position (cover colour). --}}
+{{-- One bought course in the dashboard. $row = ['course', 'order', 'enrolled', 'full', 'lessons'], $i = position (cover colour).
+     full = the whole course bought; lessons = ids of classes bought on their own. --}}
 @php
     $course = $row['course'];
     $class  = $course->category;
@@ -18,7 +19,12 @@
     <div class="dash-course__body">
         @if($class)<span class="dash-course__class">{{ $class->name }}</span>@endif
         <h3 class="dash-course__title"><a href="{{ $url }}">{{ $course->title }}</a></h3>
-        <p class="dash-course__meta"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> {{ \App\Support\GosText::banglaDigits($course->lessonsCount()) }}টি ক্লাস</p>
+        @if($row['enrolled'] && empty($row['full']) && !empty($row['lessons']))
+            {{-- Only some classes bought on their own --}}
+            <p class="dash-course__meta"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> {{ \App\Support\GosText::banglaDigits(count(array_unique($row['lessons']))) }}টি ক্লাস কেনা (মোট {{ \App\Support\GosText::banglaDigits($course->lessonsCount()) }}টি)</p>
+        @else
+            <p class="dash-course__meta"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> {{ \App\Support\GosText::banglaDigits($course->lessonsCount()) }}টি ক্লাস</p>
+        @endif
         @if($row['enrolled'])
             <a class="gos-button dash-course__button" href="{{ $url }}"><i class="fa-solid fa-play" aria-hidden="true"></i><span data-i18n="watchClasses">ক্লাস দেখো</span></a>
         @else

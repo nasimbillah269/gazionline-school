@@ -3,6 +3,13 @@
 <html lang="<?php echo $__env->yieldContent('html_lang', 'en'); ?>">
 <head>
     <meta charset="utf-8">
+    
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P4TSHTMG"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <script>document.documentElement.classList.add('js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
@@ -27,7 +34,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <link rel="stylesheet" href="<?php echo e(asset('frontend/css/app.css')); ?>?v=22">
     
-    <link rel="stylesheet" href="<?php echo e(asset('frontend/gos/css/style.css')); ?>?v=56">
+    <link rel="stylesheet" href="<?php echo e(asset('frontend/gos/css/style.css')); ?>?v=58">
 
     <style>
        .gos-home .class-section__see-all {
@@ -82,7 +89,7 @@
             csrf: <?php echo json_encode(csrf_token(), 15, 512) ?>
         };
     </script>
-    <script src="<?php echo e(asset('frontend/js/app.js')); ?>?v=18"></script>
+    <script src="<?php echo e(asset('frontend/js/app.js')); ?>?v=19"></script>
     <script src="<?php echo e(asset('frontend/gos/js/main.js')); ?>?v=16"></script>
     <?php echo $__env->yieldPushContent('js'); ?>
 </body>

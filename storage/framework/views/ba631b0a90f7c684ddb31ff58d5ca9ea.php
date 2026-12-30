@@ -11,9 +11,11 @@
     $bn        = fn ($n) => \App\Support\GosText::banglaDigits($n);
     $money     = fn ($n) => '৳' . \App\Support\GosText::banglaDigits(number_format((float) $n));
     $cartData  = $course->cartData();
-    $locked    = !($free || $enrolled);
+    $boughtLessons = $boughtLessons ?? [];
+    // Open = the whole course bought, a free course, or this class bought on its own
+    $isOpen    = fn ($lesson) => $free || $enrolled || in_array($lesson->id, $boughtLessons, true);
     // Bought: the class opens in the dashboard player. Otherwise the public class detail page.
-    $classLink = fn ($lesson) => $enrolled
+    $classLink = fn ($lesson) => ($enrolled || in_array($lesson->id, $boughtLessons, true))
         ? route('customer.learn', $course->slug) . '?class=' . $lesson->id
         : route('course.class', [$course->slug, $lesson->id]);
     $number = 0;
@@ -60,7 +62,7 @@
 <?php unset($__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7); ?>
 <?php endif; ?>
 
-<?php if($locked && $lessons->isNotEmpty()): ?>
+<?php if(!($free || $enrolled) && $lessons->isNotEmpty()): ?>
     <div class="container">
         <p class="subject-list__note">
             <i class="fa-solid fa-lock" aria-hidden="true"></i>
@@ -90,12 +92,18 @@
             
             <ul class="class-section__track lesson-track" data-lazy-group>
                 <?php $__currentLoopData = $module->lessons; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $lesson): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <?php $number++; ?>
+                    <?php
+                        $number++;
+                        $locked    = !$isOpen($lesson);
+                        // The class's own image (Admin → Courses → curriculum), else the course image
+                        $lessonImg = $lesson->imageUrl($course);
+                        $forSale   = $locked && $lesson->isForSale($course);
+                    ?>
                     <li class="class-section__slide">
-                        <a class="subject-card lesson-card subject-card--<?php echo e($color); ?> <?php echo e($locked ? 'lesson-card--locked' : ''); ?> <?php echo e($cover ? 'is-skeleton' : ''); ?>" href="<?php echo e($classLink($lesson)); ?>" title="ক্লাস <?php echo e($bn($number)); ?>: <?php echo e($lesson->title); ?>">
-                            <span class="subject-card__cover <?php echo e($course->coverIsFull() ? 'subject-card__cover--full' : ''); ?>">
-                                <?php if($cover): ?>
-                                    <img class="gos-lazy" data-src="<?php echo e($cover); ?>" alt="" width="480" height="620" decoding="async"><noscript><img src="<?php echo e($cover); ?>" alt=""></noscript>
+                        <a class="subject-card lesson-card subject-card--<?php echo e($color); ?> <?php echo e($locked ? 'lesson-card--locked' : ''); ?> <?php echo e($lessonImg ? 'is-skeleton' : ''); ?>" href="<?php echo e($classLink($lesson)); ?>" title="ক্লাস <?php echo e($bn($number)); ?>: <?php echo e($lesson->title); ?>">
+                            <span class="subject-card__cover <?php echo e($lesson->coverIsFull($course) ? 'subject-card__cover--full' : ''); ?>">
+                                <?php if($lessonImg): ?>
+                                    <img class="gos-lazy" data-src="<?php echo e($lessonImg); ?>" alt="" width="480" height="620" decoding="async"><noscript><img src="<?php echo e($lessonImg); ?>" alt=""></noscript>
                                 <?php else: ?>
                                     <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                                 <?php endif; ?>
@@ -104,6 +112,13 @@
                             <span class="subject-card__name">
                                 <?php echo e($lesson->title); ?>
 
+                                
+                                <?php if($forSale): ?>
+                                    <span class="lesson-card__price">
+                                        <strong><?php echo e($money($lesson->price)); ?></strong>
+                                        <?php if($lesson->old_price > $lesson->price): ?><del><?php echo e($money($lesson->old_price)); ?></del><?php endif; ?>
+                                    </span>
+                                <?php endif; ?>
                                 
                                 <span class="lesson-card__button"><span data-i18n="viewDetails" data-i18n-en="View details">বিস্তারিত দেখো</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                             </span>

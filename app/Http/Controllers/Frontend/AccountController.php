@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseOrder;
+use App\Support\CourseAccess;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -125,17 +126,34 @@ class AccountController extends Controller
     {
         $user = Auth::user();
 
-        $orders = CourseOrder::with(['items.course' => fn ($q) => $q->forCards()])
+        $orders = CourseOrder::with(['items.course' => fn ($q) => $q->forCards(), 'items.lesson.course' => fn ($q) => $q->forCards()])
             ->where('user_id', $user->id)->latest()->get();
 
-        // One card per course: "enrolled" if any confirmed order contains it, otherwise its latest order's state
+        // One card per course: "enrolled" if any confirmed order contains it, otherwise its latest order's state.
+        // A class bought on its own shows its course's card too; 'full' = the whole course, otherwise only
+        // the classes in 'lessons' open.
         $courses = collect();
         foreach ($orders->sortBy(fn ($o) => $o->status === 'confirmed' ? 0 : 1) as $order) {
+            if ($order->status === 'cancelled') {
+                continue;
+            }
             foreach ($order->items as $item) {
-                if (!$item->course || $courses->has($item->course_id) || $order->status === 'cancelled') {
+                $course = $item->course ?: $item->lesson?->course;
+                if (!$course) {
                     continue;
                 }
-                $courses->put($item->course_id, ['course' => $item->course, 'order' => $order, 'enrolled' => $order->status === 'confirmed']);
+                $row = $courses->get($course->id) ?? ['course' => $course, 'order' => $order, 'enrolled' => false, 'full' => false, 'lessons' => []];
+                $confirmed = $order->status === 'confirmed';
+                if ($item->course) {
+                    $row['full'] = $row['full'] || $confirmed;
+                } elseif ($confirmed) {
+                    $row['lessons'][] = $item->lesson_id;
+                }
+                if ($confirmed && !$row['enrolled']) {
+                    $row['enrolled'] = true;
+                    $row['order'] = $order;
+                }
+                $courses->put($course->id, $row);
             }
         }
         $courses = $courses->sortByDesc('enrolled')->values();
@@ -216,26 +234,35 @@ class AccountController extends Controller
             ->with(['category', 'instructor', 'modules' => fn ($q) => $q->orderBy('sort')->orderBy('id'), 'modules.lessons'])
             ->firstOrFail();
 
-        $enrolled = CourseOrder::where('user_id', $user->id)->where('status', 'confirmed')
-            ->whereHas('items', fn ($q) => $q->where('course_id', $course->id))->exists();
+        // The whole course, or only the classes bought on their own
+        $full = CourseAccess::hasCourse($user->id, $course);
+        $open = $full ? null : CourseAccess::lessonIds($user->id, $course);
 
-        if (!$enrolled) {
+        if (!$full && !$open) {
             return redirect()->route('customer.courses')
                 ->with('error', '"' . $course->title . '" কোর্সের পেমেন্ট যাচাই হলেই ক্লাস দেখতে পারবে।');
         }
 
-        // ?class={lesson id}, first class by default
+        // ?class={lesson id}; a class not bought falls back to the first open class
         $lessons = $course->modules->flatMap->lessons->values();
-        $index   = $lessons->search(fn ($l) => $l->id === (int) $r->query('class'));
+        $canWatch = fn ($l) => $full || in_array($l->id, $open, true);
+        $index   = $lessons->search(fn ($l) => $l->id === (int) $r->query('class') && $canWatch($l));
+        $index   = $index === false ? $lessons->search($canWatch) : $index;
         $index   = $index === false ? 0 : $index;
+        $watchable = $lessons->filter($canWatch)->values();
+        $pos       = $watchable->search(fn ($l) => $l->id === ($lessons[$index]->id ?? null));
+        $pos       = $pos === false ? -1 : $pos;
 
         return view('frontend.account.learn', $this->panelData() + [
             'course'   => $course,
             'lessons'  => $lessons,
             'current'  => $lessons[$index] ?? null,
             'index'    => $index,
-            'previous' => $lessons[$index - 1] ?? null,
-            'next'     => $lessons[$index + 1] ?? null,
+            // Previous / next move between the classes the student can watch
+            'previous' => $watchable[$pos - 1] ?? null,
+            'next'     => $watchable[$pos + 1] ?? null,
+            // null = every class opens; otherwise the ids of the classes bought on their own
+            'openLessons' => $open,
         ]);
     }
 

@@ -102,7 +102,7 @@ class CourseOrderController extends Controller
 
     public function show(CourseOrder $order)
     {
-        $order->load('items.course:id,slug,thumbnail,title', 'items.book:id,slug,title,image', 'verifier:id,name');
+        $order->load('items.course:id,slug,thumbnail,title', 'items.book:id,slug,title,image', 'items.lesson.course:id,slug,thumbnail,title,price,old_price', 'verifier:id,name');
 
         $duplicates = CourseOrder::where('id', '!=', $order->id)
             ->where(fn ($q) => $q->when($order->transaction_id !== '', fn ($qq) => $qq->where('transaction_id', $order->transaction_id))->orWhere('mobile', $order->mobile))

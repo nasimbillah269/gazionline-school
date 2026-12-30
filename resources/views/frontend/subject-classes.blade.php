@@ -18,9 +18,11 @@
     $bn        = fn ($n) => \App\Support\GosText::banglaDigits($n);
     $money     = fn ($n) => '৳' . \App\Support\GosText::banglaDigits(number_format((float) $n));
     $cartData  = $course->cartData();
-    $locked    = !($free || $enrolled);
+    $boughtLessons = $boughtLessons ?? [];
+    // Open = the whole course bought, a free course, or this class bought on its own
+    $isOpen    = fn ($lesson) => $free || $enrolled || in_array($lesson->id, $boughtLessons, true);
     // Bought: the class opens in the dashboard player. Otherwise the public class detail page.
-    $classLink = fn ($lesson) => $enrolled
+    $classLink = fn ($lesson) => ($enrolled || in_array($lesson->id, $boughtLessons, true))
         ? route('customer.learn', $course->slug) . '?class=' . $lesson->id
         : route('course.class', [$course->slug, $lesson->id]);
     $number = 0;
@@ -50,7 +52,7 @@
     @endif
 </x-gos.page-hero>
 
-@if($locked && $lessons->isNotEmpty())
+@if(!($free || $enrolled) && $lessons->isNotEmpty())
     <div class="container">
         <p class="subject-list__note">
             <i class="fa-solid fa-lock" aria-hidden="true"></i>
@@ -80,12 +82,18 @@
             {{-- A slider like the home page rows: glides on its own, pauses under the mouse --}}
             <ul class="class-section__track lesson-track" data-lazy-group>
                 @foreach($module->lessons as $lesson)
-                    @php $number++; @endphp
+                    @php
+                        $number++;
+                        $locked    = !$isOpen($lesson);
+                        // The class's own image (Admin → Courses → curriculum), else the course image
+                        $lessonImg = $lesson->imageUrl($course);
+                        $forSale   = $locked && $lesson->isForSale($course);
+                    @endphp
                     <li class="class-section__slide">
-                        <a class="subject-card lesson-card subject-card--{{ $color }} {{ $locked ? 'lesson-card--locked' : '' }} {{ $cover ? 'is-skeleton' : '' }}" href="{{ $classLink($lesson) }}" title="ক্লাস {{ $bn($number) }}: {{ $lesson->title }}">
-                            <span class="subject-card__cover {{ $course->coverIsFull() ? 'subject-card__cover--full' : '' }}">
-                                @if($cover)
-                                    <img class="gos-lazy" data-src="{{ $cover }}" alt="" width="480" height="620" decoding="async"><noscript><img src="{{ $cover }}" alt=""></noscript>
+                        <a class="subject-card lesson-card subject-card--{{ $color }} {{ $locked ? 'lesson-card--locked' : '' }} {{ $lessonImg ? 'is-skeleton' : '' }}" href="{{ $classLink($lesson) }}" title="ক্লাস {{ $bn($number) }}: {{ $lesson->title }}">
+                            <span class="subject-card__cover {{ $lesson->coverIsFull($course) ? 'subject-card__cover--full' : '' }}">
+                                @if($lessonImg)
+                                    <img class="gos-lazy" data-src="{{ $lessonImg }}" alt="" width="480" height="620" decoding="async"><noscript><img src="{{ $lessonImg }}" alt=""></noscript>
                                 @else
                                     <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                                 @endif
@@ -93,6 +101,13 @@
                             </span>
                             <span class="subject-card__name">
                                 {{ $lesson->title }}
+                                {{-- Sold on its own: its price under the title --}}
+                                @if($forSale)
+                                    <span class="lesson-card__price">
+                                        <strong>{{ $money($lesson->price) }}</strong>
+                                        @if($lesson->old_price > $lesson->price)<del>{{ $money($lesson->old_price) }}</del>@endif
+                                    </span>
+                                @endif
                                 {{-- Looks like a button; the whole card is the link to the class page --}}
                                 <span class="lesson-card__button"><span data-i18n="viewDetails" data-i18n-en="View details">বিস্তারিত দেখো</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                             </span>

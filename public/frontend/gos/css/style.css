@@ -4417,3 +4417,63 @@ h1, h2, h3, h4, h5, h6,
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* Single class sale (price set per class in Admin → Courses → curriculum)
+   ========================================================================== */
+.lesson-card__price {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 16px;
+}
+
+.lesson-card__price strong {
+  color: var(--gos-orange);
+  font-weight: 700;
+}
+
+.lesson-card__price del {
+  color: var(--gos-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.course-buy__label {
+  margin: 0 0 2px;
+  color: var(--gos-text-muted);
+  font-size: 14px;
+}
+
+.course-buy__or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 6px;
+  color: var(--gos-text-muted);
+  font-size: 14px;
+}
+
+.course-buy__or::before,
+.course-buy__or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: #dfe4ea;
+}
+
+.class-list__item.is-locked {
+  opacity: 0.6;
+}
+
+/* Class card with a full picture (1200x1000): the cover keeps the picture's own
+   shape so nothing is cut off; the card grows to fit the title and button */
+.lesson-card.subject-card:has(.subject-card__cover--full) {
+  aspect-ratio: auto;
+}
+
+.lesson-card .subject-card__cover--full {
+  flex: none;
+  aspect-ratio: 6 / 5;
+}
