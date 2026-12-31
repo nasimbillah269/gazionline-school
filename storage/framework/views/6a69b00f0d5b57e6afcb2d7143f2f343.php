@@ -43,6 +43,14 @@
 <?php unset($__componentOriginal3a79d5f227c53b888e2a63bc6fcbc3a7); ?>
 <?php endif; ?>
 
+
+<?php ($storeAds = \App\Support\Storefront::storeAds()); ?>
+<?php if($storeAds['top']): ?>
+    <section class="home-ad home-ad--hero" aria-label="বিজ্ঞাপন">
+        <div class="container"><?php echo $__env->make('frontend.partials.ad-box', ['code' => $storeAds['top']], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?></div>
+    </section>
+<?php endif; ?>
+
 <?php if($groups->isEmpty()): ?>
     <section class="class-section">
         <div class="container">
@@ -64,6 +72,11 @@
     
     <?php $__currentLoopData = $groups; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $gi => $g): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
         <?php ($id = 'store-' . ($g['category']->slug ?? 'others')); ?>
+        <?php if($storeAds['between'] && \App\Support\Storefront::storeAdBefore($g['category']->name ?? null)): ?>
+            <section class="home-ad" aria-label="বিজ্ঞাপন">
+                <div class="container"><?php echo $__env->make('frontend.partials.ad-box', ['code' => $storeAds['between']], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?></div>
+            </section>
+        <?php endif; ?>
         <section class="class-section store-group" id="<?php echo e($id); ?>" aria-labelledby="<?php echo e($id); ?>-title">
             <div class="container">
                 <header class="class-section__header">

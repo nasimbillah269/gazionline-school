@@ -134,6 +134,34 @@ class Storefront
         })();
     }
 
+    /** Category rows of the book store that get an ad above them (matched by the start of the name). */
+    public const STORE_AD_BEFORE = ['উপন্যাস', 'বাংলা ব্যাকরণ'];
+
+    /**
+     * Book store ads, with the same codes as the home page (Admin → Ads Space):
+     * 'top' = the "below the hero" code, 'between' = the "between the rows" code (null when off).
+     */
+    public static function storeAds(): array
+    {
+        $ads = self::homeAdsSaved();
+        return [
+            'top'     => $ads['hero']['show'] && trim($ads['hero']['code']) !== '' ? $ads['hero']['code'] : null,
+            'between' => $ads['rows']['show'] && trim($ads['rows']['code']) !== '' ? $ads['rows']['code'] : null,
+        ];
+    }
+
+    /** Does a store category row get an ad above it? */
+    public static function storeAdBefore(?string $name): bool
+    {
+        $name = trim((string) $name);
+        foreach (self::STORE_AD_BEFORE as $start) {
+            if ($name !== '' && str_starts_with($name, $start)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function tel(): string
     {
         return preg_replace('/[^0-9+]/', '', self::site()['phone']);

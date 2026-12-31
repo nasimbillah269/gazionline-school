@@ -30,6 +30,15 @@
     @endif
 </x-gos.page-hero>
 
+{{-- Ads (same codes as the home page, Admin → Ads Space): below the hero, then above the
+     "উপন্যাস" and "বাংলা ব্যাকরণ ও সাহিত্য" rows --}}
+@php($storeAds = \App\Support\Storefront::storeAds())
+@if($storeAds['top'])
+    <section class="home-ad home-ad--hero" aria-label="বিজ্ঞাপন">
+        <div class="container">@include('frontend.partials.ad-box', ['code' => $storeAds['top']])</div>
+    </section>
+@endif
+
 @if($groups->isEmpty())
     <section class="class-section">
         <div class="container">
@@ -51,6 +60,11 @@
     {{-- One row per category (Admin → Store → Categories): 4 books visible, a slider from 5 books --}}
     @foreach($groups as $gi => $g)
         @php($id = 'store-' . ($g['category']->slug ?? 'others'))
+        @if($storeAds['between'] && \App\Support\Storefront::storeAdBefore($g['category']->name ?? null))
+            <section class="home-ad" aria-label="বিজ্ঞাপন">
+                <div class="container">@include('frontend.partials.ad-box', ['code' => $storeAds['between']])</div>
+            </section>
+        @endif
         <section class="class-section store-group" id="{{ $id }}" aria-labelledby="{{ $id }}-title">
             <div class="container">
                 <header class="class-section__header">
