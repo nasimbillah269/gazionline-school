@@ -88,7 +88,7 @@
         'Apps Setting' => [
             ['General Setting', 'fa-solid fa-gear', route('admin.setting', 'general'), $is('admin/setting/general*'), $can('appsSetting', 'general'), null],
             ['Mail Setting', 'fa-regular fa-envelope', route('admin.setting', 'mail'), $is('admin/setting/mail*'), $can('appsSetting', 'mail'), null],
-            ['SMS Setting', 'fa-regular fa-comment-dots', route('admin.setting', 'sms'), $is('admin/setting/sms*'), $can('appsSetting', 'sms'), null],
+            ['SMS Setting', 'fa-regular fa-comment-dots', route('admin.sms-settings'), $is('admin/sms-settings*'), $can('appsSetting', 'sms'), null],
             ['Social Setting', 'fa-solid fa-share-nodes', route('admin.setting', 'social'), $is('admin/setting/social*'), $can('appsSetting', 'social'), null],
         ],
     ];

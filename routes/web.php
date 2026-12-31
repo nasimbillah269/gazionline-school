@@ -138,6 +138,9 @@ Route::get('/footer-ad', [HomeSettingController::class, 'footerAd'])->name('foot
 Route::post('/footer-ad', [HomeSettingController::class, 'footerAdSave'])->name('footer-ad.save');
 Route::get('/home-ads', [HomeSettingController::class, 'homeAds'])->name('home-ads');
 Route::post('/home-ads', [HomeSettingController::class, 'homeAdsSave'])->name('home-ads.save');
+Route::get('/sms-settings', [\App\Http\Controllers\Admin\SmsSettingController::class, 'index'])->name('sms-settings');
+Route::post('/sms-settings', [\App\Http\Controllers\Admin\SmsSettingController::class, 'save'])->name('sms-settings.save');
+Route::post('/sms-settings/test', [\App\Http\Controllers\Admin\SmsSettingController::class, 'test'])->name('sms-settings.test');
 Route::any('/my-profile',[AdminController::class,'myProfile'])->name('myProfile');
 
 // Medias Library Route

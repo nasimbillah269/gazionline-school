@@ -98,6 +98,10 @@
                                     <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                                 @endif
                                 <span class="lesson-card__icon" aria-hidden="true"><i class="fa-solid {{ $locked ? 'fa-lock' : 'fa-play' }}"></i></span>
+                                {{-- Discount of a class sold on its own: top right corner, in the button colour --}}
+                                @if($forSale && $lesson->discountPercent() > 0)
+                                    <span class="lesson-card__off">{{ $bn($lesson->discountPercent()) }}% ছাড়</span>
+                                @endif
                             </span>
                             <span class="subject-card__name">
                                 {{ $lesson->title }}

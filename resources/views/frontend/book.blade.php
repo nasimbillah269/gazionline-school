@@ -102,17 +102,25 @@
                             <span class="course-buy__off">{{ en2bnNumber($book->discountPercent()) }}% ছাড়</span>
                         @endif
                     </p>
-                    <button class="gos-button course-buy__main" type="button" data-buy-now='@json($cartData)'>
-                        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span data-i18n="buyBook" data-i18n-en="Buy this book">বইটি কিনুন</span>
-                    </button>
-                    <button class="gos-button gos-button--outline course-buy__main" type="button" data-add-to-cart='@json($cartData)' data-cart-bn data-cart-keep-label>
-                        <i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>কার্টে যোগ করুন</span>
-                    </button>
+                    @if($book->isAffiliate())
+                        {{-- Affiliate link (Admin → Store): bought on that shop --}}
+                        <a class="gos-button course-buy__main" href="{{ $book->affiliate_link }}" target="_blank" rel="nofollow sponsored noopener">
+                            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span data-i18n="buyBook" data-i18n-en="Buy this book">বইটি কিনুন</span>
+                        </a>
+                    @else
+                        <button class="gos-button course-buy__main" type="button" data-buy-now='@json($cartData)'>
+                            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span data-i18n="buyBook" data-i18n-en="Buy this book">বইটি কিনুন</span>
+                        </button>
+                        <button class="gos-button gos-button--outline course-buy__main" type="button" data-add-to-cart='@json($cartData)' data-cart-bn data-cart-keep-label>
+                            <i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>কার্টে যোগ করুন</span>
+                        </button>
+                    @endif
                     <button class="gos-button gos-button--outline course-buy__main course-buy__wish" type="button" data-wish="{{ \App\Models\Book::CART_PREFIX . $book->id }}" data-wish-title="{{ $book->title }}" aria-pressed="false">
                         <i class="fa-regular fa-heart" aria-hidden="true"></i><span>উইশলিস্টে যোগ করুন</span>
                     </button>
 
-                    {{-- Delivery promises: cash on delivery and checking the book on delivery --}}
+                    {{-- Delivery promises: cash on delivery and checking the book on delivery (our own orders only) --}}
+                    @unless($book->isAffiliate())
                     <ul class="book-promise">
                         <li>
                             <i class="fa-solid fa-truck" aria-hidden="true"></i>
@@ -129,6 +137,7 @@
                             </span>
                         </li>
                     </ul>
+                    @endunless
                 </div>
                 @if($site['phone'])
                     <a class="course-buy__help" href="tel:{{ $tel }}">

@@ -114,6 +114,11 @@
                 </div>
                 <div class="adm-hint mt-n2 mb-3" data-discount-hint></div>
                 <div class="adm-field">
+                    <label class="adm-label" for="bAffiliate">Affiliate link</label>
+                    <input type="url" class="adm-input" id="bAffiliate" name="affiliate_link" value="{{ old('affiliate_link') }}" maxlength="1000" placeholder="https://www.rokomari.com/book/...">
+                    <div class="adm-hint">With a link, "বইটি কিনুন" opens that shop and the book cannot be ordered here. Leave empty to take orders on this site.</div>
+                </div>
+                <div class="adm-field">
                     <label class="adm-label" for="bSort">Sort order</label>
                     <input type="number" class="adm-input" id="bSort" name="sort" value="{{ old('sort', 0) }}">
                 </div>
@@ -167,7 +172,7 @@
                                     <td class="num">{{ $book->sales_count }}</td>
                                     <td><span class="adm-badge adm-badge--{{ $book->status === 'active' ? 'active' : 'draft' }}">{{ $book->status === 'active' ? 'Active' : 'Hidden' }}</span></td>
                                     <td class="actions">
-                                        <button type="button" class="adm-btn adm-btn--sm adm-btn--icon" title="Edit" data-edit="{{ json_encode(['url' => route('admin.store.books.update', $book), 'title' => $book->title, 'slug' => $book->slug, 'category_id' => $book->category_id, 'author' => $book->author, 'publisher' => $book->publisher, 'edition' => $book->edition, 'pages' => $book->pages, 'language' => $book->language, 'short_description' => $book->short_description, 'description' => html_entity_decode(strip_tags((string) $book->description), ENT_QUOTES), 'features' => implode("\n", $book->features ?: []), 'faqs' => $book->faqs ?: [], 'price' => $book->price, 'old_price' => $book->old_price ?: '', 'sort' => $book->sort, 'status' => $book->status === 'active', 'image' => $book->imageUrl()]) }}"><i class="fa-regular fa-pen-to-square"></i></button>
+                                        <button type="button" class="adm-btn adm-btn--sm adm-btn--icon" title="Edit" data-edit="{{ json_encode(['url' => route('admin.store.books.update', $book), 'title' => $book->title, 'slug' => $book->slug, 'category_id' => $book->category_id, 'author' => $book->author, 'publisher' => $book->publisher, 'edition' => $book->edition, 'pages' => $book->pages, 'language' => $book->language, 'short_description' => $book->short_description, 'description' => html_entity_decode(strip_tags((string) $book->description), ENT_QUOTES), 'features' => implode("\n", $book->features ?: []), 'faqs' => $book->faqs ?: [], 'price' => $book->price, 'old_price' => $book->old_price ?: '', 'affiliate_link' => $book->affiliate_link ?: '', 'sort' => $book->sort, 'status' => $book->status === 'active', 'image' => $book->imageUrl()]) }}"><i class="fa-regular fa-pen-to-square"></i></button>
                                         <form method="post" action="{{ route('admin.store.books.destroy', $book) }}">@csrf<button class="adm-btn adm-btn--sm adm-btn--icon adm-btn--danger" title="Delete" data-confirm="Delete book “{{ $book->title }}”?"><i class="fa-regular fa-trash-can"></i></button></form>
                                     </td>
                                 </tr>
@@ -252,7 +257,7 @@
         $('#bTitle').val(d.title); $('#bSlug').val(d.slug); $('#bCategory').val(d.category_id || ''); $('#bAuthor').val(d.author); $('#bPublisher').val(d.publisher);
         $('#bEdition').val(d.edition); $('#bPages').val(d.pages); $('#bLanguage').val(d.language); $('#bShort').val(d.short_description); $('#bDesc').val(d.description);
         $('#bFeatures').val(d.features); faqs(d.faqs); 
-        $('#bPrice').val(d.price); $('#bOld').val(d.old_price); discountHint(); $('#bSort').val(d.sort); $('#bStatus').prop('checked', !!d.status);
+        $('#bPrice').val(d.price); $('#bOld').val(d.old_price); $('#bAffiliate').val(d.affiliate_link || ''); discountHint(); $('#bSort').val(d.sort); $('#bStatus').prop('checked', !!d.status);
         $('#bImage').val(''); image(d.image); $('[data-image-req]').hide();
         $('[data-form-title]').text('Edit book'); $('[data-reset]').prop('hidden', false);
         $('html, body').animate({ scrollTop: $('#bookFormCard').offset().top - 100 }, 250);

@@ -108,6 +108,10 @@
                                     <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                                 <?php endif; ?>
                                 <span class="lesson-card__icon" aria-hidden="true"><i class="fa-solid <?php echo e($locked ? 'fa-lock' : 'fa-play'); ?>"></i></span>
+                                
+                                <?php if($forSale && $lesson->discountPercent() > 0): ?>
+                                    <span class="lesson-card__off"><?php echo e($bn($lesson->discountPercent())); ?>% ছাড়</span>
+                                <?php endif; ?>
                             </span>
                             <span class="subject-card__name">
                                 <?php echo e($lesson->title); ?>

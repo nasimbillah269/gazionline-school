@@ -90,4 +90,18 @@ class Book extends Model
         }
         return [array_values(array_unique($courses)), array_values(array_unique($books)), array_values(array_unique($lessons))];
     }
+
+    /* ---------- Affiliate link (Admin → Store) ---------- */
+
+    /** A book with an affiliate link is bought on that shop, not ordered here. */
+    public function isAffiliate(): bool
+    {
+        return trim((string) $this->affiliate_link) !== '';
+    }
+
+    /** Books that can be put in the cart and ordered on this site. */
+    public function scopeOrderable($q)
+    {
+        return $q->where(fn ($w) => $w->whereNull('affiliate_link')->orWhere('affiliate_link', ''));
+    }
 }

@@ -186,7 +186,7 @@ class SiteController extends Controller
         [$courseIds, $bookIds, $lessonIds] = Book::splitCartIds($ids->all());
 
         $items = Course::active()->forCards()->where('type', 'paid')->whereIn('id', $courseIds)->get()->map->cartData()
-            ->concat(Book::active()->whereIn('id', $bookIds)->get()->map->cartData())
+            ->concat(Book::active()->orderable()->whereIn('id', $bookIds)->get()->map->cartData())
             ->concat($this->saleLessons($lessonIds)->map->cartData())
             ->sortBy(fn ($i) => $ids->search((string) $i['id']))->values();
 
@@ -200,7 +200,7 @@ class SiteController extends Controller
             'shippingZones'  => Storefront::shippingZones(),
             'customer'       => $this->checkoutCustomer(),
             // Books slider under the form ("আরও বই")
-            'books'          => Book::active()->orderBy('sort')->latest('id')->take(12)->get(),
+            'books'          => Book::active()->orderable()->orderBy('sort')->latest('id')->take(12)->get(),
         ]);
     }
 
@@ -247,7 +247,7 @@ class SiteController extends Controller
 
         [$courseIds, $bookIds, $lessonIds] = Book::splitCartIds(array_map('strval', (array) $r->items));
         $courses = Course::active()->where('type', 'paid')->whereIn('id', $courseIds)->get();
-        $books = Book::active()->whereIn('id', $bookIds)->get();
+        $books = Book::active()->orderable()->whereIn('id', $bookIds)->get();
         // A single class is not charged again when its whole course is in the same order
         $lessons = $this->saleLessons($lessonIds)->reject(fn ($l) => $courses->contains('id', $l->course_id))->values();
         if ($courses->isEmpty() && $books->isEmpty() && $lessons->isEmpty()) {
@@ -339,6 +339,10 @@ class SiteController extends Controller
             }
             return $order;
         });
+
+        // SMS to the customer (Admin → SMS Setting); sent after this answer, so it never slows or stops the order
+        $smsOrderId = $order->id;
+        dispatch(fn () => \App\Support\Sms::orderPlaced($smsOrderId))->afterResponse();
 
         if ($newAccount) {
             Auth::login($customer);

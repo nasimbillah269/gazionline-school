@@ -93,6 +93,7 @@ class StoreAdminController extends Controller
             'faq_a.*'     => 'nullable|string|max:3000',
             'price'       => 'required|numeric|min:0|max:9999999',
             'old_price'   => 'nullable|numeric|min:0|max:9999999',
+            'affiliate_link' => 'nullable|url:http,https|max:1000',
             'sort'        => 'nullable|integer',
             'image'       => ($book->exists ? 'nullable' : 'required') . '|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
@@ -123,6 +124,7 @@ class StoreAdminController extends Controller
             'faqs'        => $faqs,
             'price'       => $data['price'],
             'old_price'   => $data['old_price'] ?? 0,
+            'affiliate_link' => trim((string) ($data['affiliate_link'] ?? '')) ?: null,
             'sort'        => $data['sort'] ?? 0,
             'status'      => $r->boolean('status') ? 'active' : 'draft',
         ]);
